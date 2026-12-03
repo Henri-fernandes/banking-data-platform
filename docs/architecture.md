@@ -1,0 +1,116 @@
+# Arquitetura de referência
+
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável pelo projeto, recebidas em 02/12/2026. Autoridade de aprovação: responsável pelo projeto. Estado: proposta documentada na entrega FND-01; revisão final dos artefatos pendente.
+
+## Decisões existentes e propostas
+
+As condições operacionais estão em [AGENTS.md](../AGENTS.md#condições-operacionais). Python local e Databricks Free Edition são a direção existente. A leitura externa foi comprovada no alcance descrito na [evidência](evidence/2026-12-02-environment.md#prova-histórica-do-databricks).
+
+RAW, contratos executáveis, framework reutilizável, Serving e ambiente multiagente são arquitetura proposta, ainda sem implementação. A proposta financeira anterior à Fase 0 não foi aprovada; produtos, taxas, período, volume e fontes prioritárias aguardam requisitos de negócio.
+
+Os estudos originais de Quenching e SAFRA não foram fornecidos entre as referências locais examinadas. Seus princípios foram recebidos como orientação autoral; este documento não reproduz ou atesta implementações desses frameworks.
+
+## Responsabilidades e integração
+
+| Responsabilidade | Autoridade |
+|---|---|
+| Significado financeiro, indicadores, fórmulas e perguntas de negócio | Responsável de negócio e frente Friedman |
+| Ingestão, processamento, qualidade, armazenamento, metadados e publicação | Banking Data Platform |
+| Autenticação do atendimento, agentes, interpretação e apresentação | Friedman |
+| Interface, compatibilidade e autorização de consumo | Contrato aprovado entre os projetos |
+
+A plataforma pode implementar na Gold uma fórmula recebida e aprovada. O contrato identifica autoria, versão do requisito, implementação e exemplos de resultado aprovados. O consumidor não mantém uma segunda implementação da mesma fórmula.
+
+A integração não importa código interno nem usa caminhos locais do outro repositório. Seu contrato deve identificar produto, versão, schema, unidades, parâmetros permitidos, referência temporal, atualização, origem, escopo de acesso, qualidade e comportamento de indisponibilidade.
+
+Um filtro informado pelo chat não concede acesso. O escopo deve decorrer da identidade autorizada e ser aplicado antes de agregações, caches, exportações e respostas. Identidade de serviço, segregação por visitante e operação em nuvem ainda precisam de validação própria. A responsabilidade por chunks, embeddings, índices vetoriais e recuperação permanece aberta até um contrato de integração.
+
+## Fluxo de dados
+
+```mermaid
+flowchart LR
+    F[Fontes aprovadas] --> R[RAW: originais e revisões]
+    R --> B[BRONZE: estrutura de origem]
+    B --> S[SILVER: contratos e qualidade]
+    S --> G[GOLD: produtos aprovados]
+    G --> V[SERVING: interface de consumo]
+    V --> C[Consumidores]
+    M[Metadados e evidências] -.-> R
+    M -.-> S
+    M -.-> V
+```
+
+| Camada | Responsabilidade | Contrato e falha |
+|---|---|---|
+| RAW | Preservar bytes originais, fonte, referência lógica, hash, extração e revisão | Artefato verificável; falha de captura não produz entrada válida |
+| BRONZE | Interpretar o formato e estruturar registros sem redefinir sua semântica | Vínculo com RAW e erros de leitura identificados |
+| SILVER | Tipar, normalizar, integrar, deduplicar e aplicar qualidade aprovada | Chaves, nulabilidade e condições de rejeição explícitas |
+| GOLD | Construir produtos definidos pelos consumidores | Grão, unidades, população e regra versionados |
+| SERVING | Disponibilizar uma versão compatível e autorizada | Atualização, qualidade e escopo de acesso observáveis |
+
+Cada passagem terá entradas, saídas e critérios de publicação. Serving pode ser uma view sobre Gold. Materialização adicional dependerá de uma necessidade demonstrada.
+
+RAW é distinta da estruturação Bronze. Documentos também podem ser preservados em RAW; extração de texto e metadados exige contrato próprio. Entrada documental não implica indexação vetorial.
+
+Reprocessamento exige retenção dos originais, contratos, configuração e código necessários. Hash não recupera arquivo perdido; histórico transacional não substitui arquivamento. Prazos de retenção e armazenamento físico permanecem decisões para a primeira ingestão.
+
+## Cinco planos do ambiente para agentes
+
+| Plano | Fundação mínima | Evolução intermediária | Arquitetura avançada |
+|---|---|---|---|
+| Conhecimento | Documentação, especificação e evidências | Contratos executáveis e documentação gerada | Recuperação especializada de conhecimento governado |
+| Procedimentos | Instruções e fluxo de trabalho | Skills recorrentes e referências por domínio | Pacotes transferíveis entre projetos |
+| Execução | Um executor, tarefas delimitadas e Python explícito | Branches, worktrees e ambientes próprios | Paralelismo com isolamento e coordenação |
+| Ferramentas | Git e comandos existentes | Scripts compartilhados e CLI fina | MCP utilizando os mesmos serviços internos |
+| Controle | Escopo, verificação e revisão | CI, hooks testados e restrições por ferramenta | Política administrada e auditoria centralizada |
+
+A classificação indica momento de introdução, não disponibilidade atual. Procedimentos, contexto, especificações, skills e handoff estão detalhados em [desenvolvimento](development.md).
+
+## Reutilização e metadados
+
+A abordagem recomendada é entregar casos concretos e extrair mecanismos comuns. Um framework antecipado acumularia interfaces sem consumidores; somente notebooks e prompts deixariam reprodução e revisão frágeis.
+
+Começar por funções pequenas, type hints e composição. Estruturas tipadas são adequadas para manifestos e resultados. Introduzir Protocol, Strategy ou Adapter quando duas implementações precisarem do mesmo contrato. Factory e Registry exigem seleção real por configuração; classes abstratas e Template Method exigem um ciclo comum estável. Não criar uma hierarquia de classes para representar cada coluna.
+
+O primeiro contrato de dataset deverá registrar identidade, proprietário, origem, licença, grão, schema, chaves, nulabilidade, unidades, sensibilidade, qualidade, dependências, atualização e versão. Descrições financeiras dependem de autoria de negócio.
+
+Schema técnico e documentação secundária devem ser gerados ou conferidos contra uma fonte declarativa única. Formato e biblioteca serão definidos na entrega do primeiro contrato executável; não há DSL ou gerador nesta fundação.
+
+## Processamento e orquestração
+
+Identidade de entrada, partições, revisão, resultado e critério de idempotência podem ser contratos comuns. Append, upsert, MERGE, isolamento e publicação atômica dependem da persistência. Não prometer transação envolvendo todas as camadas.
+
+Começar por execução sequencial com dependências explícitas. Quando houver seleção de objetos afetados, validar referências e ciclos antes de executar. SCD2, backfill, concorrência, janelas e dados tardios entram com casos e testes próprios. Não construir scheduler para reproduzir capacidades nativas sem necessidade.
+
+Jobs declarativos podem futuramente utilizar [Declarative Automation Bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/). Aplicação e permissões na conta Free ainda não foram comprovadas.
+
+## Portabilidade e limites
+
+| Tecnologia | Papel possível e impacto |
+|---|---|
+| Python | Contratos, verificações e preparação local; disponível no ambiente |
+| Databricks, Spark e Delta | Processamento e persistência remotos; capacidades específicas exigem evidência na conta |
+| DuckDB ou Polars | Execução local quando justificada; não reproduzem todas as garantias distribuídas |
+| PostgreSQL | Persistência relacional ou Serving; migração de SQL, autorização e operação |
+| Fabric | Outra plataforma; identidade, recursos e custo precisam de estudo próprio |
+| dbt | Transformações e dependências SQL; não substitui captura RAW ou infraestrutura |
+| Airflow ou Dagster | Orquestração quando o fluxo justificar operação adicional |
+| Docker | Empacotamento ou isolamento quando houver necessidade concreta |
+| Object storage | Artefatos e retenção; provedor e permissões ainda não definidos |
+
+Contratos e verificações devem evitar dependências operacionais desnecessárias. SQL, tipos, transações, identidade e custos não se tornam portáveis apenas por existir um Adapter.
+
+A [Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) tem cotas, restrições de rede e pode suspender compute. Planejar lotes pequenos e execução remota sob demanda. Atendimento com o computador desligado é um requisito futuro, não uma capacidade comprovada.
+
+## Decisões técnicas pendentes
+
+| Decisão | Evidência necessária antes de implementar |
+|---|---|
+| Bootstrap e dependências | Separação local/remoto e problema que cada dependência resolve |
+| Segunda ferramenta de agente | Superfície, versão, descoberta de instruções e controles |
+| Armazenamento e retenção RAW | Tamanho, reprodução, acesso e custo |
+| Recurso remoto declarativo | Suporte, permissões e execução na conta |
+| Contrato inicial de dados | Requisito de negócio recebido e aprovado |
+| Identidade e Serving | Privilégio mínimo, renovação e testes negativos |
+
+Decisões aprovadas com trade-offs duradouros poderão ganhar ADRs. A extração de uma infraestrutura genérica para outro projeto depende de uso demonstrado nesta plataforma.
