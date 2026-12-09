@@ -1,6 +1,6 @@
 # Desenvolvimento e continuidade
 
-Autoria: elaboração assistida por Codex a partir das diretrizes do responsável, em 02/12/2026. Estado: procedimentos propostos na FND-01; automações não implementadas. As condições de autorização têm fonte em [AGENTS.md](../AGENTS.md#condições-operacionais).
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável, em 02/12/2026; bootstrap atualizado em 03/12/2026. Estado: bootstrap da FND-002 implementado e validado no Windows; demais automações planejadas. As condições de autorização têm fonte em [AGENTS.md](../AGENTS.md#condições-operacionais).
 
 ## Entrada de uma demanda
 
@@ -111,18 +111,40 @@ As fontes oficiais consultadas em 02/12/2026 são [Codex: instruções](https://
 
 Hooks têm escopos e formatos próprios: [Codex](https://learn.chatgpt.com/docs/config-file/config-advanced#hooks) e [Claude](https://code.claude.com/docs/en/hooks). Testar evento, entrada, decisão e falha antes de contabilizar um bloqueio. No Claude, allowed-tools de skill concede permissões, não constitui uma lista exclusiva de ferramentas disponíveis.
 
-## Bootstrap e organização futura
+## Bootstrap local
 
-O incremento documental atual não instala nem configura runtime. Na futura proposta de bootstrap, a primeira opção é aproveitar venv e pip. Avaliar uv separadamente; não criar uv.lock sem adotar a ferramenta. Definir dependências locais/remotas, versões e mecanismo de reprodução antes de instalar.
+O [bootstrap FND-002](../specs/0002-local-bootstrap.md) usa o Python disponível e a biblioteca padrão, sem instalar dependências. A versão exigida está em [pyproject.toml](../pyproject.toml); scripts/bootstrap.py aceita somente CPython final e a restrição exata ==X.Y.Z. O script deriva a raiz da sua própria localização e sempre usa .venv nesse checkout.
 
-| Componente futuro | Consumidor e condição de introdução |
+Comandos a partir da raiz no Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/bootstrap.py check
+.\.venv\Scripts\python.exe -B scripts/bootstrap.py create
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+```
+
+check apenas confere. create cria somente quando o destino está ausente; se ele existir e for válido, reutiliza sem alterar arquivos. Um destino incompatível, incompleto, arquivo, link ou junction é recusado. Falha durante criação pode deixar um destino parcial; o script não o apaga ou repara automaticamente. Execute create com um único executor por checkout.
+
+Em checkout novo sem .venv, use `py -3.12 -B scripts/bootstrap.py create` com um CPython compatível já instalado. O launcher não garante o patch; o bootstrap recusa versão diferente da configuração e não baixa outro interpretador. Um ambiente novo é criado sem pip; o pip existente no ambiente do autor foi preservado. Não mover ou copiar .venv entre projetos ou worktrees.
+
+O processo retorna 0 em sucesso, 1 em falha operacional/configuração e 2 em uso incorreto. A inspeção usa subprocesso sem shell, com -I -B e timeout de 15 segundos. Isso confere condições de um ambiente de desenvolvimento confiável; não comprova integridade de binários ou isolamento de segurança.
+
+A suíte usa diretórios temporários para criação e falhas. O teste de symlink real pode ser skipped por restrições do Windows; junction e falhas de probe/criação têm cenários simulados, identificados na [evidência da execução](../specs/0002-local-bootstrap.md#evidências-da-implementação). Não interpretar simulação como validação operacional do recurso.
+
+## Organização e evolução
+
+Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar a ferramenta. Build de pacote e lock entram quando existirem consumidores e dependências reais.
+
+| Componente | Estado ou condição de introdução |
 |---|---|
-| src/banking_data/ e tests/ | Primeiro incremento executável, com testes pela interface pública |
-| pyproject.toml e lock | Primeiro pacote e dependências escolhidas; instalação reproduzível |
+| src/banking_data/ | Planejado para o primeiro pacote de aplicação |
+| tests/test_bootstrap.py | Implementado; verifica comportamento do bootstrap |
+| pyproject.toml | Implementado; configuração consumida pelo bootstrap |
+| Build de pacote e lock | Primeiro pacote instalável e dependências escolhidas; reprodução da instalação verificada |
 | .vscode/ | Configuração compartilhada necessária, sem caminhos pessoais |
 | .github/workflows/ | Verificação local existente que possa ser executada no remoto |
 | metadata/ | Primeiro contrato executável, sem schema manual duplicado |
-| scripts/ | Procedimento operacional exercitado que justifique automação |
+| scripts/bootstrap.py | Implementado; entrada CLI para conferir/criar ambiente |
 | infra/ | Primeiro recurso declarativo autorizado |
 | SQL e orquestração | Primeiro pipeline; localização definida junto à implementação |
 | docs/decisions/ | Primeira decisão duradoura com alternativas e trade-offs relevantes |

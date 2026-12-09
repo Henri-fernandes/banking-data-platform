@@ -1,6 +1,6 @@
 # FND-001: fundação documental
 
-Autoria: elaboração assistida por Codex a partir das diretrizes do responsável pelo projeto. Data: 02/12/2026. Autoridade de aceite: responsável pelo projeto. Entrega: FND-01. Situação: documentação verificada pelo executor e primeiro commit autorizado pelo responsável; envio não autorizado.
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável pelo projeto. Data da entrega: 02/12/2026; handoff atualizado em 09/12/2026. Autoridade de aceite: responsável pelo projeto. Entrega: FND-01. Situação: documentação verificada pelo executor, commitada e enviada com autorizações específicas do responsável.
 
 ## Problema e objetivo
 
@@ -10,7 +10,7 @@ O objetivo desta entrega é registrar a referência arquitetural e o procediment
 
 ## Proposta, escopo e exclusões
 
-Criar exatamente os seis documentos abaixo. Preservar .gitignore, .local/, .venv/ e o Friedman. A autorização inicial recebida na sessão cobriu a criação da entrega FND-01. Posteriormente, o responsável autorizou o primeiro commit com o título `docs: add platform architecture and development guidelines`, incluindo esses documentos e o .gitignore preexistente. Bootstrap, instalações e envio permanecem fora da autorização.
+Criar exatamente os seis documentos abaixo. Preservar .gitignore, .local/, .venv/ e o Friedman. A autorização inicial recebida na sessão cobriu a criação da entrega FND-01. Posteriormente, o responsável autorizou o primeiro commit com o título `docs: add platform architecture and development guidelines`, incluindo esses documentos e o .gitignore preexistente, e depois autorizou seu envio. Essas autorizações foram utilizadas para esta entrega; não abrangem novos commits, novos envios, bootstrap ou instalações.
 
 | Arquivo permitido | Responsabilidade |
 |---|---|
@@ -91,7 +91,7 @@ A inspeção do ambiente está em [evidência datada](../docs/evidence/2026-12-0
 | Git | main sem primeiro commit; índice vazio; sete arquivos não rastreados esperados |
 | Revisão do executor | Escopo, autoria de negócio, capacidades planejadas e fronteiras de autorização conferidos |
 
-As versões dos outros cinco documentos conferidos são identificadas pelos hashes abaixo. O hash desta especificação é emitido na verificação final, fora de seu próprio conteúdo, evitando autorreferência.
+As versões dos outros cinco documentos conferidos na entrega inicial são identificadas pelos hashes abaixo. Esta tabela é um registro histórico do conteúdo no commit 6bb943f, não uma exigência de que futuras revisões mantenham esses hashes. O hash desta especificação foi emitido na verificação final, fora de seu próprio conteúdo, evitando autorreferência.
 
 | Arquivo | SHA-256 |
 |---|---|
@@ -103,7 +103,9 @@ As versões dos outros cinco documentos conferidos são identificadas pelos hash
 
 Resultado da verificação inicial: FND-01-A, B e C executadas; documentos apresentados ao responsável em FND-01-D. Os critérios técnicos AC-01 a AC-08 foram conferidos dentro desse alcance. Não houve teste de produto, renderização de Markdown/Mermaid, revalidação online de links externos, medição exata de tokens ou revisão independente. A ausência dessas verificações não será apresentada como aprovação técnica independente.
 
-O responsável autorizou posteriormente o primeiro commit, com título em inglês conforme o padrão do Friedman: `docs: add platform architecture and development guidelines`. A autorização cobre os seis documentos e a inclusão do .gitignore sem alterar seu conteúdo. O SHA e a realização do commit devem ser conferidos no Git; esta especificação não tenta incluir o hash de seu próprio commit. Nenhum envio está autorizado.
+O responsável autorizou posteriormente o primeiro commit, com título em inglês conforme o padrão do Friedman: `docs: add platform architecture and development guidelines`. Os seis documentos e o .gitignore original foram incluídos no [commit 6bb943f](https://github.com/Henri-fernandes/banking-data-platform/commit/6bb943f5fd0ef9a2016d5c62ce83b65763f8b5d0). Após autorização separada, `git push -u origin main` concluiu com sucesso em 02/12/2026. A consulta `git ls-remote --heads origin refs/heads/main` confirmou o SHA completo `6bb943f5fd0ef9a2016d5c62ce83b65763f8b5d0` no remoto.
+
+Em 03/12/2026, a conferência local encontrou main limpa e `git rev-list --left-right --count HEAD...origin/main` retornou `0 0`. Essa leitura usa a referência local de acompanhamento; não é uma nova consulta ao remoto. A publicação descrita acima é evidência da execução anterior. Naquela etapa, a atualização deste handoff e a próxima especificação ainda não possuíam autorização de commit ou envio. Em 09/12/2026, o responsável autorizou avançar com o commit da FND-002, que inclui esta atualização; seu envio permanece separado.
 
 ## Roadmap posterior, sem autorização de execução
 
@@ -122,4 +124,4 @@ Cada incremento exige especificação proporcional ao seu escopo. A futura propo
 
 ## Handoff
 
-Autorização vigente: FND-01, criação e verificação dos seis documentos e um primeiro commit com o título registrado acima, incluindo o .gitignore preexistente. Conferir as verificações finais e o Git para confirmar sua execução. Após o commit, o próximo passo é solicitar autorização separada para envio ao remoto. Não abrir PR, executar merge ou avançar para bootstrap por consequência desta autorização.
+A entrega FND-01 foi publicada no commit registrado acima. A próxima demanda é a [FND-002](0002-local-bootstrap.md), inicialmente limitada à especificação e atualização documental autorizadas em 03/12/2026. Sua implementação, instalações, novos commits e envios não decorrem das autorizações da FND-01. Conferir a especificação ativa e as instruções do responsável antes de agir.
