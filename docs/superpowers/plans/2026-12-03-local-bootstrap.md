@@ -480,4 +480,4 @@ Final review: autoavaliação do executor sobre script, testes, documentação e
 
 Revalidação em 09/12/2026: nove testes aprovados, um skipped por WinError 1314, check válido e os 861 arquivos da .venv preservados. Script e testes mantêm os hashes registrados na especificação. O responsável autorizou avançar com o commit solicitado, de título feat: add reproducible local Python bootstrap, incluindo os dez arquivos apresentados.
 
-Próxima ação: registrar e conferir o commit autorizado na branch feat/local-bootstrap; depois pedir autorização para envio dessa branch. Não há autorização de instalação, envio, PR ou merge.
+Encerramento em 09/12/2026: commit cafe90a, envio da branch feat/local-bootstrap, PR #1 e merge f4c72dc realizados após autorizações separadas. Suíte no merge: nove aprovados e um skipped; bootstrap check válido. Evidências e continuidade estão no [handoff FND-002](../../../specs/0002-local-bootstrap.md#handoff).

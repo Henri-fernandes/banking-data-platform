@@ -1,6 +1,6 @@
 # FND-002: bootstrap local
 
-Autoria: elaboração assistida por Codex a partir das diretrizes do responsável. Data: 03/12/2026; revalidação e autorização de commit em 09/12/2026. Autoridade de aprovação: responsável pelo projeto. Estado: bootstrap implementado e verificado no Windows; commit autorizado; envio e integração à main pendentes.
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável. Data: 03/12/2026; revalidação, publicação e integração em 09/12/2026. Autoridade de aprovação: responsável pelo projeto. Estado: bootstrap implementado e verificado no Windows, integrado à main pelo PR #1.
 
 ## Problema, objetivo e autorização
 
@@ -8,7 +8,7 @@ A .venv existente funciona, mas sua criação e conferência ainda dependem de c
 
 O objetivo proposto é oferecer um bootstrap pequeno que confira o ambiente existente e crie uma .venv ausente com a mesma versão de Python, usando somente a biblioteca padrão. A reprodução pretendida cobre versão do interpretador, localização e isolamento de pacotes globais; não promete ambientes binariamente idênticos entre máquinas.
 
-O responsável autorizou o planejamento e a atualização do handoff, aprovou esta especificação e depois confirmou seguir o [plano de execução](../docs/superpowers/plans/2026-12-03-local-bootstrap.md), sequencialmente nesta sessão. Em 09/12/2026, após o pedido de autorização do commit, orientou avançar com essa entrega. A autorização inclui um commit com o título feat: add reproducible local Python bootstrap e os dez arquivos apresentados, após revalidação. Não abrange instalação de pacotes, infraestrutura, envio, PR ou merge. As condições permanentes estão em [AGENTS.md](../AGENTS.md#condições-operacionais).
+O responsável autorizou o planejamento e a atualização do handoff, aprovou esta especificação e depois confirmou seguir o [plano de execução](../docs/superpowers/plans/2026-12-03-local-bootstrap.md), sequencialmente nesta sessão. Em 09/12/2026, autorizou o commit com o título feat: add reproducible local Python bootstrap e os dez arquivos apresentados, após revalidação. Depois concedeu autorizações separadas para envio, abertura do PR #1 e merge, executados conforme o handoff. Essas autorizações não abrangem instalação de pacotes ou infraestrutura de outra entrega. As condições permanentes estão em [AGENTS.md](../AGENTS.md#condições-operacionais).
 
 ## Fatos e decisões
 
@@ -134,13 +134,13 @@ Na fase de planejamento de 03/12/2026, as inspeções retornaram CPython 3.12.10
 
 A verificação documental transitória executada com a biblioteca padrão leu os sete Markdown públicos e validou 27 links/âncoras locais. Conferiu o escopo de quatro documentos modificados e desta especificação nova, o exemplo TOML proposto, cinco hashes históricos contra o commit 6bb943f e a ausência dos arquivos futuros de implementação. Não detectou problemas de UTF-8, espaços finais, caracteres invisíveis suspeitos ou marcadores de conflito. git diff --check retornou zero. Nenhum arquivo foi adicionado ao índice; a conferência não instalou pacotes nem acessou a rede.
 
-Resultado do planejamento: FND-02-S e FND-02-P foram aprovadas pelo responsável. Naquela fase, a verificação estática conferiu oito Markdown, 30 links locais e os exemplos de código, sem executar o bootstrap. A execução posterior de FND-02-I está registrada abaixo. Não houve revisão técnica independente registrada; o commit foi autorizado separadamente em 09/12/2026 e o envio permanece pendente.
+Resultado do planejamento: FND-02-S e FND-02-P foram aprovadas pelo responsável. Naquela fase, a verificação estática conferiu oito Markdown, 30 links locais e os exemplos de código, sem executar o bootstrap. A execução posterior de FND-02-I está registrada abaixo. Não houve revisão técnica independente registrada; commit, envio, PR e merge foram autorizados separadamente em 09/12/2026, conforme o handoff.
 
 Fontes oficiais consultadas em 03/12/2026: [venv](https://docs.python.org/3.12/library/venv.html), [tomllib](https://docs.python.org/3.12/library/tomllib.html) e [pyproject.toml](https://packaging.python.org/en/latest/specifications/pyproject-toml/). A documentação online cobre a série 3.12; não é prova de execução de todos os casos no patch local.
 
 ## Evidências da implementação
 
-Execução em 03/12/2026, revalidada em 09/12/2026, Windows e CPython 3.12.10. Base da branch: commit 6bb943f. O commit desta entrega deve ser identificado no Git pelo título autorizado; esta especificação não tenta incluir o SHA de seu próprio commit. Não houve instalação de pacotes, acesso ao Databricks, alteração do Friedman ou mudança de configuração global.
+Execução em 03/12/2026, revalidada em 09/12/2026, Windows e CPython 3.12.10. Base da branch: commit 6bb943f. Implementação publicada no commit cafe90a928edd706134326fe2e6cdf5fc04fe77a; merge identificado no handoff. Não houve instalação de pacotes, acesso ao Databricks, alteração do Friedman ou mudança de configuração global.
 
 | Verificação | Resultado observado |
 |---|---|
@@ -174,4 +174,11 @@ Revisão técnica realizada pelo executor. A revisão independente do responsáv
 
 ## Handoff
 
-Autorização atual: um commit da FND-002 com o título feat: add reproducible local Python bootstrap, na branch feat/local-bootstrap, com os dez arquivos apresentados. Após registrar o commit e conferir o Git, solicitar autorização separada para enviar essa branch ao remoto. Envio, PR e merge permanecem sem autorização. O aceite para versionamento não é apresentado como revisão técnica independente. Não iniciar CI, pipelines ou outra entrega com base neste aceite.
+Entrega integrada em 09/12/2026, após autorizações específicas para cada ação:
+
+- Commit cafe90a928edd706134326fe2e6cdf5fc04fe77a, feat: add reproducible local Python bootstrap, enviado na branch feat/local-bootstrap.
+- [PR #1](https://github.com/Henri-fernandes/banking-data-platform/pull/1) criado e integrado com merge commit f4c72dc6658f011fa5c91081dceeb6af77a39e50. A branch de origem foi preservada.
+- Consulta gh pr view confirmou state MERGED. Após fetch e avanço fast-forward da main local, HEAD e origin/main apontavam para f4c72dc, com árvore limpa.
+- No merge, `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v` retornou zero: nove aprovados e um skipped por WinError 1314. `.\.venv\Scripts\python.exe -B scripts/bootstrap.py check` retornou zero e CPython 3.12.10 válido.
+
+O aceite do responsável e as autorizações Git não constituem relatório técnico independente. O responsável também autorizou avançar ao próximo passo; a [FND-003](0003-verification-ci.md) apresenta a proposta de verificação e CI antes de implementar. As autorizações da FND-002 não serão reutilizadas para commit, envio, PR ou merge da nova entrega.

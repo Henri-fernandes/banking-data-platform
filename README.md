@@ -6,7 +6,7 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
-Em 02/12/2026, a fundação documental FND-01 foi commitada e enviada com autorizações do responsável no [commit 6bb943f](https://github.com/Henri-fernandes/banking-data-platform/commit/6bb943f5fd0ef9a2016d5c62ce83b65763f8b5d0). O bootstrap da FND-002 foi implementado em 03/12/2026 e revalidado no Windows em 09/12/2026. As evidências e limitações estão na especificação. Ainda não há pacote de aplicação, pipeline, tabela persistida, CI ou integração com o Friedman implementados neste repositório.
+Em 02/12/2026, a fundação documental FND-01 foi commitada e enviada com autorizações do responsável no [commit 6bb943f](https://github.com/Henri-fernandes/banking-data-platform/commit/6bb943f5fd0ef9a2016d5c62ce83b65763f8b5d0). O bootstrap da FND-002 foi integrado à main em 09/12/2026 pelo [PR #1](https://github.com/Henri-fernandes/banking-data-platform/pull/1), merge f4c72dc. A FND-003 foi publicada no commit ab7ad74 e está no [PR #2](https://github.com/Henri-fernandes/banking-data-platform/pull/2), ainda sem merge. Seu verificador teve 18 testes aprovados e um ignorado no Windows local; a [primeira execução no GitHub Actions](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/48426864346) aprovou os 19 testes, sem skips, com CPython 3.12.10. Ainda não há pacote de aplicação, pipeline, tabela persistida ou integração com o Friedman implementados neste repositório.
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
@@ -18,7 +18,9 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Entender responsabilidades, camadas e alternativas | [Arquitetura](docs/architecture.md) |
 | Preparar uma demanda, verificar e produzir handoff | [Desenvolvimento](docs/development.md) |
 | Consultar a entrega documental publicada | [FND-001: fundação documental](specs/0001-foundation.md) |
-| Consultar a especificação aprovada do próximo incremento | [FND-002: bootstrap local](specs/0002-local-bootstrap.md) |
+| Consultar o contrato e as evidências do bootstrap integrado | [FND-002: bootstrap local](specs/0002-local-bootstrap.md) |
+| Consultar o escopo aprovado do próximo incremento | [FND-003: verificação compartilhada e CI](specs/0003-verification-ci.md) |
+| Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
 | Consultar os passos e o registro de execução | [Plano do bootstrap](docs/superpowers/plans/2026-12-03-local-bootstrap.md) |
 | Distinguir ferramentas disponíveis de capacidades verificadas | [Evidência do ambiente](docs/evidence/2026-12-02-environment.md) |
 
@@ -28,15 +30,14 @@ O responsável de negócio e a frente Friedman definem requisitos financeiros e 
 
 A referência de dados é `Fontes → RAW → BRONZE → SILVER → GOLD → SERVING`. Essa arquitetura está planejada; Serving pode ser uma interface sobre Gold, sem cópia física adicional.
 
-O ambiente utiliza Python local e Databricks Free Edition. Skills do projeto, CI e processamento de dados permanecem planejados. O bootstrap usa somente a biblioteca padrão; não instala o projeto, pip ou outros pacotes.
+O ambiente utiliza Python local e Databricks Free Edition. Skills do projeto e processamento de dados permanecem planejados. O bootstrap e o verificador usam somente a biblioteca padrão; não instalam o projeto, pip ou outros pacotes. O workflow de CI já passou no PR #2; execução após merge na main ainda depende de autorização e observação própria.
 
 ## Conferir o ambiente local
 
 No Windows, a partir da raiz do repositório:
 
 ```powershell
-.\.venv\Scripts\python.exe -B scripts/bootstrap.py check
-.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -B scripts/verify.py
 ```
 
 Em um checkout sem .venv, com CPython 3.12.10 já disponível:
@@ -45,7 +46,7 @@ Em um checkout sem .venv, com CPython 3.12.10 já disponível:
 py -3.12 -B scripts/bootstrap.py create
 ```
 
-O launcher pode selecionar outro patch; o script recusa versões diferentes da exigida em [pyproject.toml](pyproject.toml). create reutiliza um ambiente válido, sem modificar seu conteúdo; recusa um destino existente incompatível. Um ambiente novo é criado sem pip. A operação deve ter um único executor por checkout. Detalhes e limites estão em [desenvolvimento](docs/development.md#bootstrap-local).
+O launcher pode selecionar outro patch; o script recusa versões diferentes da exigida em [pyproject.toml](pyproject.toml). create reutiliza um ambiente válido, sem modificar seu conteúdo; recusa um destino existente incompatível. Um ambiente novo é criado sem pip. A operação deve ter um único executor por checkout. verify exige o Python da .venv deste checkout, confere o ambiente e executa a suíte; falha se nenhum teste for encontrado ou se todos forem ignorados. Skips parciais aparecem no resultado. Para conferir apenas o ambiente, use `.\.venv\Scripts\python.exe -B scripts/bootstrap.py check`. Detalhes e limites estão em [desenvolvimento](docs/development.md#bootstrap-local).
 
 ## Arquivos locais
 
