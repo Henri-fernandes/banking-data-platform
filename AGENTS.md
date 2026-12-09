@@ -2,11 +2,12 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0001-foundation.md](specs/0001-foundation.md); a autorização cobre somente FND-01, a documentação.
+Confira o estado do Git e leia a especificação da demanda. A proposta atual está em [specs/0002-local-bootstrap.md](specs/0002-local-bootstrap.md); consulte nela a autorização vigente antes de agir. A fundação documental anterior está em [specs/0001-foundation.md](specs/0001-foundation.md).
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.
 - Consulte [docs/evidence/2026-12-02-environment.md](docs/evidence/2026-12-02-environment.md) para o diagnóstico datado; revalide fatos que afetem a tarefa.
+- Ao alterar o bootstrap, execute a suíte completa e confira o ambiente pelos comandos de [docs/development.md](docs/development.md#bootstrap-local). Registre skips e simulações; preserve o ambiente existente.
 - Leia `.local/` somente por solicitação ou necessidade explícita de contexto privado. Não o torne dependência do produto ou da documentação pública.
 
 ## Condições operacionais
