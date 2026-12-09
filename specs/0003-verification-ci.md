@@ -1,12 +1,12 @@
 # FND-003: verificação compartilhada e CI
 
-Autoria: elaboração assistida por Codex a partir das diretrizes do responsável. Data: 09/12/2026. Autoridade de aprovação: responsável pelo projeto. Estado: verificador implementado e comprovado no Windows; workflow escrito e revisado estaticamente; execução remota pendente.
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável. Data: 09/12/2026. Autoridade de aprovação: responsável pelo projeto. Estado: commit ab7ad74 publicado no PR #2; verificador comprovado localmente e workflow aprovado no primeiro run do PR; merge pendente.
 
 ## Objetivo e autorização vigente
 
 O bootstrap já confere e prepara o ambiente. A execução dos testes ainda depende de um comando separado, e o repositório não possui CI. Um comando de descoberta incorreto pode encerrar com sucesso sem executar testes.
 
-Entrega: uma entrada de verificação que reutiliza o bootstrap e executa a suíte completa, com um workflow projetado para chamar o mesmo comando no GitHub Actions. A entrega usa biblioteca padrão e um único job Windows. A equivalência com a execução remota depende de prova no runner.
+Entrega: uma entrada de verificação que reutiliza o bootstrap e executa a suíte completa, com um workflow que chama o mesmo comando no GitHub Actions. A entrega usa biblioteca padrão e um único job Windows. O primeiro run do PR comprovou a execução remota descrita nas evidências abaixo.
 
 O responsável autorizou o merge do PR #1 e o avanço ao próximo passo. Após apresentação desta proposta, respondeu “sim” ao pedido de aceite do escopo para preparar o plano e depois “aprovo” à execução das duas tarefas sequencialmente nesta sessão, em 09/12/2026. O [plano de execução](../docs/superpowers/plans/2026-12-09-verification-ci.md) está aprovado, incluindo a preparação do workflow com provisionamento efêmero de CPython pelo setup-python no runner gratuito. A execução remota depende da publicação autorizada. As autorizações para commit, envio, PR e merge serão solicitadas separadamente, conforme [AGENTS.md](../AGENTS.md#condições-operacionais).
 
@@ -156,4 +156,25 @@ Arquivos para revisão e eventual commit autorizado: AGENTS.md, README.md, docs/
 
 Em 09/12/2026, após apresentação dos resultados e dos dez arquivos acima, o responsável respondeu “sim” à autorização de criar um commit com o título feat: add shared verification and Windows CI. A revalidação anterior ao commit retornou zero: scripts/verify.py descobriu 19 testes, 18 aprovados e um skipped por WinError 1314. Os hashes do verificador, testes, workflow, quatro arquivos preservados e inventário/conteúdo dos 861 arquivos da .venv coincidiram com esta evidência.
 
-Autorização vigente: registrar e conferir esse commit na branch feat/verification-ci. O SHA será identificado pelo Git, sem tentar incorporá-lo ao próprio commit. Depois, solicitar autorização específica para enviar a branch. Envio, abertura de PR e merge ainda não foram autorizados. Revisão técnica independente e execução real no Actions permanecem pendentes; o aceite de versionamento não comprova esses itens.
+## Publicação e primeira execução no GitHub Actions
+
+Após o aceite específico de commit, foi criado ab7ad74c4d6c7f547f70e9b410dc5c7f17442f55, feat: add shared verification and Windows CI, com os dez arquivos apresentados. Autorizações separadas posteriores permitiram enviar feat/verification-ci e abrir o [PR #2](https://github.com/Henri-fernandes/banking-data-platform/pull/2) para main. O GitHub recebeu o mesmo SHA; não houve novo commit, reescrita ou merge.
+
+| Evidência observada em 09/12/2026 | Resultado |
+|---|---|
+| PR #2 | OPEN; head ab7ad74c4d6c7f547f70e9b410dc5c7f17442f55; base main |
+| [Execução 48426864346](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/48426864346) | Evento pull_request; status completed; conclusion success |
+| [Job verify 148742698035](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/48426864346/job/148742698035) | Aprovado, 23 segundos; steps de seleção, criação e verificação concluídos com sucesso |
+| SHA efetivamente obtido por checkout | 25e02b9ffc7e199ee0d3c97806a9e18277a7cb4d, refs/pull/2/merge |
+| Origem do merge de teste | Head ab7ad74 sobre base f4c72dc6658f011fa5c91081dceeb6af77a39e50; não é um merge autorizado na main |
+| Runner solicitado e imagem observada | windows-2025 x64; imagem windows-2025-vs2026, versão 20261129.326.1 |
+| Seleção de Python | Extracted ==3.12.10 from pyproject.toml; Successfully set up CPython (3.12.10) |
+| Criação de ambiente | create: created CPython 3.12.10 |
+| Resultado remoto | Ran 19 tests; OK; discovered=19 executed=19 skipped=0 |
+| Symlink real | test_symlink_is_rejected_when_supported passou no runner; restrição de privilégio continua sendo do Windows local observado |
+
+Comandos: gh pr view 2 com head/status/checks; gh run view 48426864346 --log e --json para status, passos e SHAs; git ls-remote origin refs/pull/2/merge confirmou o SHA completo. Nenhuma credencial pessoal foi consultada ou copiada. AC-08 está atendido para o run identificado; a revisão técnica independente continua pendente. Push na main e workflow_dispatch não foram executados.
+
+Verificação desta atualização documental: script transitório via Python do projeto conferiu dez Markdown e 47 links/âncoras locais, UTF-8, espaços finais, caracteres invisíveis e marcadores de conflito; retornou zero. Confirmou somente os quatro documentos modificados, índice vazio e nenhuma alteração de código. git diff --check retornou zero. A suíte local não foi repetida após essas edições de prosa; o resultado remoto acima corresponde ao código publicado em ab7ad74.
+
+Estado atual: PR aberto, check verify aprovado e mergeable na consulta. Após apresentação das evidências e dos quatro documentos, o responsável respondeu “sim” ao commit docs: record first successful Windows CI run, em 09/12/2026. Autorização vigente: registrar e conferir esse commit com README.md, docs/development.md, o plano da FND-003 e esta especificação; depois solicitar autorização de envio. O SHA será identificado pelo Git. Envio desse novo commit e merge do PR exigem autorizações separadas e ainda não foram concedidos. Nenhum código de execução mudou após ab7ad74.

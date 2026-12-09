@@ -1,6 +1,6 @@
 # Desenvolvimento e continuidade
 
-Autoria: elaboração assistida por Codex a partir das diretrizes do responsável, em 02/12/2026; verificação atualizada em 09/12/2026. Estado: bootstrap e verificador implementados e validados no Windows; workflow escrito, sem execução remota. As condições de autorização têm fonte em [AGENTS.md](../AGENTS.md#condições-operacionais).
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável, em 02/12/2026; verificação atualizada em 09/12/2026. Estado: bootstrap e verificador validados no Windows local; workflow executado com sucesso no PR #2, ainda sem merge. As condições de autorização têm fonte em [AGENTS.md](../AGENTS.md#condições-operacionais).
 
 ## Entrada de uma demanda
 
@@ -67,7 +67,7 @@ Uma evidência registra data, ambiente, comando, resultado, saída necessária, 
 
 Escolher testes pelo risco. Documentação terá revisão de conteúdo, links, escopo e preservação de arquivos; não exige testes que apenas reproduzam a prosa. Código futuro poderá ter testes unitários, de contrato e integração, com regressão, concorrência e reconciliação quando pertinentes.
 
-CI deve reutilizar a mesma verificação local, sem permissões extras por conveniência. A [FND-003](../specs/0003-verification-ci.md) registra o verificador comprovado localmente e o workflow Windows escrito, ainda sem execução remota. Hooks locais são contornáveis; CI não impede commit local. Proteção remota, sandbox e separação de permissões exigem configuração e teste próprios. AGENTS.md, Git worktree e um wrapper de comandos não substituem esses controles.
+CI deve reutilizar a mesma verificação local, sem permissões extras por conveniência. A [FND-003](../specs/0003-verification-ci.md) registra o verificador comprovado localmente e a execução bem-sucedida do workflow Windows no PR #2. Hooks locais são contornáveis; CI não impede commit local. Proteção remota, sandbox e separação de permissões exigem configuração e teste próprios. AGENTS.md, Git worktree e um wrapper de comandos não substituem esses controles.
 
 ## Isolamento e papéis
 
@@ -133,7 +133,7 @@ A suíte usa diretórios temporários para criação e falhas. O teste de symlin
 
 scripts/verify.py é a entrada recomendada de verificação. Exige ser chamado pelo Python da .venv deste checkout, reutiliza bootstrap check e descobre test_*.py sob tests/, independentemente do diretório corrente. Retorna 1 para ambiente inválido, erro de descoberta/importação, falha de teste, zero testes ou todos os casos descobertos ignorados; argumentos não suportados retornam 2. Sucesso retorna 0. O resumo informa discovered, executed (testsRun do unittest, incluindo skips individuais) e skipped (também inclui skips de fixtures e subtestes). Um skip em setUpClass não conta como teste executado; outros testes aprovados ainda permitem sucesso. A decisão de aprovação desconta apenas skips dos casos originais descobertos; um subteste ignorado não equivale a ignorar o método inteiro. Os nove testes do verificador usam suítes temporárias controladas e subprocessos reais, sem invocar a suíte real recursivamente.
 
-O workflow .github/workflows/verify.yml usa um runner padrão windows-2025 para pull_request destinado à main, push na main e disparo manual. O job exige repositório público, tem contents: read, timeout de dez minutos e cancela execuções substituídas do mesmo PR/ref. Checkout e setup-python são fixados por SHA; a versão Python vem do pyproject.toml. Não há cache de pacotes, upload de artefatos ou segredos do projeto. Essa configuração foi revisada estaticamente; aceitação do YAML, seleção do Python e resultado remoto aguardam execução autorizada no GitHub. Um job ignorado não comprova qualidade; o workflow não configura proteção de branch.
+O workflow .github/workflows/verify.yml usa um runner padrão windows-2025 para pull_request destinado à main, push na main e disparo manual. O job exige repositório público, tem contents: read, timeout de dez minutos e cancela execuções substituídas do mesmo PR/ref. Checkout e setup-python são fixados por SHA; a versão Python vem do pyproject.toml. Não há cache de pacotes, upload de artefatos ou segredos do projeto. A primeira execução autorizada, no PR #2, selecionou CPython 3.12.10, criou a .venv e aprovou os 19 testes, inclusive symlink real, sem skips. O checkout executou o merge de teste do GitHub, não uma integração já autorizada na main; SHAs e URL estão na especificação. Eventos push na main e workflow_dispatch ainda não foram exercitados. Um job ignorado não comprova qualidade; o workflow não configura proteção de branch.
 
 ## Organização e evolução
 
@@ -147,7 +147,7 @@ Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar 
 | pyproject.toml | Implementado; configuração consumida pelo bootstrap |
 | Build de pacote e lock | Primeiro pacote instalável e dependências escolhidas; reprodução da instalação verificada |
 | .vscode/ | Configuração compartilhada necessária, sem caminhos pessoais |
-| .github/workflows/verify.yml | Escrito e revisado estaticamente; execução no GitHub pendente |
+| .github/workflows/verify.yml | Executado com sucesso no PR #2; merge e verificação na main pendentes |
 | metadata/ | Primeiro contrato executável, sem schema manual duplicado |
 | scripts/bootstrap.py | Implementado; entrada CLI para conferir/criar ambiente |
 | scripts/verify.py | Implementado; verificação do ambiente e suíte completa comprovada no Windows |

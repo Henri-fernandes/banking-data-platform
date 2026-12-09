@@ -8,7 +8,7 @@
 
 **Tech Stack:** CPython 3.12.10, biblioteca padrão, PowerShell, GitHub Actions em windows-2025 x64.
 
-**Spec:** [FND-003](../../../specs/0003-verification-ci.md). Data: 09/12/2026. Base: f4c72dc; branch feat/verification-ci. Estado: tarefas locais concluídas, com correção registrada abaixo; execução remota pendente de publicação autorizada.
+**Spec:** [FND-003](../../../specs/0003-verification-ci.md). Data: 09/12/2026. Base: f4c72dc; branch feat/verification-ci. Estado: implementação publicada em ab7ad74; PR #2 aberto; primeira execução remota aprovada; merge pendente.
 
 ## Global Constraints
 
@@ -380,11 +380,11 @@ Conclusão local: AC-01 a AC-07 com evidências apropriadas; AC-08 pendente de p
 
 ## Publicação e prova remota, após autorizações próprias
 
-- [ ] Apresentar o diff consolidado e os resultados locais; solicitar autorização específica para um commit da FND-003, com arquivos e título concretos. Somente após o aceite, criar e conferir o commit.
-- [ ] Solicitar envio da branch; antes de enviar, revalidar visibilidade pública. Somente após o aceite, fazer push.
-- [ ] Solicitar abertura de PR para main; após o aceite, abrir PR e observar a execução disparada por pull_request. Não tentar workflow_dispatch antes de o arquivo existir na branch padrão.
-- [ ] Consultar `gh run list --repo Henri-fernandes/banking-data-platform --branch feat/verification-ci` e, para o ID observado, `gh run view ID --repo Henri-fernandes/banking-data-platform --log`. ID é o identificador retornado, não texto literal a executar.
-- [ ] Registrar URL da execução, evento, SHA do head e SHA efetivamente obtido pelo checkout, sistema/versão Python, status do job e resumo de testes. Em pull_request, checkout padrão pode executar o merge de teste do GitHub, distinto do SHA do head; guardar ambos sem confundir com merge já autorizado.
+- [x] Apresentar o diff consolidado e os resultados locais; solicitar autorização específica para um commit da FND-003, com arquivos e título concretos. Somente após o aceite, criar e conferir o commit.
+- [x] Solicitar envio da branch; antes de enviar, revalidar visibilidade pública. Somente após o aceite, fazer push.
+- [x] Solicitar abertura de PR para main; após o aceite, abrir PR e observar a execução disparada por pull_request. Não tentar workflow_dispatch antes de o arquivo existir na branch padrão.
+- [x] Consultar `gh run list --repo Henri-fernandes/banking-data-platform --branch feat/verification-ci` e, para o ID observado, `gh run view ID --repo Henri-fernandes/banking-data-platform --log`. ID é o identificador retornado, não texto literal a executar.
+- [x] Registrar URL da execução, evento, SHA do head e SHA efetivamente obtido pelo checkout, sistema/versão Python, status do job e resumo de testes. Em pull_request, checkout padrão pode executar o merge de teste do GitHub, distinto do SHA do head; guardar ambos sem confundir com merge já autorizado.
 - [ ] Se a execução falhar ou for ignorada, AC-08 permanece pendente. Diagnosticar dentro do escopo; correções com novos commits/envios exigem suas próprias autorizações. Falta de cota ou versão não autoriza upgrade.
 - [ ] Após resultado observado e revisão humana, solicitar autorização separada de merge. Registrar a verificação na main somente quando executada; preservar a branch de origem, salvo instrução contrária.
 
@@ -428,3 +428,7 @@ Final: Ruling: classificar skips por identidade dos casos originais descobertos,
 Final: fixed falso erro de skips parciais — caso de subTest em test_partial_skip_is_visible RED→GREEN; em seguida a suíte completa retornou zero, discovered=19 executed=19 skipped=1. Nenhum achado menor conhecido adiado. Os blocos originais do plano não foram executados novamente; a correção reside nos arquivos de implementação e neste registro.
 
 Após apresentação dos dez arquivos e resultados, o responsável autorizou em 09/12/2026 um commit com o título feat: add shared verification and Windows CI. Revalidação antes de versionar: suíte completa com 18 aprovados e um skipped, hashes e ambiente preservados. Próximo passo permitido: registrar e conferir esse commit; em seguida solicitar autorização de envio da branch. Envio, abertura de PR e merge aguardam autorizações separadas. Evidências e hashes finais estão na especificação.
+
+Publicação posterior: commit ab7ad74 criado, envio e abertura do PR #2 realizados após autorizações separadas. A execução 48426864346, evento pull_request, concluiu com success: CPython 3.12.10 selecionado do pyproject.toml, ambiente criado e 19 testes aprovados, sem skips. O checkout executou o merge de teste 25e02b9ffc7e199ee0d3c97806a9e18277a7cb4d do head ab7ad74 com a base f4c72dc. Isso não integra o PR na main. URL, imagem do runner e comandos estão na especificação; AC-08 atendido nesse alcance.
+
+O responsável autorizou em 09/12/2026 o commit docs: record first successful Windows CI run com os quatro documentos de evidência, sem alterações de código. Próximo passo permitido: registrar e conferir esse commit; depois solicitar autorização de envio. Envio desse novo commit e merge continuam aguardando autorizações próprias; não foram realizados.

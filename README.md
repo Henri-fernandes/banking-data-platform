@@ -6,7 +6,7 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
-Em 02/12/2026, a fundação documental FND-01 foi commitada e enviada com autorizações do responsável no [commit 6bb943f](https://github.com/Henri-fernandes/banking-data-platform/commit/6bb943f5fd0ef9a2016d5c62ce83b65763f8b5d0). O bootstrap da FND-002 foi integrado à main em 09/12/2026 pelo [PR #1](https://github.com/Henri-fernandes/banking-data-platform/pull/1), merge f4c72dc. A FND-003 acrescenta um verificador local, comprovado no Windows com 18 testes aprovados e um ignorado, e um workflow escrito para GitHub Actions, ainda sem execução remota. Essas alterações aguardam autorização de commit e publicação. Ainda não há pacote de aplicação, pipeline, tabela persistida ou integração com o Friedman implementados neste repositório.
+Em 02/12/2026, a fundação documental FND-01 foi commitada e enviada com autorizações do responsável no [commit 6bb943f](https://github.com/Henri-fernandes/banking-data-platform/commit/6bb943f5fd0ef9a2016d5c62ce83b65763f8b5d0). O bootstrap da FND-002 foi integrado à main em 09/12/2026 pelo [PR #1](https://github.com/Henri-fernandes/banking-data-platform/pull/1), merge f4c72dc. A FND-003 foi publicada no commit ab7ad74 e está no [PR #2](https://github.com/Henri-fernandes/banking-data-platform/pull/2), ainda sem merge. Seu verificador teve 18 testes aprovados e um ignorado no Windows local; a [primeira execução no GitHub Actions](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/48426864346) aprovou os 19 testes, sem skips, com CPython 3.12.10. Ainda não há pacote de aplicação, pipeline, tabela persistida ou integração com o Friedman implementados neste repositório.
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
@@ -30,7 +30,7 @@ O responsável de negócio e a frente Friedman definem requisitos financeiros e 
 
 A referência de dados é `Fontes → RAW → BRONZE → SILVER → GOLD → SERVING`. Essa arquitetura está planejada; Serving pode ser uma interface sobre Gold, sem cópia física adicional.
 
-O ambiente utiliza Python local e Databricks Free Edition. Skills do projeto e processamento de dados permanecem planejados. O bootstrap e o verificador usam somente a biblioteca padrão; não instalam o projeto, pip ou outros pacotes. O workflow de CI aguarda prova de execução no GitHub.
+O ambiente utiliza Python local e Databricks Free Edition. Skills do projeto e processamento de dados permanecem planejados. O bootstrap e o verificador usam somente a biblioteca padrão; não instalam o projeto, pip ou outros pacotes. O workflow de CI já passou no PR #2; execução após merge na main ainda depende de autorização e observação própria.
 
 ## Conferir o ambiente local
 
