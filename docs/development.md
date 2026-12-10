@@ -1,6 +1,6 @@
 # Desenvolvimento e continuidade
 
-Autoria: elaboração assistida por Codex a partir das diretrizes do responsável, em 02/12/2026; verificação atualizada em 09/12/2026. Estado: bootstrap e verificador validados no Windows local; workflow executado com sucesso no PR #2, ainda sem merge. As condições de autorização têm fonte em [AGENTS.md](../AGENTS.md#condições-operacionais).
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável, em 02/12/2026; verificação atualizada em 09/12/2026. Estado: bootstrap e verificador validados no Windows local; workflow aprovado no PR #2 e após integração na main. As condições de autorização têm fonte em [AGENTS.md](../AGENTS.md#condições-operacionais).
 
 ## Entrada de uma demanda
 
@@ -87,12 +87,14 @@ Esses papéis não exigem sete processos. Delegar somente quando o benefício su
 
 ## Skills e interoperabilidade
 
-Fonte proposta: .agents/skills/. Criar somente após o procedimento ter sido exercitado. Não importar todo o acervo pessoal para o repositório.
+Fonte: .agents/skills/. Os dois procedimentos abaixo foram escritos a partir das rotinas exercitadas de especificação e verificação. Não importar todo o acervo pessoal para o repositório.
 
-| Candidata | Pré-requisito, procedimento e conclusão |
+A [FND-004](../specs/0004-project-skills.md) registra os critérios de descoberta e os ensaios de uso. Os dois SKILL.md foram criados e passaram na conferência de formato mínimo e referências. Em 10/12/2026, o catálogo recebido pelo agente incluiu os dois nomes, descrições e caminhos locais; isso comprovou descoberta na conversa atual. As duas skills foram carregadas e usadas de forma assistida, por continuação contextual autorizada: revisão dos critérios existentes e verificação documental/local. O comando local descobriu 19 testes, com 18 aprovados e um skipped por WinError 1314. Isso não equivale aos ensaios com menções literais nem prova seleção automática nos cenários restantes. Nenhum instalador, pacote adicional ou configuração global foi usado.
+
+| Procedimento | Pré-requisito, procedimento e conclusão |
 |---|---|
-| bdp-spec | Demanda recebida; estruturar critérios e limites; concluir sem inventar requisitos financeiros |
-| bdp-verify | Especificação e verificações autorizadas; executar e registrar; concluir com resultados e limitações |
+| [bdp-spec](../.agents/skills/bdp-spec/SKILL.md) | Demanda recebida; estruturar critérios e limites; concluir sem inventar requisitos financeiros |
+| [bdp-verify](../.agents/skills/bdp-verify/SKILL.md) | Especificação e verificações autorizadas; executar e registrar; concluir com resultados e limitações |
 | bdp-contract, intermediária | Contrato existente; avaliar mudança; concluir com compatibilidade e testes |
 
 A descrição determina quando carregar; o corpo informa passos e critérios. Referências ficam junto ao procedimento ou apontam para a fonte técnica. Configurações de ferramenta são específicas do harness e precisam de testes negativos.
@@ -106,6 +108,8 @@ A descrição determina quando carregar; o corpo informa passos e critérios. Re
 | OpenCode | Documenta AGENTS.md e .agents/skills; ferramenta não verificada localmente |
 
 Uma cópia de skill para .claude/skills, quando necessária, terá origem identificada e verificação de divergência. Evitar symlinks como requisito no Windows. Não gerar adaptadores para ferramentas sem uso real.
+
+Para um ensaio explícito, a interface deve disponibilizar a skill para menção/seleção. Na CLI ou extensão IDE do Codex, o [guia de skills](https://learn.chatgpt.com/docs/build-skills), consultado em 09/12/2026, descreve menções com `$` ou /skills; no ChatGPT desktop, Skills na barra lateral e menções com `@`. A superfície e o resultado efetivamente observados precisam ser registrados na FND-004. O catálogo fornecido ao agente foi observado; a presença desses controles na interface visual do responsável não foi inferida desse catálogo.
 
 As fontes oficiais consultadas em 02/12/2026 são [Codex: instruções](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Codex: skills](https://learn.chatgpt.com/docs/build-skills), [Claude: memória](https://code.claude.com/docs/en/memory), [Claude: skills](https://code.claude.com/docs/en/skills), [Copilot: instruções](https://docs.github.com/en/copilot/reference/custom-instructions-support) e [OpenCode: skills](https://opencode.ai/docs/skills/). A documentação atual não comprova o comportamento de toda versão instalada.
 
@@ -133,7 +137,7 @@ A suíte usa diretórios temporários para criação e falhas. O teste de symlin
 
 scripts/verify.py é a entrada recomendada de verificação. Exige ser chamado pelo Python da .venv deste checkout, reutiliza bootstrap check e descobre test_*.py sob tests/, independentemente do diretório corrente. Retorna 1 para ambiente inválido, erro de descoberta/importação, falha de teste, zero testes ou todos os casos descobertos ignorados; argumentos não suportados retornam 2. Sucesso retorna 0. O resumo informa discovered, executed (testsRun do unittest, incluindo skips individuais) e skipped (também inclui skips de fixtures e subtestes). Um skip em setUpClass não conta como teste executado; outros testes aprovados ainda permitem sucesso. A decisão de aprovação desconta apenas skips dos casos originais descobertos; um subteste ignorado não equivale a ignorar o método inteiro. Os nove testes do verificador usam suítes temporárias controladas e subprocessos reais, sem invocar a suíte real recursivamente.
 
-O workflow .github/workflows/verify.yml usa um runner padrão windows-2025 para pull_request destinado à main, push na main e disparo manual. O job exige repositório público, tem contents: read, timeout de dez minutos e cancela execuções substituídas do mesmo PR/ref. Checkout e setup-python são fixados por SHA; a versão Python vem do pyproject.toml. Não há cache de pacotes, upload de artefatos ou segredos do projeto. A primeira execução autorizada, no PR #2, selecionou CPython 3.12.10, criou a .venv e aprovou os 19 testes, inclusive symlink real, sem skips. O checkout executou o merge de teste do GitHub, não uma integração já autorizada na main; SHAs e URL estão na especificação. Eventos push na main e workflow_dispatch ainda não foram exercitados. Um job ignorado não comprova qualidade; o workflow não configura proteção de branch.
+O workflow .github/workflows/verify.yml usa um runner padrão windows-2025 para pull_request destinado à main, push na main e disparo manual. O job exige repositório público, tem contents: read, timeout de dez minutos e cancela execuções substituídas do mesmo PR/ref. Checkout e setup-python são fixados por SHA; a versão Python vem do pyproject.toml. Não há cache de pacotes, upload de artefatos ou segredos do projeto. As execuções autorizadas do PR #2 e do merge a457005 na main selecionaram CPython 3.12.10 e aprovaram os 19 testes, inclusive symlink real, sem skips. No PR, checkout executou o merge de teste do GitHub; no evento push, o run identificou o merge integrado na main. SHAs e URLs estão na especificação. workflow_dispatch ainda não foi exercitado. Um job ignorado não comprova qualidade; o workflow não configura proteção de branch.
 
 ## Organização e evolução
 
@@ -147,7 +151,7 @@ Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar 
 | pyproject.toml | Implementado; configuração consumida pelo bootstrap |
 | Build de pacote e lock | Primeiro pacote instalável e dependências escolhidas; reprodução da instalação verificada |
 | .vscode/ | Configuração compartilhada necessária, sem caminhos pessoais |
-| .github/workflows/verify.yml | Executado com sucesso no PR #2; merge e verificação na main pendentes |
+| .github/workflows/verify.yml | Executado com sucesso no PR #2 e na main após o merge a457005 |
 | metadata/ | Primeiro contrato executável, sem schema manual duplicado |
 | scripts/bootstrap.py | Implementado; entrada CLI para conferir/criar ambiente |
 | scripts/verify.py | Implementado; verificação do ambiente e suíte completa comprovada no Windows |

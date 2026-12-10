@@ -8,7 +8,7 @@
 
 **Tech Stack:** CPython 3.12.10, biblioteca padrão, PowerShell, GitHub Actions em windows-2025 x64.
 
-**Spec:** [FND-003](../../../specs/0003-verification-ci.md). Data: 09/12/2026. Base: f4c72dc; branch feat/verification-ci. Estado: implementação publicada em ab7ad74; PR #2 aberto; primeira execução remota aprovada; merge pendente.
+**Spec:** [FND-003](../../../specs/0003-verification-ci.md). Data: 09/12/2026. Base: f4c72dc; branch de execução feat/verification-ci preservada. Estado: integrada na main por a457005; CI do PR e da main aprovados; encerramento documental local ainda sem commit.
 
 ## Global Constraints
 
@@ -386,7 +386,7 @@ Conclusão local: AC-01 a AC-07 com evidências apropriadas; AC-08 pendente de p
 - [x] Consultar `gh run list --repo Henri-fernandes/banking-data-platform --branch feat/verification-ci` e, para o ID observado, `gh run view ID --repo Henri-fernandes/banking-data-platform --log`. ID é o identificador retornado, não texto literal a executar.
 - [x] Registrar URL da execução, evento, SHA do head e SHA efetivamente obtido pelo checkout, sistema/versão Python, status do job e resumo de testes. Em pull_request, checkout padrão pode executar o merge de teste do GitHub, distinto do SHA do head; guardar ambos sem confundir com merge já autorizado.
 - [ ] Se a execução falhar ou for ignorada, AC-08 permanece pendente. Diagnosticar dentro do escopo; correções com novos commits/envios exigem suas próprias autorizações. Falta de cota ou versão não autoriza upgrade.
-- [ ] Após resultado observado e revisão humana, solicitar autorização separada de merge. Registrar a verificação na main somente quando executada; preservar a branch de origem, salvo instrução contrária.
+- [x] Após resultado observado e revisão humana, solicitar autorização separada de merge. Registrar a verificação na main somente quando executada; preservar a branch de origem, salvo instrução contrária.
 
 ## Cobertura e revisão do plano
 
@@ -432,3 +432,5 @@ Após apresentação dos dez arquivos e resultados, o responsável autorizou em 
 Publicação posterior: commit ab7ad74 criado, envio e abertura do PR #2 realizados após autorizações separadas. A execução 48426864346, evento pull_request, concluiu com success: CPython 3.12.10 selecionado do pyproject.toml, ambiente criado e 19 testes aprovados, sem skips. O checkout executou o merge de teste 25e02b9ffc7e199ee0d3c97806a9e18277a7cb4d do head ab7ad74 com a base f4c72dc. Isso não integra o PR na main. URL, imagem do runner e comandos estão na especificação; AC-08 atendido nesse alcance.
 
 O responsável autorizou em 09/12/2026 o commit docs: record first successful Windows CI run com os quatro documentos de evidência, sem alterações de código. Próximo passo permitido: registrar e conferir esse commit; depois solicitar autorização de envio. Envio desse novo commit e merge continuam aguardando autorizações próprias; não foram realizados.
+
+Encerramento posterior: commit documental 1efbb44 enviado e PR #2 integrado com autorizações separadas. Merge a457005b91c565ee411680ec60a243ad985894cf, branch de origem preservada e main local atualizada por fast-forward. O run push na main 48428267490 passou com CPython 3.12.10 e 19 testes, sem skips; execução local no merge teve 18 aprovados e um skipped por WinError 1314. Evidências e URLs estão na especificação. Atualizações de encerramento em quatro documentos ficam locais, sem novo commit; versionamento poderá acompanhar a próxima entrega documental mediante autorização própria. Não há implementação de skills autorizada por esta conclusão.
