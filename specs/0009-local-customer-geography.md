@@ -54,4 +54,8 @@ O manifesto preserva os bytes JSON após decodificar transporte, sem reserializa
 | scripts/customer_geography.py | bad5b6cf66686983917636bbfe4d7b011911190d2379d0702fac13a074326cfa |
 | tests/test_customer_geography.py | 1c530010b30db4c5165105de90c9495fef311e27f21fb14041a29e9030b682f0 |
 
-AC-01 a AC-07 atendidos no alcance descrito. Autoavaliação pelo executor; sem revisão técnica independente. Estado: implementada e executada localmente; publicação Git em preparação. Handoff: publicar pelo fluxo Git autônomo e integrar somente com CI aprovado no head atual. Próximo avanço: delimitar o lote B local de 300 clientes x três referências em outro arquivo, conforme DATA-004; migração remota exige autorização própria para OAuth/novos objetos e não decorre desta entrega.
+AC-01 a AC-07 atendidos no alcance descrito. Autoavaliação pelo executor; sem revisão técnica independente.
+
+Publicação rastreada pelo [PR #8](https://github.com/Henri-fernandes/banking-data-platform/pull/8), branch feat/local-customer-geography-pilot. A implementação está no commit cf30b0e1ed58f0118b87b4d8f54eeb58808fc119; esta atualização documental preserva os hashes acima. O PR reúne os checks do head final e a referência ao merge. CI confere os testes locais/simulados; não é atribuído a ele o download IBGE real da demonstração.
+
+Estado: implementada e executada localmente, com publicação no PR #8. Handoff: integração condicionada a CI aprovado no head atual, preservando branch e histórico. Próximo avanço: delimitar o lote B local de 300 clientes x três referências em outro arquivo, conforme DATA-004; migração remota exige autorização própria para OAuth/novos objetos e não decorre desta entrega.
