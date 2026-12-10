@@ -1,6 +1,6 @@
 # DATA-002: materialização do fixture no Databricks Free
 
-Data: 10/12/2026. Base: 81224c0, PR #4 integrado e CI main aprovado no run 48562144838. Estado: implementação e execução real verificadas; publicação Git em preparação.
+Data: 10/12/2026. Base: 81224c0, PR #4 integrado e CI main aprovado no run 48562144838. Estado: implementação e execução real verificadas; publicação Git rastreada pelo [PR #5](https://github.com/Henri-fernandes/banking-data-platform/pull/5).
 
 ## Autorização e escopo
 
@@ -65,4 +65,6 @@ A retomada real encontrou dois artefatos pending, um rejected e zero linhas na v
 
 AC-01 a AC-07 atendidos no alcance acima: código, simulações e execução real estão distinguidos. Autoavaliação pelo executor; não houve revisão técnica independente. Grants, RLS, identidade de serviço, fonte pública, regras financeiras, escala e concorrência continuam sem implementação/prova nesta entrega. Nenhum dado ou arquivo do Friedman foi modificado/importado.
 
-Handoff: publicar a pequena entrega pelo fluxo Git autônomo e integrar somente após CI aprovado. Próximo avanço técnico permitido: especificar o contrato executável do fixture já existente e sua qualidade, sem ampliar volume, fontes financeiras ou permissões por inferência. O uso futuro de uma nova fonte exige autoria/versionamento do requisito e avaliação de licença; a autorização OAuth desta entrega cobre o lote e os objetos descritos, não acesso amplo à conta.
+Publicação: código no commit ed03ef0edcbf60752c0b1d74fbca2fff3af87efd, branch feat/databricks-customer-fixture, PR #5. O [CI 48616422943](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/48616422943), evento pull_request desse head, aprovou 41 testes, zero skips, em CPython 3.12.10. O checkout executou o merge de teste 4633e28 com a base 81224c0; isso não é apresentado como prova do futuro commit integrado. O PR mantém os checks dos heads seguintes e a referência ao merge efetivo; a atualização documental não altera os três hashes de implementação registrados acima.
+
+Handoff: a integração pelo PR #5 exige CI aprovado para seu head atual. Próximo avanço técnico permitido: especificar o contrato executável do fixture já existente e sua qualidade, sem ampliar volume, fontes financeiras ou permissões por inferência. O uso futuro de uma nova fonte exige autoria/versionamento do requisito e avaliação de licença; a autorização OAuth desta entrega cobre o lote e os objetos descritos, não acesso amplo à conta.
