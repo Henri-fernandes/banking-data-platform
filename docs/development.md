@@ -141,6 +141,14 @@ O workflow .github/workflows/verify.yml usa um runner padrão windows-2025 para 
 
 ## Organização e evolução
 
+O [primeiro lote cadastral](../specs/0005-customer-fixture-tables.md) é executado com `.\.venv\Scripts\python.exe -B scripts/customer_fixture.py`. O destino padrão é artifacts/customer_fixture.sqlite3; a última linha da saída é um resumo JSON, precedido da conferência do ambiente. Retorno 0 significa artefato publicado/reutilizado, 1 significa rejeição ou erro, e 2 uso inválido da CLI. --input, --database e --reference-date permitem ensaios locais; os padrões são derivados do checkout. Um banco existente de outra aplicação é recusado e não há opção de reset destrutivo.
+
+O CSV tem exatamente customer_id, customer_type e state_code. As regras são de formato do fixture: DEMO-NNN, PF/PJ e duas letras maiúsculas; não validam cadastro real ou catálogo oficial de UFs. A referência 2026-01-31 é da amostra técnica. O hash identifica bytes originais, sem normalização; fonte/data/hash determinam o artefato. Revisões são preservadas e a view escolhe a maior revisão publicada. Repetir uma revisão antiga não reverte a view. Falhas de qualidade ficam em RAW com motivo; falha SQL durante publicação reverte a transação inteira. Um artefato rejeitado repetido continua rejeitado; alteração do contrato de validação exigirá evolução própria.
+
+SQLite usa FK/constraints locais e serialização por BEGIN IMMEDIATE. Isso não prova concorrência distribuída, publicação Delta, grants ou RLS. O DDL Databricks usa schema bdp_fixture no catálogo atual e não estabelece grants nem enforcement de chaves. O carregador remoto e suas verificações ainda precisam ser implementados e executados após autorização de credenciais. Nenhum produto depende do arquivo privado .local/.
+
+Ao alterar o carregador, fixtures, DDL local ou testes, execute scripts/verify.py com o Python do projeto. Os testes usam bancos temporários reais, incluindo falha SQL induzida por trigger; não testam o Databricks por simulação de SQLite. A pasta artifacts/ é saída reproduzível local, não deve ser enviada ao Git.
+
 Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar a ferramenta. Build de pacote e lock entram quando existirem consumidores e dependências reais.
 
 | Componente | Estado ou condição de introdução |

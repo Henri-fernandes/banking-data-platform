@@ -6,7 +6,7 @@ Autoria: elaboração assistida por Codex a partir das diretrizes do responsáve
 
 As condições operacionais estão em [AGENTS.md](../AGENTS.md#condições-operacionais). Python local e Databricks Free Edition são a direção existente. A leitura externa foi comprovada no alcance descrito na [evidência](evidence/2026-12-02-environment.md#prova-histórica-do-databricks).
 
-RAW, contratos executáveis, framework reutilizável, Serving e ambiente multiagente são arquitetura proposta, ainda sem implementação. A proposta financeira anterior à Fase 0 não foi aprovada; produtos, taxas, período, volume e fontes prioritárias aguardam requisitos de negócio.
+O primeiro fixture cadastral implementa preservação dos bytes RAW e publicação Bronze em SQLite, com DDL Databricks preparado. Contratos financeiros, framework reutilizável, Serving e ambiente multiagente permanecem propostos. A proposta financeira anterior à Fase 0 não foi aprovada; produtos, taxas, período da carteira, volume de negócio e fontes prioritárias aguardam requisitos de negócio.
 
 Os estudos originais de Quenching e SAFRA não foram fornecidos entre as referências locais examinadas. Seus princípios foram recebidos como orientação autoral; este documento não reproduz ou atesta implementações desses frameworks.
 
@@ -51,6 +51,8 @@ flowchart LR
 Cada passagem terá entradas, saídas e critérios de publicação. Serving pode ser uma view sobre Gold. Materialização adicional dependerá de uma necessidade demonstrada.
 
 RAW é distinta da estruturação Bronze. Documentos também podem ser preservados em RAW; extração de texto e metadados exige contrato próprio. Entrada documental não implica indexação vetorial.
+
+Na [DATA-001](../specs/0005-customer-fixture-tables.md), raw_artifact retém CSV sintético e metadados; bronze_customer_reference estrutura os registros por revisão; bronze_customer_current seleciona a última revisão válida. SQLite demonstra os comportamentos de engenharia sem servidor adicional. Databricks segue o destino remoto previsto; os tipos, transações e permissões exigem validação específica nessa conta. Não há Silver/Gold financeira implementada nesse fixture.
 
 Reprocessamento exige retenção dos originais, contratos, configuração e código necessários. Hash não recupera arquivo perdido; histórico transacional não substitui arquivamento. Prazos de retenção e armazenamento físico permanecem decisões para a primeira ingestão.
 

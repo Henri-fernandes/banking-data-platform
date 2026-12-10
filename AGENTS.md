@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A proposta atual está em [specs/0004-project-skills.md](specs/0004-project-skills.md); consulte nela a autorização vigente antes de agir. Verificação e CI integrados estão em [specs/0003-verification-ci.md](specs/0003-verification-ci.md); bootstrap e fundação documental, nas especificações anteriores.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0005-customer-fixture-tables.md](specs/0005-customer-fixture-tables.md). Skills e suas limitações estão em [specs/0004-project-skills.md](specs/0004-project-skills.md); verificação e CI, na FND-003.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.
@@ -14,7 +14,7 @@ Confira o estado do Git e leia a especificação da demanda. A proposta atual es
 
 - Execute somente ações e alterações abrangidas pela autorização vigente. Uma especificação descrevendo trabalho futuro não autoriza executá-lo.
 - Obtenha autorização explícita antes de instalar dependências ou criar/alterar infraestrutura. Preserve custo adicional zero; indisponibilidade por cota não autoriza upgrade.
-- Peça autorização específica antes de cada commit e, separadamente, antes de cada envio. Abertura de PR e merge também exigem autorização própria. Não reescreva histórico sem autorização de escopo explícito.
+- Em 10/12/2026, o responsável autorizou avançar nas primeiras versões sem confirmação a cada etapa: alterações do escopo combinado, commit, envio, PR e merge de entregas pequenas com verificações. Registre resultados e pendências. Essa autorização substitui os pedidos individuais de Git das versões anteriores; não abrange custos, credenciais ou requisitos financeiros indefinidos. Não reescreva histórico sem autorização de escopo explícito.
 - Preserve alterações preexistentes e o Friedman V1. Não copie sua `.venv` nem dependa de sua localização.
 - Receba regras financeiras, indicadores e prioridades de fontes como requisitos com autoria e versão. Não os invente ou redefina.
 - Mantenha credenciais fora dos arquivos, saídas e evidências. Acesso a credenciais exige autorização específica; existência de ferramenta não concede essa autorização.

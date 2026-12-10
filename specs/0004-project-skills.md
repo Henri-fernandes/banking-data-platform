@@ -162,3 +162,9 @@ Pendências preservadas: menções nominais S2/S3, escolha implícita S1/S4 e av
 Em 10/12/2026, após apresentação dos resultados, do alcance parcial e dos nove arquivos, o responsável respondeu “simm” ao commit feat: add project specification and verification skills. Escopo autorizado: .agents/skills/bdp-spec/SKILL.md, .agents/skills/bdp-verify/SKILL.md, AGENTS.md, README.md, docs/development.md, specs/0004-project-skills.md, docs/superpowers/plans/2026-12-09-project-skills.md e os dois registros locais de encerramento da FND-003.
 
 Autorização vigente: registrar e conferir esse commit na branch feat/project-skills. O SHA será identificado no Git, sem tentar incorporá-lo ao próprio commit. Depois, solicitar autorização específica para enviar a branch. Envio, PR e merge permanecem sem autorização. O aceite de versionamento não encerra as validações pendentes nem constitui revisão técnica independente.
+
+## Integração e mudança de prioridade
+
+Posteriormente o responsável autorizou avançar nas primeiras versões sem pedir confirmação a cada etapa e priorizou a construção das tabelas. Essa instrução substitui os pedidos individuais de Git acima, mantendo custo zero, credenciais e autoria de negócio nos limites existentes. O PR #3 foi aberto e integrado com merge 7a80fd90731c3639bca12c0653d86c67fd98223a após o CI do head 8c884d3 passar no run 48559774871. A branch de origem foi preservada.
+
+As skills permanecem parcialmente verificadas nos cenários já registrados; isso não bloqueia o lote técnico cadastral autorizado na DATA-001. Menções literais e testes de seleção em novos pedidos não serão apresentados como concluídos pelo merge. A próxima entrega usa os procedimentos existentes para construir as primeiras tabelas, sem adicionar outra superfície ou um framework de agentes.
