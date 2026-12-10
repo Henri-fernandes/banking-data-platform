@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A proposta atual está em [specs/0003-verification-ci.md](specs/0003-verification-ci.md); consulte nela a autorização vigente antes de agir. O bootstrap integrado está em [specs/0002-local-bootstrap.md](specs/0002-local-bootstrap.md), e a fundação documental em [specs/0001-foundation.md](specs/0001-foundation.md).
+Confira o estado do Git e leia a especificação da demanda. A proposta atual está em [specs/0004-project-skills.md](specs/0004-project-skills.md); consulte nela a autorização vigente antes de agir. Verificação e CI integrados estão em [specs/0003-verification-ci.md](specs/0003-verification-ci.md); bootstrap e fundação documental, nas especificações anteriores.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.

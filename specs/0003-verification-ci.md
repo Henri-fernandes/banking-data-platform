@@ -1,6 +1,6 @@
 # FND-003: verificação compartilhada e CI
 
-Autoria: elaboração assistida por Codex a partir das diretrizes do responsável. Data: 09/12/2026. Autoridade de aprovação: responsável pelo projeto. Estado: commit ab7ad74 publicado no PR #2; verificador comprovado localmente e workflow aprovado no primeiro run do PR; merge pendente.
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável. Data: 09/12/2026. Autoridade de aprovação: responsável pelo projeto. Estado: FND-003 integrada pelo PR #2, merge a457005; verificador comprovado localmente e workflow aprovado no PR e na main. Registro final abaixo ainda é atualização documental local.
 
 ## Objetivo e autorização vigente
 
@@ -178,3 +178,22 @@ Comandos: gh pr view 2 com head/status/checks; gh run view 48426864346 --log e -
 Verificação desta atualização documental: script transitório via Python do projeto conferiu dez Markdown e 47 links/âncoras locais, UTF-8, espaços finais, caracteres invisíveis e marcadores de conflito; retornou zero. Confirmou somente os quatro documentos modificados, índice vazio e nenhuma alteração de código. git diff --check retornou zero. A suíte local não foi repetida após essas edições de prosa; o resultado remoto acima corresponde ao código publicado em ab7ad74.
 
 Estado atual: PR aberto, check verify aprovado e mergeable na consulta. Após apresentação das evidências e dos quatro documentos, o responsável respondeu “sim” ao commit docs: record first successful Windows CI run, em 09/12/2026. Autorização vigente: registrar e conferir esse commit com README.md, docs/development.md, o plano da FND-003 e esta especificação; depois solicitar autorização de envio. O SHA será identificado pelo Git. Envio desse novo commit e merge do PR exigem autorizações separadas e ainda não foram concedidos. Nenhum código de execução mudou após ab7ad74.
+
+## Encerramento da integração
+
+As autorizações posteriores substituíram o estado anterior: o commit documental 1efbb44b81b932e63c88a62e6943d5f6985da73c foi enviado após aceite específico; o responsável autorizou depois o merge do PR #2 com merge commit, preservando a branch de origem. O run do PR no head 1efbb44, [48428057741](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/48428057741), aprovou 19 testes, sem skips.
+
+Em 09/12/2026, gh pr merge 2 --merge --match-head-commit 1efbb44b81b932e63c88a62e6943d5f6985da73c concluiu a integração. gh pr view confirmou MERGED, merge a457005b91c565ee411680ec60a243ad985894cf. A branch feat/verification-ci foi preservada; o histórico não foi reescrito. git fetch origin main, git switch main e git merge --ff-only origin/main atualizaram a main local; HEAD e origin/main coincidiram, com árvore limpa antes deste registro documental.
+
+| Verificação após merge | Resultado observado |
+|---|---|
+| [Run na main 48428267490](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/48428267490) | Evento push; head a457005b91c565ee411680ec60a243ad985894cf; completed, success |
+| Python no runner | Extraído ==3.12.10 do pyproject.toml; CPython 3.12.10 selecionado |
+| Suíte remota | Ran 19 tests; discovered=19 executed=19 skipped=0; symlink real aprovado |
+| python -B scripts/verify.py na main local | Código zero; 19 descobertos, 18 aprovados e um skipped por WinError 1314 |
+
+O comando local usou o Python da .venv do projeto. Os logs foram consultados com gh run view 48428267490 --log; metadados por gh run list e estado por gh pr view. O disparo manual continua sem teste; revisão técnica independente não foi registrada. Não houve nova instalação ou mudança de infraestrutura além do workflow aprovado.
+
+Conferência do encerramento: script transitório pelo Python do projeto validou dez Markdown e 47 links/âncoras locais, o escopo de quatro documentos, índice vazio e coincidência de HEAD/origin/main em a457005. Os 861 arquivos e 12.024.634 bytes da .venv mantiveram o hash agregado registrado. git diff --check retornou zero; nenhum arquivo de código foi alterado após o merge.
+
+Handoff: integração e prova na main concluídas no alcance acima. Os quatro documentos de encerramento foram atualizados localmente, sem novo commit, envio ou PR; ficam pendentes de revisão e autorização de versionamento, podendo acompanhar a próxima entrega documental. O próximo incremento previsto no roadmap é propor procedimentos do projeto como skills, após delimitar escopo e critérios; nenhuma skill foi criada ou autorizada por este merge.
