@@ -8,7 +8,7 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 Fundação, bootstrap, verificação e skills foram integrados nos [PRs #1](https://github.com/Henri-fernandes/banking-data-platform/pull/1), [#2](https://github.com/Henri-fernandes/banking-data-platform/pull/2) e [#3](https://github.com/Henri-fernandes/banking-data-platform/pull/3). As limitações de descoberta e uso das skills estão na FND-004.
 
-O primeiro lote de dados é um fixture cadastral sintético com três clientes: duas tabelas SQLite reais e uma view, bytes de origem preservados, revisão e publicação verificadas. O DDL equivalente de estrutura para Databricks está preparado, sem execução na conta. Não há geração de contratos, regras financeiras ou integração com o Friedman nesta entrega.
+O primeiro lote de dados é um fixture cadastral sintético com três clientes, executado em SQLite e no Databricks Free: duas tabelas e uma view em cada ambiente, bytes de origem preservados, revisão, rejeição e publicação verificadas. A [DATA-002](specs/0006-databricks-customer-fixture.md) registra o alcance remoto. Não há geração de contratos, regras financeiras ou integração com o Friedman nesta entrega.
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
@@ -24,6 +24,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Consultar o contrato e as evidências de verificação e CI | [FND-003: verificação compartilhada e CI](specs/0003-verification-ci.md) |
 | Consultar o estado e as evidências das skills do projeto | [FND-004: procedimentos do projeto como skills](specs/0004-project-skills.md) |
 | Consultar o primeiro modelo e as tabelas técnicas | [DATA-001: lote cadastral](specs/0005-customer-fixture-tables.md) |
+| Consultar a carga Delta e a evidência na conta Free | [DATA-002: carga no Databricks](specs/0006-databricks-customer-fixture.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
@@ -65,7 +66,30 @@ Na raiz do projeto, depois do bootstrap:
 
 O banco é artifacts/customer_fixture.sqlite3, ignorado pelo Git. Repetir o comando não duplica linhas. A v2 corrige a UF de DEMO-003 e mantém o histórico: dois artefatos, seis linhas Bronze e três na view atual. O arquivo 2026-01-31_invalid.csv demonstra rejeição, retornando 1 e preservando os clientes já publicados.
 
-Objetos: raw_artifact, bronze_customer_reference e a view bronze_customer_current. O [DDL local](sql/local/001_customer_fixture.sql) é executado pelo carregador. O [DDL Databricks](sql/databricks/001_customer_fixture.sql) é preparação para o catálogo escolhido na conta; não foi executado nem conectado ao Friedman.
+Objetos: raw_artifact, bronze_customer_reference e a view bronze_customer_current. O [DDL local](sql/local/001_customer_fixture.sql) é executado pelo carregador. O [DDL Databricks](sql/databricks/001_customer_fixture.sql) é usado pelo carregador remoto, sem conexão com o Friedman.
+
+Para completar o snapshot local exigido pela carga remota, execute também:
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/customer_fixture.py --input fixtures/customer_reference/2026-01-31_invalid.csv
+```
+
+Esse comando retorna 1 pela rejeição esperada. O snapshot completo contém três artefatos, seis linhas históricas e três atuais. O carregador remoto recusa qualquer lote diferente, inclusive se faltarem as revisões anteriores ou o caso rejeitado.
+
+Com OAuth pessoal e criação dos objetos autorizados, use um CLI Databricks já instalado, sem instalar pacotes Python:
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/databricks_customer_fixture.py --cli 'C:\caminho\databricks.exe' --profile BANKING_DATA_PLATFORM --host 'https://<workspace>.cloud.databricks.com' --warehouse '<warehouse-id>'
+```
+
+O destino é o catálogo atual do warehouse, schema bdp_fixture. A rotina confere o perfil e os objetos existentes, carrega o lote e repete a carga; publica após reconciliar os dados e confirma a parada se encontrou o warehouse inicialmente parado. O relatório fica em artifacts/databricks_customer_fixture_report.json, ignorado pelo Git. Não executar concorrente com outra carga neste schema.
+
+No editor SQL do Databricks, selecione o catálogo do relatório e consulte:
+
+```sql
+SELECT * FROM bdp_fixture.bronze_customer_current ORDER BY customer_id;
+SELECT revision, status, row_count FROM bdp_fixture.raw_artifact ORDER BY revision;
+```
 
 ## Arquivos locais
 

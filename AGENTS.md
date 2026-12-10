@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0005-customer-fixture-tables.md](specs/0005-customer-fixture-tables.md). Skills e suas limitações estão em [specs/0004-project-skills.md](specs/0004-project-skills.md); verificação e CI, na FND-003.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0006-databricks-customer-fixture.md](specs/0006-databricks-customer-fixture.md); consulte nela o alcance autorizado de OAuth e objetos remotos. O lote local está na DATA-001; skills e limitações, na FND-004.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.

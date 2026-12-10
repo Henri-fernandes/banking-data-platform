@@ -6,7 +6,7 @@ Autoria: elaboração assistida por Codex a partir das diretrizes do responsáve
 
 As condições operacionais estão em [AGENTS.md](../AGENTS.md#condições-operacionais). Python local e Databricks Free Edition são a direção existente. A leitura externa foi comprovada no alcance descrito na [evidência](evidence/2026-12-02-environment.md#prova-histórica-do-databricks).
 
-O primeiro fixture cadastral implementa preservação dos bytes RAW e publicação Bronze em SQLite, com DDL Databricks preparado. Contratos financeiros, framework reutilizável, Serving e ambiente multiagente permanecem propostos. A proposta financeira anterior à Fase 0 não foi aprovada; produtos, taxas, período da carteira, volume de negócio e fontes prioritárias aguardam requisitos de negócio.
+O primeiro fixture cadastral implementa preservação dos bytes RAW e publicação Bronze em SQLite e em tabelas Delta no Databricks Free. Contratos financeiros, framework reutilizável, Serving e ambiente multiagente permanecem propostos. A proposta financeira anterior à Fase 0 não foi aprovada; produtos, taxas, período da carteira, volume de negócio e fontes prioritárias aguardam requisitos de negócio.
 
 Os estudos originais de Quenching e SAFRA não foram fornecidos entre as referências locais examinadas. Seus princípios foram recebidos como orientação autoral; este documento não reproduz ou atesta implementações desses frameworks.
 
@@ -52,7 +52,9 @@ Cada passagem terá entradas, saídas e critérios de publicação. Serving pode
 
 RAW é distinta da estruturação Bronze. Documentos também podem ser preservados em RAW; extração de texto e metadados exige contrato próprio. Entrada documental não implica indexação vetorial.
 
-Na [DATA-001](../specs/0005-customer-fixture-tables.md), raw_artifact retém CSV sintético e metadados; bronze_customer_reference estrutura os registros por revisão; bronze_customer_current seleciona a última revisão válida. SQLite demonstra os comportamentos de engenharia sem servidor adicional. Databricks segue o destino remoto previsto; os tipos, transações e permissões exigem validação específica nessa conta. Não há Silver/Gold financeira implementada nesse fixture.
+Na [DATA-001](../specs/0005-customer-fixture-tables.md), raw_artifact retém CSV sintético e metadados; bronze_customer_reference estrutura os registros por revisão; bronze_customer_current seleciona a última revisão válida. SQLite demonstra os comportamentos de engenharia sem servidor adicional. A [DATA-002](../specs/0006-databricks-customer-fixture.md) executa o mesmo lote em Delta e confere conteúdo exato na conta Free com identidade pessoal. Não há Silver/Gold financeira implementada nesse fixture.
+
+No Databricks, os artefatos válidos entram como pending. Após MERGE em RAW e Bronze, a reconciliação confere bytes, hashes e todos os registros; somente então um UPDATE publica as duas revisões. A view filtra published. Uma falha antes desse ponto deixa entradas pendentes para retomada, sem transação entre tabelas. A execução real interrompida e retomada demonstrou esse caso. A rotina tem um único executor por schema; não há garantia de isolamento contra outro escritor autorizado. Permissões existentes permitiram criar/carregar estes objetos, mas grants, RLS e identidade de serviço não foram configurados nem testados.
 
 Reprocessamento exige retenção dos originais, contratos, configuração e código necessários. Hash não recupera arquivo perdido; histórico transacional não substitui arquivamento. Prazos de retenção e armazenamento físico permanecem decisões para a primeira ingestão.
 

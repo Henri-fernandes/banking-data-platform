@@ -1,4 +1,4 @@
--- Prepared DDL only: not executed in the author's Databricks account.
+-- DATA-002: execute through the bounded fixture loader, with an existing catalog.
 -- Select the intended existing catalog before running. No grants are created.
 CREATE SCHEMA IF NOT EXISTS bdp_fixture;
 
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS bdp_fixture.raw_artifact (
     status STRING NOT NULL,
     row_count BIGINT NOT NULL,
     error_message STRING
-) USING DELTA;
+) USING DELTA TBLPROPERTIES ('bdp.fixture.version' = '1');
 
 CREATE TABLE IF NOT EXISTS bdp_fixture.bronze_customer_reference (
     artifact_id STRING NOT NULL,
@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS bdp_fixture.bronze_customer_reference (
     customer_id STRING NOT NULL,
     customer_type STRING NOT NULL,
     state_code STRING NOT NULL
-) USING DELTA;
+) USING DELTA TBLPROPERTIES ('bdp.fixture.version' = '1');
 
 -- Local PK/FK enforcement is not assumed in Delta. A remote loader must
 -- validate uniqueness, references, quality and publication independently.
