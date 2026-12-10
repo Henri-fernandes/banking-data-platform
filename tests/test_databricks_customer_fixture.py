@@ -1,12 +1,13 @@
-from contextlib import closing
+from contextlib import closing, redirect_stdout, redirect_stderr
 import base64
 import copy
+import io
 from pathlib import Path
 import sqlite3
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -62,6 +63,24 @@ class SnapshotTests(unittest.TestCase):
         with patch.object(client, "sql", return_value=actual):
             with self.assertRaisesRegex(ValueError, "checksum"):
                 remote.reconcile(client, raw, bronze)
+
+    def test_cli_writes_quality_only_after_successful_publication(self):
+        client = Mock(catalog="workspace", statements=[])
+        client.sql.side_effect = [[{"status": "published", "rows": "2"}], [{"rows": "3"}]]
+        client.stop_if_started.return_value = "preserved"
+        counts = dict(raw_artifacts=3, bronze_rows=6, current_rows=3)
+        args = ["--profile", "test", "--warehouse", "warehouse", "--host", "https://expected.example", "--database", str(self.path)]
+        with patch.object(remote, "Client", return_value=client), patch.object(remote, "prepare"), patch.object(remote, "publish", return_value=counts), patch.object(local, "write_report") as write, redirect_stdout(io.StringIO()):
+            self.assertEqual(remote.main(args), 0)
+        self.assertEqual(write.call_args.args[1]["quality"]["totals"], dict(received_rows=8, published_rows=6, rejected_rows=2))
+        client.sql.side_effect = [[{"status": "published", "rows": "2"}], [{"rows": "3"}]]
+        with patch.object(remote, "Client", return_value=client), patch.object(remote, "prepare"), patch.object(remote, "publish", side_effect=RuntimeError("controlled")), patch.object(local, "write_report") as write, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(remote.main(args), 1)
+        write.assert_not_called()
+        client.sql.side_effect = [[{"status": "published", "rows": "2"}], [{"rows": "3"}]]
+        with patch.object(remote, "Client", return_value=client), patch.object(remote, "prepare"), patch.object(remote, "publish", return_value=counts), patch.object(local, "write_report", side_effect=PermissionError("controlled")), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(remote.main(args), 1)
+        self.assertIn("already published", errors.getvalue())
 
 
 class StatementTests(unittest.TestCase):

@@ -76,9 +76,9 @@ A abordagem recomendada é entregar casos concretos e extrair mecanismos comuns.
 
 Começar por funções pequenas, type hints e composição. Estruturas tipadas são adequadas para manifestos e resultados. Introduzir Protocol, Strategy ou Adapter quando duas implementações precisarem do mesmo contrato. Factory e Registry exigem seleção real por configuração; classes abstratas e Template Method exigem um ciclo comum estável. Não criar uma hierarquia de classes para representar cada coluna.
 
-O primeiro contrato de dataset deverá registrar identidade, proprietário, origem, licença, grão, schema, chaves, nulabilidade, unidades, sensibilidade, qualidade, dependências, atualização e versão. Descrições financeiras dependem de autoria de negócio.
+O [contrato técnico cadastral](../metadata/customer_reference.v1.json), introduzido na [DATA-003](../specs/0007-customer-contract-quality.md), registra identidade, proprietário, autoria, origem sintética, grão, schema, chave, nulabilidade, sensibilidade, qualidade, dependências, atualização e versão. Licença e unidades estão explicitamente sem atribuição nesse fixture. Descrições financeiras dependem de autoria de negócio.
 
-Schema técnico e documentação secundária devem ser gerados ou conferidos contra uma fonte declarativa única. Formato e biblioteca serão definidos na entrega do primeiro contrato executável; não há DSL ou gerador nesta fundação.
+O JSON é a fonte das regras e dos três campos cadastrais; o módulo específico usa biblioteca padrão, sem adotar JSON Schema ou criar framework genérico. SQLite confere campos e chave física contra o contrato; o carregador Databricks deriva dele os campos e a chave do MERGE, além de conferir os tipos remotos. Os campos técnicos RAW/linhagem e seus relacionamentos continuam nos DDL existentes. A rejeição integral e as mensagens anteriores foram preservadas. Não há gerador de SQL nem contrato de produto financeiro nesta entrega.
 
 ## Processamento e orquestração
 

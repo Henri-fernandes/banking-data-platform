@@ -3,15 +3,18 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
-from contextlib import closing
+import io
+from contextlib import closing, redirect_stdout, redirect_stderr
 from pathlib import Path
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 SCRIPT = ROOT / "scripts" / "customer_fixture.py"
 V1 = (b"customer_id,customer_type,state_code\n"
       b"DEMO-001,PF,SP\nDEMO-002,PJ,RJ\nDEMO-003,PF,MG\n")
@@ -57,6 +60,7 @@ class CustomerFixtureTests(unittest.TestCase):
         self.assertTrue(replay["reused"])
         self.assertEqual(first["artifact_id"], replay["artifact_id"])
         self.assertEqual(con.execute("SELECT * FROM raw_artifact").fetchall(), before)
+        self.assertEqual(first["quality"], replay["quality"])
         other = self.module.ingest(con, V1, "2026-02-28")
         self.assertNotEqual(first["artifact_id"], other["artifact_id"])
         self.assertEqual(other["revision"], 1)
@@ -136,10 +140,48 @@ class CustomerFixtureTests(unittest.TestCase):
         result = subprocess.run(cmd, cwd=self.temp.name, capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout.splitlines()[-1])["current_rows"], 3)
+        report_path = self.path.with_suffix(".quality.json")
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        self.assertEqual(report["quality"]["published_rows"], 3)
         source.write_bytes(V1 + b"DEMO-001,PF,SP\n")
         rejected = subprocess.run(cmd, cwd=self.temp.name, capture_output=True, text=True, timeout=60)
         self.assertEqual(rejected.returncode, 1)
         self.assertEqual(json.loads(rejected.stdout.splitlines()[-1])["status"], "rejected")
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        self.assertEqual((report["quality"]["received_rows"], report["quality"]["rejected_rows"]), (4, 4))
+
+    def test_report_failure_does_not_rollback_committed_data(self):
+        source = Path(self.temp.name) / "input.csv"
+        source.write_bytes(V1)
+        args = ["--input", str(source), "--database", str(self.path)]
+        with patch.object(self.module, "write_report", side_effect=PermissionError("controlled report failure")), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(self.module.main(args), 1)
+        self.assertIn("controlled report failure", errors.getvalue())
+        with closing(sqlite3.connect(self.path)) as con:
+            self.assertEqual(con.execute("SELECT count(*) FROM bronze_customer_reference").fetchone()[0], 3)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.module.main(args), 0)
+        result = json.loads(self.path.with_suffix(".quality.json").read_text(encoding="utf-8"))
+        self.assertTrue(result["reused"])
+        self.assertEqual(result["quality"]["published_rows"], 3)
+
+    def test_sql_failure_does_not_write_a_new_report(self):
+        source = Path(self.temp.name) / "input.csv"
+        source.write_bytes(V1)
+        with patch.object(self.module, "ingest", side_effect=sqlite3.OperationalError("controlled")), patch.object(self.module, "write_report") as write, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(self.module.main(["--input", str(source), "--database", str(self.path)]), 1)
+        write.assert_not_called()
+
+    def test_contract_schema_mismatch_refuses_existing_database(self):
+        con = self.connect()
+        self.module.ingest(con, V1, DATE)
+        before = self.path.read_bytes()
+        for changes in ({"columns": [dict(name="other", nullable=False)]}, {"primary_key": ["customer_type"]}):
+            with self.subTest(changes=changes), patch.dict(self.module.CONTRACT, changes):
+                with self.assertRaisesRegex(ValueError, "customer contract"):
+                    with closing(self.module.open_database(self.path)):
+                        pass
+        self.assertEqual(self.path.read_bytes(), before)
 
 
 if __name__ == "__main__":
