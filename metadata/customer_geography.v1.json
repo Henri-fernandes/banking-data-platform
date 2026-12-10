@@ -1,0 +1,13 @@
+{
+  "contract_id": "synthetic.customer_geography",
+  "version": 1,
+  "customer_contract": "synthetic.customer_reference.v1",
+  "state_contract": "public.ibge.states.v1",
+  "join_key": "state_code",
+  "publication_policy": "all_or_nothing_per_reference",
+  "unknown_state": "reject_release",
+  "stale_customer_revision": "reject_new_release",
+  "grain": ["release_id", "customer_id"],
+  "temporal_policy": "Pin the two artifact IDs; customer reference and state capture date remain distinct",
+  "financial_rules": null
+}

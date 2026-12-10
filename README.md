@@ -10,7 +10,7 @@ Fundação, bootstrap, verificação e skills foram integrados nos [PRs #1](http
 
 O primeiro lote de dados é um fixture cadastral sintético com três clientes, executado em SQLite e no Databricks Free: duas tabelas e uma view em cada ambiente, bytes de origem preservados, revisão, rejeição e publicação verificadas. A [DATA-002](specs/0006-databricks-customer-fixture.md) registra o alcance remoto. A [DATA-003](specs/0007-customer-contract-quality.md) centraliza o contrato técnico e acrescenta relatórios de qualidade. Regras financeiras e integração com o Friedman continuam planejadas.
 
-A [DATA-004](specs/0008-related-customer-base.md) propõe relacionar esses três clientes a um snapshot público de UFs do IBGE e, depois, testar 300 clientes em três referências. A fonte foi consultada para pesquisa; as novas tabelas e a view de relacionamento ainda não foram implementadas.
+A [DATA-004](specs/0008-related-customer-base.md) propôs relacionar esses três clientes a um snapshot público de UFs do IBGE e, depois, testar 300 clientes em três referências. O primeiro lote foi implementado localmente na [DATA-005](specs/0009-local-customer-geography.md): quatro tabelas SQLite e uma view, 27 UFs, três clientes e uma publicação reconciliada. A ampliação para 300 e a execução desse piloto no Databricks continuam posteriores.
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
@@ -29,6 +29,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Consultar a carga Delta e a evidência na conta Free | [DATA-002: carga no Databricks](specs/0006-databricks-customer-fixture.md) |
 | Consultar as regras executáveis e os relatórios do cadastro | [DATA-003: contrato e qualidade](specs/0007-customer-contract-quality.md) |
 | Consultar a proposta de fontes, volume e tabelas relacionadas | [DATA-004: expansão cadastral](specs/0008-related-customer-base.md) |
+| Executar o primeiro relacionamento local com UFs públicas | [DATA-005: lote A local](specs/0009-local-customer-geography.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
@@ -106,6 +107,30 @@ No editor SQL do Databricks, selecione o catálogo do relatório e consulte:
 SELECT * FROM bdp_fixture.bronze_customer_current ORDER BY customer_id;
 SELECT revision, status, row_count FROM bdp_fixture.raw_artifact ORDER BY revision;
 ```
+
+## Relacionar clientes e UFs no piloto local
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/customer_geography.py
+```
+
+Na primeira execução, captura as UFs da API pública do IBGE; nas seguintes, usa artifacts/ibge_states_capture.json para repetir sem rede. --refresh-states solicita captura nova e só substitui um cache compatível depois de validar o conteúdo. O padrão usa o CSV v2, referência técnica 31/01/2026, e grava um banco próprio em artifacts/customer_geography_pilot.sqlite3. O cadastro anterior e a conta Databricks permanecem separados desse piloto.
+
+O relatório artifacts/customer_geography_pilot.quality.json inclui o estágio Bronze, a publicação Silver, o release atual e seus três clientes. Exemplo real validado: DEMO-001 → SP → São Paulo; DEMO-002 e DEMO-003 → RJ → Rio de Janeiro. O catálogo de UFs é identificado pela data da captura, sem alegar histórico territorial de janeiro. Banco, cache e relatórios estão ignorados pelo Git.
+
+Para consultar o banco com uma ferramenta SQLite existente:
+
+```sql
+SELECT customer_id, state_code, state_name, region_name
+FROM silver_customer_geography
+WHERE release_id = (
+    SELECT release_id FROM dataset_release
+    WHERE reference_date = '2026-01-31' ORDER BY revision DESC LIMIT 1
+)
+ORDER BY customer_id;
+```
+
+--database, --customers, --reference-date e --states-snapshot permitem ensaios locais. Os caminhos de banco, entradas e relatório precisam ser distintos; cache/relatório de outro formato e banco de outra aplicação são recusados. Uma UF inexistente pode passar pelo formato CSV e entrar em Bronze, mas impede a publicação relacionada. Releases anteriores continuam disponíveis; a view contém histórico, e a consulta acima seleciona a revisão atual.
 
 ## Arquivos locais
 

@@ -1,0 +1,22 @@
+{
+  "contract_id": "public.ibge.states",
+  "version": 1,
+  "source_name": "public.ibge.states.v1",
+  "source_url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=id",
+  "attribution": "IBGE: API de Localidades, UFs; captura identificada por instante e hash",
+  "license": null,
+  "license_status": "Licença específica não identificada nas páginas oficiais consultadas; snapshot não redistribuído no Git",
+  "reference_date": "Data UTC da captura; não representa vigência territorial histórica",
+  "expected_rows": 27,
+  "expected_regions": 5,
+  "fields": [
+    {"name": "state_id", "path": ["id"], "type": "integer", "minimum": 1},
+    {"name": "state_code", "path": ["sigla"], "type": "string", "pattern": "[A-Z]{2}"},
+    {"name": "state_name", "path": ["nome"], "type": "string"},
+    {"name": "region_id", "path": ["regiao", "id"], "type": "integer", "minimum": 1},
+    {"name": "region_name", "path": ["regiao", "nome"], "type": "string"}
+  ],
+  "primary_key": ["state_id"],
+  "unique": ["state_code"],
+  "publication_policy": "all_or_nothing_per_artifact"
+}
