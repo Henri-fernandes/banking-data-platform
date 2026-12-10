@@ -2,18 +2,17 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
-import csv
 from datetime import date, datetime, timezone
 import hashlib
-import io
 import json
 from pathlib import Path
-import re
 import sqlite3
 import sys
 
+from customer_contract import CONTRACT, parse_customers, quality_report, write_report
+
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = "synthetic.customer_reference.v1"
+SOURCE = CONTRACT["source_name"]
 
 
 def open_database(path: Path) -> sqlite3.Connection:
@@ -33,38 +32,15 @@ def open_database(path: Path) -> sqlite3.Connection:
             ("raw_artifact",), ("bronze_customer_reference",), ("bronze_customer_current",)
         }:
             raise ValueError("existing database is not the customer fixture schema v1")
+        fields = con.execute("PRAGMA table_info(bronze_customer_reference)").fetchall()
+        primary_key = [f[1] for f in sorted(fields, key=lambda f: f[5]) if f[5]]
+        if ([(f[1], f[2], not bool(f[3])) for f in fields[2:]] != [(c["name"], "TEXT", c["nullable"]) for c in CONTRACT["columns"]]
+                or primary_key != ["artifact_id", *CONTRACT["primary_key"]]):
+            raise ValueError("Bronze columns or key differ from the customer contract")
         return con
     except BaseException:
         con.close()
         raise
-
-
-def parse_customers(payload: bytes) -> list[tuple[str, str, str]]:
-    try:
-        records = list(csv.reader(io.StringIO(payload.decode("utf-8-sig"), newline=""), strict=True))
-    except (UnicodeError, csv.Error) as error:
-        raise ValueError("input is not valid UTF-8 CSV") from error
-    if not records or records[0] != ["customer_id", "customer_type", "state_code"]:
-        raise ValueError("CSV header does not match customer fixture v1")
-    if len(records) == 1:
-        raise ValueError("customer fixture must contain records")
-    seen = set()
-    rows = []
-    for row in records[1:]:
-        if len(row) != 3:
-            raise ValueError("each record must contain exactly three fields")
-        customer_id, customer_type, state_code = row
-        if not re.fullmatch(r"DEMO-[0-9]{3}", customer_id):
-            raise ValueError("customer_id must be a synthetic DEMO identifier")
-        if customer_id in seen:
-            raise ValueError("duplicate customer_id in artifact")
-        if customer_type not in ("PF", "PJ"):
-            raise ValueError("customer_type must be PF or PJ in this fixture")
-        if not re.fullmatch(r"[A-Z]{2}", state_code):
-            raise ValueError("state_code must contain two uppercase letters")
-        seen.add(customer_id)
-        rows.append((customer_id, customer_type, state_code))
-    return rows
 
 
 def summary(con: sqlite3.Connection, artifact_id: str, reused: bool) -> dict:
@@ -78,8 +54,9 @@ def summary(con: sqlite3.Connection, artifact_id: str, reused: bool) -> dict:
                        ("current_rows", "bronze_customer_current")):
         # Identifiers are fixed internal literals; input values use parameters.
         counts[key] = con.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+    payload = con.execute("SELECT payload FROM raw_artifact WHERE artifact_id = ?", (artifact_id,)).fetchone()[0]
     return dict(artifact_id=artifact_id, revision=revision, status=status,
-                row_count=row_count, error=error, reused=reused, **counts)
+                row_count=row_count, error=error, reused=reused, quality=quality_report(payload, status, row_count), **counts)
 
 
 def ingest(con: sqlite3.Connection, payload: bytes, reference_date: str) -> dict:
@@ -137,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         payload = args.input.read_bytes()
         with closing(open_database(args.database)) as con:
             result = ingest(con, payload, args.reference_date)
+        write_report(args.database.with_suffix(".quality.json"), result)
         print(json.dumps(result, sort_keys=True))
         return 0 if result["status"] == "published" else 1
     except (OSError, ValueError, sqlite3.Error) as error:

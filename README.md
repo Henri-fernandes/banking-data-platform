@@ -8,7 +8,7 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 Fundação, bootstrap, verificação e skills foram integrados nos [PRs #1](https://github.com/Henri-fernandes/banking-data-platform/pull/1), [#2](https://github.com/Henri-fernandes/banking-data-platform/pull/2) e [#3](https://github.com/Henri-fernandes/banking-data-platform/pull/3). As limitações de descoberta e uso das skills estão na FND-004.
 
-O primeiro lote de dados é um fixture cadastral sintético com três clientes, executado em SQLite e no Databricks Free: duas tabelas e uma view em cada ambiente, bytes de origem preservados, revisão, rejeição e publicação verificadas. A [DATA-002](specs/0006-databricks-customer-fixture.md) registra o alcance remoto. Não há geração de contratos, regras financeiras ou integração com o Friedman nesta entrega.
+O primeiro lote de dados é um fixture cadastral sintético com três clientes, executado em SQLite e no Databricks Free: duas tabelas e uma view em cada ambiente, bytes de origem preservados, revisão, rejeição e publicação verificadas. A [DATA-002](specs/0006-databricks-customer-fixture.md) registra o alcance remoto. A [DATA-003](specs/0007-customer-contract-quality.md) centraliza o contrato técnico e acrescenta relatórios de qualidade. Regras financeiras e integração com o Friedman continuam planejadas.
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
@@ -25,6 +25,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Consultar o estado e as evidências das skills do projeto | [FND-004: procedimentos do projeto como skills](specs/0004-project-skills.md) |
 | Consultar o primeiro modelo e as tabelas técnicas | [DATA-001: lote cadastral](specs/0005-customer-fixture-tables.md) |
 | Consultar a carga Delta e a evidência na conta Free | [DATA-002: carga no Databricks](specs/0006-databricks-customer-fixture.md) |
+| Consultar as regras executáveis e os relatórios do cadastro | [DATA-003: contrato e qualidade](specs/0007-customer-contract-quality.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
@@ -76,6 +77,16 @@ Para completar o snapshot local exigido pela carga remota, execute também:
 
 Esse comando retorna 1 pela rejeição esperada. O snapshot completo contém três artefatos, seis linhas históricas e três atuais. O carregador remoto recusa qualquer lote diferente, inclusive se faltarem as revisões anteriores ou o caso rejeitado.
 
+O [contrato versionado](metadata/customer_reference.v1.json) define os três campos, tipos, chave e regras de formato já usados. Os dois carregadores usam a mesma validação. No fluxo local, cada carga concluída ou rejeitada salva o último resumo em artifacts/customer_fixture.quality.json; com --database personalizado, o relatório fica ao lado do banco, com extensão .quality.json. A saída JSON também contém quality, incluindo versão/hash do contrato, contagens e primeiro motivo de rejeição.
+
+| Artefato | Recebidos | Publicados em Bronze | Rejeitados |
+|---|---:|---:|---:|
+| v1 | 3 | 3 | 0 |
+| v2 | 3 | 3 | 0 |
+| invalid | 2 | 0 | 2 |
+
+Rejeição é por arquivo inteiro. Um replay válido continua informando três publicados associados ao artefato, mesmo sem inserir novas linhas. Erro de decodificação/CSV deixa as contagens desconhecidas como null. Falha ao salvar o relatório retorna erro e preserva o relatório anterior; dados já commitados permanecem gravados e o replay pode recuperar o relatório.
+
 Com OAuth pessoal e criação dos objetos autorizados, use um CLI Databricks já instalado, sem instalar pacotes Python:
 
 ```powershell
@@ -83,6 +94,8 @@ Com OAuth pessoal e criação dos objetos autorizados, use um CLI Databricks já
 ```
 
 O destino é o catálogo atual do warehouse, schema bdp_fixture. A rotina confere o perfil e os objetos existentes, carrega o lote e repete a carga; publica após reconciliar os dados e confirma a parada se encontrou o warehouse inicialmente parado. O relatório fica em artifacts/databricks_customer_fixture_report.json, ignorado pelo Git. Não executar concorrente com outra carga neste schema.
+
+Na versão DATA-003, o relatório remoto também recebe quality por artefato e totais após a publicação/replay. Essa inclusão foi testada localmente com transporte simulado; não houve nova execução na conta nesta entrega. A evidência remota da DATA-002 e seu relatório anterior permanecem preservados.
 
 No editor SQL do Databricks, selecione o catálogo do relatório e consulte:
 

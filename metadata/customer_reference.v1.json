@@ -1,0 +1,49 @@
+{
+  "contract_id": "synthetic.customer_reference",
+  "version": 1,
+  "source_name": "synthetic.customer_reference.v1",
+  "owner": "Responsável pelo projeto Banking Data Platform",
+  "authorship": "Transcrição técnica das regras do fixture DATA-001, autorizado pelo responsável; sem regra financeira",
+  "origin": "fixtures/customer_reference: CSV sintético versionado neste repositório",
+  "license": null,
+  "grain": "Um cliente por artefato; revisões preservadas em RAW e Bronze",
+  "sensitivity": "Sintético, sem identificadores pessoais reais",
+  "units": null,
+  "refresh": "manual",
+  "dependencies": [],
+  "reference_date": "Referência técnica da amostra; não representa período de carteira financeira",
+  "encoding": "utf-8-sig",
+  "minimum_rows": 1,
+  "publication_policy": "all_or_nothing_per_artifact",
+  "primary_key": ["customer_id"],
+  "columns": [
+    {
+      "name": "customer_id",
+      "type": "string",
+      "nullable": false,
+      "pattern": "DEMO-[0-9]{3}",
+      "error": "customer_id must be a synthetic DEMO identifier"
+    },
+    {
+      "name": "customer_type",
+      "type": "string",
+      "nullable": false,
+      "allowed_values": ["PF", "PJ"],
+      "error": "customer_type must be PF or PJ in this fixture"
+    },
+    {
+      "name": "state_code",
+      "type": "string",
+      "nullable": false,
+      "pattern": "[A-Z]{2}",
+      "error": "state_code must contain two uppercase letters"
+    }
+  ],
+  "messages": {
+    "encoding": "input is not valid UTF-8 CSV",
+    "header": "CSV header does not match customer fixture v1",
+    "empty": "customer fixture must contain records",
+    "width": "each record must contain exactly three fields",
+    "duplicate": "duplicate customer_id in artifact"
+  }
+}

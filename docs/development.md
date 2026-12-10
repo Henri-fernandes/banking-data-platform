@@ -1,6 +1,6 @@
 # Desenvolvimento e continuidade
 
-Autoria: elaboração assistida por Codex a partir das diretrizes do responsável, em 02/12/2026; verificação atualizada em 09/12/2026. Estado: bootstrap e verificador validados no Windows local; workflow aprovado no PR #2 e após integração na main. As condições de autorização têm fonte em [AGENTS.md](../AGENTS.md#condições-operacionais).
+Autoria: elaboração assistida por Codex a partir das diretrizes do responsável, em 02/12/2026; verificação atualizada em 10/12/2026. Bootstrap, verificador e entregas posteriores têm evidências nas respectivas especificações. As condições de autorização têm fonte em [AGENTS.md](../AGENTS.md#condições-operacionais).
 
 ## Entrada de uma demanda
 
@@ -153,7 +153,15 @@ O protocolo faz inspeção dos objetos, confere marcador de versão, tipos, nula
 
 Ao encerrar, a rotina usa o comando nativo warehouses stop e confere STOPPED em até 60 segundos, apenas se encontrou o warehouse inicialmente parado. Um warehouse já RUNNING é preservado. Falha de parada retorna erro; não significa que o compute foi desligado. Nenhuma configuração de tamanho, auto-stop ou plano é alterada. O relatório sanitizado de sucesso fica em artifacts/databricks_customer_fixture_report.json. Execute com um único escritor neste schema; não há proteção distribuída contra escritas externas.
 
-Ao alterar o carregador, fixtures, DDL local ou testes, execute scripts/verify.py com o Python do projeto. Os testes usam bancos temporários reais, incluindo falha SQL induzida por trigger; não testam o Databricks por simulação de SQLite. A pasta artifacts/ é saída reproduzível local, não deve ser enviada ao Git.
+O [contrato DATA-003](../specs/0007-customer-contract-quality.md) está em metadata/customer_reference.v1.json. scripts/customer_contract.py aceita o formato restrito desta versão: campos string não nulos, validação por expressão regular ou lista de valores, chave de um campo e rejeição integral do artefato. O caminho é interno ao checkout, sem seleção de contratos externos por CLI. Mudar a semântica exige versão/migração explícita; editar o contrato v1 não é migração automática de dados já publicados. .gitattributes fixa JSON em LF para estabilizar o hash entre checkouts.
+
+O resumo local acrescenta quality com contract_id, contract_version, contract_sha256, status, received_rows, published_rows, rejected_rows e reason. O SHA-256 identifica os bytes do contrato carregado no processo. received_rows conta os registros após o cabeçalho quando o CSV pode ser lido; erro estrutural/decodificação produz null. rejected_rows conta todos os recebidos de um artefato rejeitado. published_rows é o total associado ao artefato em Bronze, inclusive em replay; não é a quantidade inserida naquela tentativa.
+
+Após ingest/replay, a CLI grava o resumo completo em database.with_suffix('.quality.json'), usando arquivo temporário no mesmo diretório e substituição por rename. A pasta é criada quando necessária. Falha de substituição preserva o relatório anterior e limpa o temporário; não é garantia contra falha física do disco. Falha SQL não gera relatório novo. Falha na escrita posterior ao commit retorna 1 e não desfaz a transação já concluída; reexecutar o mesmo artefato recupera o relatório sem duplicar dados. Cada arquivo representa a última carga concluída/rejeitada daquela CLI, não um histórico de todas as tentativas operacionais.
+
+O relatório Databricks usa a mesma gravação e recebe quality.artifacts e quality.totals após as duas passagens reconciliadas. Os totais contam as duas revisões históricas: oito recebidos, seis publicados e dois rejeitados; clientes atuais continuam três. A DATA-003 conferiu o snapshot local sem modificá-lo e testou a ligação ao relatório remoto com Client/publicação simulados. Não autenticou, ligou compute ou produziu novo relatório de execução real na conta; a evidência real continua sendo a DATA-002.
+
+Ao alterar contrato, carregadores, fixtures, DDL local ou testes, execute scripts/verify.py com o Python do projeto. Os testes usam bancos temporários reais, incluindo falha SQL induzida por trigger; transporte remoto, publicação remota e falhas de escrita têm casos simulados identificados. A pasta artifacts/ é saída reproduzível local, não deve ser enviada ao Git.
 
 Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar a ferramenta. Build de pacote e lock entram quando existirem consumidores e dependências reais.
 
@@ -166,7 +174,7 @@ Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar 
 | Build de pacote e lock | Primeiro pacote instalável e dependências escolhidas; reprodução da instalação verificada |
 | .vscode/ | Configuração compartilhada necessária, sem caminhos pessoais |
 | .github/workflows/verify.yml | Executado com sucesso no PR #2 e na main após o merge a457005 |
-| metadata/ | Primeiro contrato executável, sem schema manual duplicado |
+| metadata/customer_reference.v1.json | Implementado: regras cadastrais compartilhadas e schema conferido nos carregadores; sem contrato financeiro |
 | scripts/bootstrap.py | Implementado; entrada CLI para conferir/criar ambiente |
 | scripts/verify.py | Implementado; verificação do ambiente e suíte completa comprovada no Windows |
 | infra/ | Primeiro recurso declarativo autorizado |

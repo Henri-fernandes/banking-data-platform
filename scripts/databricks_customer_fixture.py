@@ -182,8 +182,8 @@ def prepare(client):
         "raw_artifact": [("artifact_id", "STRING"), ("source_name", "STRING"), ("reference_date", "DATE"),
                          ("revision", "LONG"), ("sha256", "STRING"), ("byte_count", "LONG"), ("payload", "BINARY"),
                          ("captured_at", "TIMESTAMP"), ("status", "STRING"), ("row_count", "LONG"), ("error_message", "STRING")],
-        "bronze_customer_reference": [("artifact_id", "STRING"), ("row_number", "LONG"), ("customer_id", "STRING"),
-                                      ("customer_type", "STRING"), ("state_code", "STRING")],
+        "bronze_customer_reference": [("artifact_id", "STRING"), ("row_number", "LONG")] +
+                                     [(c["name"], "STRING") for c in local.CONTRACT["columns"]],
     }
     for table, signature in signatures.items():
         columns = client.sql(f"SELECT column_name, data_type, is_nullable FROM {client.catalog}.information_schema.columns WHERE table_schema=:schema AND table_name=:table ORDER BY ordinal_position", {"schema": SCHEMA, "table": table})
@@ -247,7 +247,7 @@ def publish(client, raw, bronze):
     staged = [dict(row, status="pending" if row["status"] == "published" else row["status"]) for row in raw]
     merge_rows(client, RAW, staged, {"payload": "unbase64(:value)", "reference_date": "CAST(:value AS DATE)",
                "captured_at": "CAST(:value AS TIMESTAMP)", **{k: "CAST(:value AS BIGINT)" for k in ("revision", "byte_count", "row_count")}}, ["artifact_id"])
-    merge_rows(client, BRONZE, bronze, {"row_number": "CAST(:value AS BIGINT)"}, ["artifact_id", "customer_id"])
+    merge_rows(client, BRONZE, bronze, {"row_number": "CAST(:value AS BIGINT)"}, ["artifact_id", *local.CONTRACT["primary_key"]])
     reconcile(client, raw, bronze, pending=True)
     identities = [r["artifact_id"] for r in raw if r["status"] == "published"]
     client.sql(f"UPDATE {RAW} SET status='published' WHERE status='pending' AND artifact_id IN (:a, :b)", dict(zip(("a", "b"), identities)))
@@ -258,6 +258,14 @@ def publish(client, raw, bronze):
     if sorted(current, key=lambda r: r["customer_id"]) != sorted([r for r in bronze if r["artifact_id"] == HASHES[1]], key=lambda r: r["customer_id"]):
         raise ValueError("current view differs from revision 2")
     return {"raw_artifacts": len(raw), "bronze_rows": len(bronze), "current_rows": len(current)}
+
+
+def batch_quality(raw):
+    artifacts = [dict(artifact_id=row["artifact_id"], **local.quality_report(
+        base64.b64decode(row["payload"], validate=True), row["status"], row["row_count"])) for row in raw]
+    totals = {key: sum(a[key] for a in artifacts) if all(a[key] is not None for a in artifacts) else None
+              for key in ("received_rows", "published_rows", "rejected_rows")}
+    return dict(artifacts=artifacts, totals=totals)
 
 
 def main(argv=None):
@@ -288,6 +296,7 @@ def main(argv=None):
         report["first_load"] = publish(client, raw, bronze)
         print("load: reconciled and published", flush=True)
         report["replay"] = publish(client, raw, bronze)
+        report["quality"] = batch_quality(raw)
         report.update(catalog=client.catalog, schema=SCHEMA, logical_replay_equal=report["first_load"] == report["replay"],
                       artifact_ids=list(HASHES), statement_ids=client.statements,
                       checked_at=datetime.now(timezone.utc).isoformat())
@@ -306,7 +315,11 @@ def main(argv=None):
         return 1
     report["warehouse_final"] = state
     destination = ROOT / "artifacts/databricks_customer_fixture_report.json"
-    destination.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    try:
+        local.write_report(destination, report)
+    except OSError:
+        print("quality report could not be saved; remote data was already published", file=sys.stderr)
+        return 1
     print(json.dumps({k: v for k, v in report.items() if k not in ("statement_ids", "artifact_ids")}, sort_keys=True))
     return 0
 
