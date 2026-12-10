@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0007-customer-contract-quality.md](specs/0007-customer-contract-quality.md): contrato e qualidade do cadastro, sem uso de OAuth nesta entrega. A execução remota anterior e sua autorização delimitada estão na DATA-002; o lote local, na DATA-001.
+Confira o estado do Git e leia a especificação da demanda. A proposta atual está em [specs/0008-related-customer-base.md](specs/0008-related-customer-base.md): expansão cadastral com UFs públicas, ainda sem implementação autorizada por esse documento. Contrato e qualidade existentes estão na DATA-003; execução remota anterior e OAuth delimitado, na DATA-002.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.

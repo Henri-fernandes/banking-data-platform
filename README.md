@@ -10,6 +10,8 @@ Fundação, bootstrap, verificação e skills foram integrados nos [PRs #1](http
 
 O primeiro lote de dados é um fixture cadastral sintético com três clientes, executado em SQLite e no Databricks Free: duas tabelas e uma view em cada ambiente, bytes de origem preservados, revisão, rejeição e publicação verificadas. A [DATA-002](specs/0006-databricks-customer-fixture.md) registra o alcance remoto. A [DATA-003](specs/0007-customer-contract-quality.md) centraliza o contrato técnico e acrescenta relatórios de qualidade. Regras financeiras e integração com o Friedman continuam planejadas.
 
+A [DATA-004](specs/0008-related-customer-base.md) propõe relacionar esses três clientes a um snapshot público de UFs do IBGE e, depois, testar 300 clientes em três referências. A fonte foi consultada para pesquisa; as novas tabelas e a view de relacionamento ainda não foram implementadas.
+
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
 ## Por onde começar
@@ -26,6 +28,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Consultar o primeiro modelo e as tabelas técnicas | [DATA-001: lote cadastral](specs/0005-customer-fixture-tables.md) |
 | Consultar a carga Delta e a evidência na conta Free | [DATA-002: carga no Databricks](specs/0006-databricks-customer-fixture.md) |
 | Consultar as regras executáveis e os relatórios do cadastro | [DATA-003: contrato e qualidade](specs/0007-customer-contract-quality.md) |
+| Consultar a proposta de fontes, volume e tabelas relacionadas | [DATA-004: expansão cadastral](specs/0008-related-customer-base.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
