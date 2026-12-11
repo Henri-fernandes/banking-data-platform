@@ -45,7 +45,9 @@ Versão verificada por SHA-256:
 
 AC-01 a AC-06 atendidos no alcance offline. DDL/MERGE não foram executados nem analisados por parser Spark; permissões, sintaxe efetiva do motor, cota disponível e leitura/publicação nessa conta permanecem sem prova nesta versão. A evidência real anterior de bdp_fixture não comprova os novos objetos. Não há transação ou isolamento entre tabelas.
 
-Estado: preparação offline verificada; publicação e CI pendentes. Próximo passo permitido: publicar/integrar após CI do head atual e apresentar o pedido delimitado abaixo. A execução remota permanece pendente.
+Publicação: [PR #10](https://github.com/Henri-fernandes/banking-data-platform/pull/10), branch feat/databricks-geography-preparation. A implementação está no commit f870630; esta atualização documental preserva os hashes verificados. O PR concentra o resultado de CI do head final e da main integrada, quando disponíveis, sem atribuí-los ao teste local.
+
+Estado: preparação offline verificada e publicada no PR #10; execução remota pendente. Handoff: integrar somente com CI aprovado no head atual e registrar o resultado no PR, preservando branch e histórico. Em seguida apresentar o pedido delimitado abaixo.
 
 ## Próxima autorização necessária
 
