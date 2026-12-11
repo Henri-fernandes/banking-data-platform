@@ -10,7 +10,7 @@ Fundação, bootstrap, verificação e skills foram integrados nos [PRs #1](http
 
 O primeiro lote de dados é um fixture cadastral sintético com três clientes, executado em SQLite e no Databricks Free: duas tabelas e uma view em cada ambiente, bytes de origem preservados, revisão, rejeição e publicação verificadas. A [DATA-002](specs/0006-databricks-customer-fixture.md) registra o alcance remoto. A [DATA-003](specs/0007-customer-contract-quality.md) centraliza o contrato técnico e acrescenta relatórios de qualidade. Regras financeiras e integração com o Friedman continuam planejadas.
 
-A [DATA-004](specs/0008-related-customer-base.md) propôs relacionar esses três clientes a um snapshot público de UFs do IBGE e, depois, testar 300 clientes em três referências. O primeiro lote foi implementado localmente na [DATA-005](specs/0009-local-customer-geography.md): quatro tabelas SQLite e uma view, 27 UFs, três clientes e uma publicação reconciliada. A ampliação para 300 e a execução desse piloto no Databricks continuam posteriores.
+A [DATA-004](specs/0008-related-customer-base.md) propôs relacionar esses três clientes a um snapshot público de UFs do IBGE e, depois, testar 300 clientes em três referências. O primeiro lote foi implementado localmente na [DATA-005](specs/0009-local-customer-geography.md): quatro tabelas SQLite e uma view, 27 UFs, três clientes e uma publicação reconciliada. A [DATA-006](specs/0010-local-customer-geography-scale.md) amplia a simulação local para 300 clientes e 900 registros históricos. A execução desses pilotos no Databricks continua posterior.
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
@@ -30,6 +30,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Consultar as regras executáveis e os relatórios do cadastro | [DATA-003: contrato e qualidade](specs/0007-customer-contract-quality.md) |
 | Consultar a proposta de fontes, volume e tabelas relacionadas | [DATA-004: expansão cadastral](specs/0008-related-customer-base.md) |
 | Executar o primeiro relacionamento local com UFs públicas | [DATA-005: lote A local](specs/0009-local-customer-geography.md) |
+| Executar os 300 clientes em três referências, sem rede | [DATA-006: lote B local](specs/0010-local-customer-geography-scale.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
@@ -131,6 +132,28 @@ ORDER BY customer_id;
 ```
 
 --database, --customers, --reference-date e --states-snapshot permitem ensaios locais. Os caminhos de banco, entradas e relatório precisam ser distintos; cache/relatório de outro formato e banco de outra aplicação são recusados. Uma UF inexistente pode passar pelo formato CSV e entrar em Bronze, mas impede a publicação relacionada. Releases anteriores continuam disponíveis; a view contém histórico, e a consulta acima seleciona a revisão atual.
+
+## Executar o lote de 300 clientes
+
+Com o snapshot de UFs já disponível pelo lote A:
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/customer_geography_scale.py
+```
+
+O lote B usa artifacts/customer_geography_scale_pilot.sqlite3, separado do A, e não consulta a rede. Gera 300 clientes nas referências 31/01, 28/02 e 31/03/2026: 900 registros Bronze/Silver, três publicações e 300 clientes distintos. Os três cadastros originais são preservados; os demais seguem o [gerador versionado](metadata/customer_geography_scale.v1.json). Os atributos são iguais nas três datas: trata-se de uma simulação para testar referências, sem eventos ou comportamento comercial.
+
+O relatório artifacts/customer_geography_scale_pilot.quality.json resume contagens, releases e hashes de configuração/código/semente. Os CSV gerados ficam preservados em RAW no banco. Repetir o comando mantém as mesmas publicações. Se houver falha no meio do lote, as referências concluídas permanecem gravadas; a repetição com o mesmo snapshot retoma as restantes. O relatório de lote só é substituído após concluir as três referências.
+
+```sql
+SELECT reference_date, COUNT(*) AS registros,
+       COUNT(DISTINCT customer_id) AS clientes
+FROM silver_customer_geography
+GROUP BY reference_date
+ORDER BY reference_date;
+```
+
+O resultado validado é 300 registros e 300 clientes em cada data. --database e --states-snapshot permitem escolher arquivos próprios; o cache é obrigatório e bancos de outro lote são recusados. Se o snapshot mudar depois da primeira publicação, use o snapshot original para replay ou outro banco para uma nova simulação. O lote A não é alterado pelo B.
 
 ## Arquivos locais
 

@@ -177,6 +177,16 @@ O relatório .quality.json mantém customer_quality com o significado Bronze exi
 
 Os quinze testes do piloto usam catálogo de UFs sintético, bancos temporários reais e subprocesso offline. HTTP/gzip e indisponibilidade de captura usam simulação; a gravação atômica também possui cobertura compartilhada nos testes anteriores de customer_contract. Triggers reais induzem falhas de publicação, e os cenários de integridade alteram temporariamente metadados/linhas em bancos de teste. A captura real IBGE e o replay com urlopen bloqueado foram executados fora da suíte e estão registrados na especificação. O CI não consulta IBGE nem Databricks.
 
+### Lote B de 300 clientes
+
+scripts/customer_geography_scale.py executa a [DATA-006](../specs/0010-local-customer-geography-scale.md) com metadata/customer_geography_scale.v1.json. Preserva as três sementes do CSV v2, conferidas por SHA-256. DEMO-004 a DEMO-300 alternam PF/PJ pelo número do ID e percorrem as UFs por state_id em ciclo. Os 297 registros adicionais percorrem as 27 UFs onze vezes. CSV em UTF-8/LF é gerado em memória, validado pelo contrato cadastral e preservado em RAW; seus bytes são idênticos nas três referências, mas a referência participa da identidade de cada artefato.
+
+O cache UF é obrigatório, com checksum/estrutura verificados antes de abrir o banco. O lote B não possui captura, atualização automática, flags de volume/período ou conexão remota. Reutiliza ingest, publish e DDL da DATA-005, sem modificar o lote A. O destino é recusado se contiver artefatos/releases fora do conjunto esperado ou FKs inválidas; caminhos protegidos e relatório de outra aplicação também são recusados. A mesma captura deve ser usada nas retomadas; mudar a captura exige outro destino para esta simulação fechada.
+
+O relatório registra versão/hash da configuração, hash do código gerador, da semente e do CSV, IDs da referência e contagens globais. O manifesto do release permanece sendo o dos contratos cadastral/UF/relacionamento; a proveniência do produtor é adicional ao relatório, sem redefinir a identidade dos dados. Falha ao gerar/salvar o relatório depois dos commits não desfaz referências concluídas. Em erro, o relatório anterior não é substituído e o lote pode estar parcial: reexecute com o mesmo snapshot para concluir, sem apagar o banco. Uma falha real induzida por trigger em fevereiro conservou janeiro e foi recuperada na reexecução.
+
+O resultado completo exige quatro artefatos RAW, 27 UFs, 900 registros Bronze e Silver, três releases, 300 clientes distintos e 300 por referência; integridade/FKs são conferidas ao final. Os sete testes novos usam catálogo sintético e bancos/subprocessos reais, incluindo retomada após falha SQL e recusa de arquivos incompatíveis. A demonstração com o snapshot público já capturado usa rede bloqueada e está registrada na DATA-006. Não representa prova de capacidade distribuída ou atualização no Databricks.
+
 Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar a ferramenta. Build de pacote e lock entram quando existirem consumidores e dependências reais.
 
 | Componente | Estado ou condição de introdução |
