@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0009-local-customer-geography.md](specs/0009-local-customer-geography.md): lote A local de três clientes + UFs, autorizado após a proposta DATA-004. Não abrange lote B, OAuth ou criação remota. Contrato cadastral anterior está na DATA-003; OAuth delimitado anterior, na DATA-002.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0010-local-customer-geography-scale.md](specs/0010-local-customer-geography-scale.md): lote B local, 300 clientes em três referências, autorizado após a entrega A. Lote A e captura pública existentes estão na DATA-005. Esta entrega não abrange OAuth, rede ou criação remota; OAuth delimitado anterior está na DATA-002.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.

@@ -1,0 +1,14 @@
+{
+  "contract_id": "synthetic.customer_geography_scale",
+  "version": 1,
+  "algorithm_version": 1,
+  "customer_count": 300,
+  "reference_dates": ["2026-01-31", "2026-02-28", "2026-03-31"],
+  "seed_file": "fixtures/customer_reference/2026-01-31_v2.csv",
+  "seed_sha256": "74e519b0562ad05a392a27818ea3ff15e48d63dcc1477b50d48f1c6a8fa6d002",
+  "preserved_seed_ids": ["DEMO-001", "DEMO-002", "DEMO-003"],
+  "new_customer_type": "PF for odd numeric ID; PJ for even numeric ID",
+  "new_state_assignment": "Cycle states by ascending state_id, starting at DEMO-004",
+  "attributes_across_references": "identical",
+  "purpose": "Engineering fixture; no population/commercial realism or financial rules"
+}
