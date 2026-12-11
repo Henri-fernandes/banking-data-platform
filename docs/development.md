@@ -215,6 +215,18 @@ artifacts/databricks_customer_geography_report.json contém o resultado e statem
 
 O fluxo normal e o replay do lote A estão comprovados no motor real. Interrupção/retomada desse protocolo, concorrência, RLS, identidade de serviço e carga do lote B não foram executados remotamente. A suíte de CI continua usando simulações e não acessa a conta Databricks. Não reutilizar os argumentos privados da execução como requisito do produto ou dependência pública.
 
+### Preparação Databricks do lote B
+
+A [DATA-009](../specs/0013-databricks-scale-preparation.md) acrescenta --cohort scale ao carregador existente. Pilot permanece o padrão, com os mesmos dados/SQL do plano A anterior; hashes de planos incorporam o código e mudam com esta versão. A prova remota da DATA-008 continua histórica, sem executar automaticamente o código novo na conta.
+
+Scale usa o SQLite artifacts/customer_geography_scale_pilot.sqlite3 e os arquivos databricks_customer_geography_scale_plan.json/databricks_customer_geography_scale_report.json em artifacts/. Abre somente leitura e compara a coorte integral com uma reconstrução SQLite em memória: schema/application_id/versão, integridade/FKs, quatro artefatos e seus bytes, 27 UFs, 900 cadastros, três releases e 900 linhas Silver. Horários de captura/publicação do snapshot são validados e preservados; a reconstrução não precisa produzir os mesmos horários de execução. O plano inclui a proveniência versionada do gerador.
+
+O schema é bdp_customer_scale, uma escolha interna fixa, sem --schema arbitrário. O mesmo DDL é renderizado para esse namespace. Há seis DDLs, 97 MERGEs de estágio (RAW uma linha, UF/cliente dez), uma promoção dos quatro RAW e um MERGE com os três releases. Fontes completas/publicadas são conferidas antes de release; conjuntos de releases parciais/divergentes são recusados. O replay completo retorna depois de reconciliar, sem novas gravações, também para o A.
+
+As leituras B ordenam todas as colunas e paginam com LIMIT/OFFSET interno: 25 linhas, RAW uma linha. Página excessiva, cardinalidade acima do esperado, divergência ou duplicatas bloqueiam publicação. A comparação continua integral como multiconjunto. O Client mantém 50 linhas/20.000 bytes por resultado e recusa truncamento. OFFSET reprocessa linhas ignoradas e não oferece isolamento entre páginas; esse recorte é demonstração de 900 linhas, sem alegar eficiência para grandes volumes. A leitura de um plano B existente aceita no máximo 2 MiB; o limite maior é somente desse arquivo local de saída. Cache público, outros JSON e transporte mantêm seus limites anteriores.
+
+Nove testes novos usam SQLite real para snapshot/reconstrução e ORDER BY/LIMIT/OFFSET; metadados, MERGE e falhas remotas usam transporte simulado, sem Spark SQL. A preparação real repetida bloqueou Client/urlopen/socket e preservou arquivos anteriores. Não atribuir a ela cota, permissões ou execução B comprovadas na conta. Modo remoto futuro exige --cohort scale junto dos argumentos explícitos de execução e do hash revisado, após autorização específica de OAuth/novos objetos.
+
 Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar a ferramenta. Build de pacote e lock entram quando existirem consumidores e dependências reais.
 
 | Componente | Estado ou condição de introdução |

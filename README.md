@@ -16,6 +16,8 @@ A [DATA-007](specs/0011-databricks-geography-preparation.md) prepara o lote A pa
 
 A [DATA-008](specs/0012-databricks-geography-execution.md) executou o lote A em workspace.bdp_customer_pilot: quatro tabelas Delta, uma view, 27 UFs, três clientes e um release. Carga e replay foram reconciliados com o snapshot local, sem duplicatas; o warehouse Free existente terminou STOPPED. O acesso usou OAuth pessoal autorizado, sem configurar segregação de acesso ou identidade de serviço.
 
+A [DATA-009](specs/0013-databricks-scale-preparation.md) prepara o lote B para workspace.bdp_customer_scale, com leituras paginadas e arquivos próprios. O plano foi gerado offline com a base de 300 clientes e três referências; o B ainda não foi executado na conta.
+
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
 ## Por onde começar
@@ -37,6 +39,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Executar os 300 clientes em três referências, sem rede | [DATA-006: lote B local](specs/0010-local-customer-geography-scale.md) |
 | Revisar o plano Databricks do lote A | [DATA-007: preparação remota](specs/0011-databricks-geography-preparation.md) |
 | Consultar a execução real do relacionamento no Databricks | [DATA-008: lote A remoto](specs/0012-databricks-geography-execution.md) |
+| Preparar os 300 clientes para Databricks, sem acessar a conta | [DATA-009: plano do lote B](specs/0013-databricks-scale-preparation.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
@@ -169,7 +172,7 @@ O resultado validado é 300 registros e 300 clientes em cada data. --database e 
 
 O comando valida somente leitura o banco A e salva artifacts/databricks_customer_geography_plan.json, sem CLI/OAuth ou consulta à conta. O plano identifica `workspace.bdp_customer_pilot`, quatro tabelas Delta e uma view, com dois artefatos RAW, 27 UFs, três clientes e um release. A DATA-007 verificou a preparação e simulou o transporte; a execução real posterior da DATA-008 confirmou a carga e o replay desse mesmo plano.
 
-Após autorização específica, o modo de execução exige --execute, --profile, --host, --warehouse e --expected-plan-sha256 igual ao plano reconstruído; --cli indica o executável existente, sem instalação. O hash muda se código, DDL, catálogo ou snapshot mudar. O lote B é recusado por essa versão. Instruções e limites estão na DATA-007; a flag de execução não substitui a autorização.
+Após autorização específica, o modo de execução exige --execute, --profile, --host, --warehouse e --expected-plan-sha256 igual ao plano reconstruído; --cli indica o executável existente, sem instalação. O hash muda se código, DDL, catálogo ou snapshot mudar. O modo padrão --cohort pilot continua restrito ao A; o B exige --cohort scale. Instruções e limites estão nas DATA-007/009; a flag de execução não substitui a autorização.
 
 Para consultar o relacionamento já materializado no Databricks, com uma identidade autorizada:
 
@@ -180,6 +183,16 @@ ORDER BY customer_id;
 ```
 
 O resultado reconciliado contém DEMO-001/PF/SP, DEMO-002/PJ/RJ e DEMO-003/PF/RJ. A referência cadastral é 2026-01-31; a geografia usa o snapshot IBGE capturado em 10/12/2026, sem alegar histórico geográfico naquela referência.
+
+## Preparar os 300 clientes para Databricks
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/databricks_customer_geography.py --cohort scale
+```
+
+O comando lê somente o SQLite B e salva artifacts/databricks_customer_geography_scale_plan.json, sem OAuth/rede. O plano inclui quatro tabelas Delta e uma view em workspace.bdp_customer_scale: quatro RAW, 27 UFs, 900 registros cadastrais, três releases e 900 linhas Silver, com 300 clientes distintos. Os arquivos do A permanecem separados. Ausência do banco B exige executar antes o lote local descrito acima.
+
+O carregador confere a coorte contra o gerador versionado e usa páginas de até 25 linhas (RAW: uma por página). O replay completo somente reconcilia. A preparação foi comprovada offline; execução, cota e permissões do namespace B dependem de autorização e verificação próprias. A prova real do A permanece vinculada à versão registrada na DATA-008.
 
 ## Arquivos locais
 
