@@ -187,6 +187,26 @@ O relatório registra versão/hash da configuração, hash do código gerador, d
 
 O resultado completo exige quatro artefatos RAW, 27 UFs, 900 registros Bronze e Silver, três releases, 300 clientes distintos e 300 por referência; integridade/FKs são conferidas ao final. Os sete testes novos usam catálogo sintético e bancos/subprocessos reais, incluindo retomada após falha SQL e recusa de arquivos incompatíveis. A demonstração com o snapshot público já capturado usa rede bloqueada e está registrada na DATA-006. Não representa prova de capacidade distribuída ou atualização no Databricks.
 
+### Preparação Databricks do lote A
+
+scripts/databricks_customer_geography.py implementa a [DATA-007](../specs/0011-databricks-geography-preparation.md). O padrão gera um plano, sem instanciar Client ou invocar CLI/autenticação. O SQLite é aberto com mode=ro, e schema, integridade, contratos, dois RAW, 27 UFs, CSV v2 de três clientes, release e Silver são conferidos. O lote B, revisões adicionais e conteúdo divergente são recusados antes da autenticação. O snapshot local precisa estar completo e corresponder aos contratos atuais.
+
+O plano é reconstruído a partir de SQLite/SQL versionados; não existe entrada de plano externo para execução. Catalog é um identificador simples (padrão workspace), schema é bdp_customer_pilot. Há seis DDLs (schema, quatro tabelas e view), cinco MERGEs de estágio (UF em blocos de dez), uma promoção RAW e um MERGE de release. Parâmetros usam o helper já testado do fixture. O plano possui expected com o conteúdo exato e plan_sha256, incluindo hashes de código/DDL. Plano e relatório não podem compartilhar caminho com snapshot/código/DDL; saída de outra aplicação é recusada.
+
+Somente após autorização de OAuth/novos objetos, uma execução seria chamada com valores reais no lugar dos exemplos:
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/databricks_customer_geography.py --execute --catalog workspace --cli 'C:\caminho\databricks.exe' --profile BANKING_DATA_PLATFORM --host 'https://<workspace>.cloud.databricks.com' --warehouse '<warehouse-id>' --expected-plan-sha256 '<sha-do-plano-revisado>'
+```
+
+--database, --plan-output e --report-output aceitam arquivos próprios. --execute exige argumentos explícitos; hash divergente impede construir o cliente. A presença de --execute/um hash não é prova de aprovação humana nem sandbox. O perfil/host/warehouse existente são validados pelo Client da DATA-002; o namespace novo também confere formato Delta, marcador, colunas/nulabilidade e view antes de reutilizar objetos. Não alterar ou apagar objeto incompatível automaticamente.
+
+Antes de modificar dados, tabelas existentes devem ser subconjuntos exatos da coorte, sem duplicatas. Release já existente exige fontes completas/publicadas e Silver coerente; não há reparo silencioso de publicação divergente. RAW pending e Bronze são inseridos por MERGE, então conferidos integralmente; RAW é promovida e reconferida antes de inserir release. Após release, a Silver inteira é comparada. O replay repete essas verificações. Sem transação entre tabelas, execução concorrente ou rollback remoto automático; dados parciais anteriores ao release podem ser retomados sob o mesmo plano.
+
+Limites/cancelamento são os do Client compartilhado: até 50 linhas/20.000 bytes por resultado, prazo de polling de 120 segundos e subprocesso de 45 segundos; truncamento é erro. Falha de transporte sem statement_id pode impedir cancelamento. A rotina tenta parar somente warehouse inicialmente STOPPED; falha de limpeza retorna erro e não escreve relatório de sucesso. Um warehouse encontrado RUNNING é preservado. Relatório remoto é separado do plano e só é gravado após duas passagens bem-sucedidas; falha ao gravá-lo não desfaz dados já publicados.
+
+Doze testes novos usam SQLite temporário real e um modelo de transporte/metadata/MERGE, sem executar Spark SQL. Exercitam etapas e falhas, não permissões, semântica real do motor ou limites de serviço. A preparação do plano com o lote A real foi executada com Client bloqueado. A execução remota dessa versão continua pendente; não atribuir a ela a prova anterior de bdp_fixture.
+
 Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar a ferramenta. Build de pacote e lock entram quando existirem consumidores e dependências reais.
 
 | Componente | Estado ou condição de introdução |

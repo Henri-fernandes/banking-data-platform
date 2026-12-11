@@ -12,6 +12,8 @@ O primeiro lote de dados é um fixture cadastral sintético com três clientes, 
 
 A [DATA-004](specs/0008-related-customer-base.md) propôs relacionar esses três clientes a um snapshot público de UFs do IBGE e, depois, testar 300 clientes em três referências. O primeiro lote foi implementado localmente na [DATA-005](specs/0009-local-customer-geography.md): quatro tabelas SQLite e uma view, 27 UFs, três clientes e uma publicação reconciliada. A [DATA-006](specs/0010-local-customer-geography-scale.md) amplia a simulação local para 300 clientes e 900 registros históricos. A execução desses pilotos no Databricks continua posterior.
 
+A [DATA-007](specs/0011-databricks-geography-preparation.md) prepara o lote A para Databricks: DDL, plano local e carregador testado por simulação. O modo padrão apenas gera o plano; execução na conta e novos objetos dependem de autorização específica.
+
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
 ## Por onde começar
@@ -31,6 +33,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Consultar a proposta de fontes, volume e tabelas relacionadas | [DATA-004: expansão cadastral](specs/0008-related-customer-base.md) |
 | Executar o primeiro relacionamento local com UFs públicas | [DATA-005: lote A local](specs/0009-local-customer-geography.md) |
 | Executar os 300 clientes em três referências, sem rede | [DATA-006: lote B local](specs/0010-local-customer-geography-scale.md) |
+| Revisar o plano Databricks do lote A | [DATA-007: preparação remota](specs/0011-databricks-geography-preparation.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
@@ -154,6 +157,16 @@ ORDER BY reference_date;
 ```
 
 O resultado validado é 300 registros e 300 clientes em cada data. --database e --states-snapshot permitem escolher arquivos próprios; o cache é obrigatório e bancos de outro lote são recusados. Se o snapshot mudar depois da primeira publicação, use o snapshot original para replay ou outro banco para uma nova simulação. O lote A não é alterado pelo B.
+
+## Preparar o lote A para Databricks
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/databricks_customer_geography.py
+```
+
+O comando valida somente leitura o banco A e salva artifacts/databricks_customer_geography_plan.json, sem CLI/OAuth ou consulta à conta. O plano identifica `workspace.bdp_customer_pilot`, quatro tabelas Delta e uma view, com dois artefatos RAW, 27 UFs, três clientes e um release. Dados existentes e hashes foram preservados na preparação real; replay/publicação remotos foram exercitados somente por transporte simulado.
+
+Após autorização específica, o modo de execução exige --execute, --profile, --host, --warehouse e --expected-plan-sha256 igual ao plano reconstruído; --cli indica o executável existente, sem instalação. O hash muda se código, DDL, catálogo ou snapshot mudar. O lote B é recusado por essa versão. Instruções e limites estão na DATA-007; a flag de execução não substitui a autorização.
 
 ## Arquivos locais
 
