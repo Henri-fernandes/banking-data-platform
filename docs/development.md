@@ -205,7 +205,15 @@ Antes de modificar dados, tabelas existentes devem ser subconjuntos exatos da co
 
 Limites/cancelamento são os do Client compartilhado: até 50 linhas/20.000 bytes por resultado, prazo de polling de 120 segundos e subprocesso de 45 segundos; truncamento é erro. Falha de transporte sem statement_id pode impedir cancelamento. A rotina tenta parar somente warehouse inicialmente STOPPED; falha de limpeza retorna erro e não escreve relatório de sucesso. Um warehouse encontrado RUNNING é preservado. Relatório remoto é separado do plano e só é gravado após duas passagens bem-sucedidas; falha ao gravá-lo não desfaz dados já publicados.
 
-Doze testes novos usam SQLite temporário real e um modelo de transporte/metadata/MERGE, sem executar Spark SQL. Exercitam etapas e falhas, não permissões, semântica real do motor ou limites de serviço. A preparação do plano com o lote A real foi executada com Client bloqueado. A execução remota dessa versão continua pendente; não atribuir a ela a prova anterior de bdp_fixture.
+Doze testes novos usam SQLite temporário real e um modelo de transporte/metadata/MERGE, sem executar Spark SQL. Exercitam etapas e falhas, não permissões, semântica real do motor ou limites de serviço. A preparação do plano com o lote A real foi executada com Client bloqueado. A execução real posterior está na DATA-008; ela não transforma os cenários simulados de falha em prova remota.
+
+### Execução autorizada do lote A no Databricks
+
+A [DATA-008](../specs/0012-databricks-geography-execution.md) executou o plano f7c73151abf5c36a7cf58953ab03513103160ef6dfa109fd5260d8574ef927c4 sem alterar código/DDL/testes da DATA-007. O CLI existente gerenciou o OAuth pessoal, sem extração de tokens. Preflight validou identidade ativa, host esperado e warehouse serverless 2X-Small. A primeira consulta de metadados retornou zero objetos no alvo. As 65 instruções SQL concluíram o preparo, a carga e o replay: dois RAW, 27 UFs, três clientes, um release e três linhas Silver em ambas as passagens, com reconciliação integral.
+
+artifacts/databricks_customer_geography_report.json contém o resultado e statement_ids, sem credenciais; o registro de execução e a releitura dos resultados ficam em arquivos locais ignorados, identificados na especificação. Depois da execução, GET dos resultados da primeira/última instrução confirmou namespace inicial vazio e Silver exata, sem nova consulta SQL. Um GET do warehouse confirmou STOPPED após a rotina de encerramento; ele já estava STOPPED antes. Não houve instalação, upgrade ou alteração de grants. Lote B e bdp_fixture não foram alvos de SQL nesta execução.
+
+O fluxo normal e o replay do lote A estão comprovados no motor real. Interrupção/retomada desse protocolo, concorrência, RLS, identidade de serviço e carga do lote B não foram executados remotamente. A suíte de CI continua usando simulações e não acessa a conta Databricks. Não reutilizar os argumentos privados da execução como requisito do produto ou dependência pública.
 
 Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar a ferramenta. Build de pacote e lock entram quando existirem consumidores e dependências reais.
 
