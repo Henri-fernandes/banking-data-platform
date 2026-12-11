@@ -57,4 +57,8 @@ artifacts/customer_geography_scale_evidence.json registra os dois resultados, vo
 | scripts/customer_geography_scale.py | 0325ba1b9822c37db6eb9e5f553370f58d625786c0affb168731925b0f66c4ee |
 | tests/test_customer_geography_scale.py | 45655611ddbabd91b60ddf156c2b6f7c785886c87e94eeb34fc3fdccba557cd9 |
 
-AC-01 a AC-06 atendidos no alcance descrito. Estado: implementado e executado localmente; publicação Git em preparação. Handoff: publicar/integrar a pequena entrega com CI aprovado no head atual. Próximo avanço técnico: preparar a portabilidade do lote A para Databricks com DDL/carregador verificáveis offline; execução com OAuth e novos objetos exige autorização específica. Não enviar automaticamente o lote B nem definir regras bancárias por inferência.
+AC-01 a AC-06 atendidos no alcance descrito.
+
+Publicação rastreada pelo [PR #9](https://github.com/Henri-fernandes/banking-data-platform/pull/9), branch feat/local-customer-geography-scale. A implementação está no commit 4e7164957d1fe2f31022611bfd3a75b0128379c3; esta atualização documental preserva os hashes acima. O PR reúne os checks do head final e a referência ao merge. A demonstração com snapshot real permanece evidência local separada dos testes de CI.
+
+Estado: implementado e executado localmente, publicado no PR #9. Handoff: integração condicionada a CI aprovado no head atual, preservando branch e histórico. Próximo avanço técnico: preparar a portabilidade do lote A para Databricks com DDL/carregador verificáveis offline; execução com OAuth e novos objetos exige autorização específica. Não enviar automaticamente o lote B nem definir regras bancárias por inferência.
