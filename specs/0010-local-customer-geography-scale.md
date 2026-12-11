@@ -62,3 +62,5 @@ AC-01 a AC-06 atendidos no alcance descrito.
 Publicação rastreada pelo [PR #9](https://github.com/Henri-fernandes/banking-data-platform/pull/9), branch feat/local-customer-geography-scale. A implementação está no commit 4e7164957d1fe2f31022611bfd3a75b0128379c3; esta atualização documental preserva os hashes acima. O PR reúne os checks do head final e a referência ao merge. A demonstração com snapshot real permanece evidência local separada dos testes de CI.
 
 Estado: implementado e executado localmente, publicado no PR #9. Handoff: integração condicionada a CI aprovado no head atual, preservando branch e histórico. Próximo avanço técnico: preparar a portabilidade do lote A para Databricks com DDL/carregador verificáveis offline; execução com OAuth e novos objetos exige autorização específica. Não enviar automaticamente o lote B nem definir regras bancárias por inferência.
+
+Continuidade: PR #9 integrado em 4d141f7ded7b8e3f84e8dc150b6b7e16ecd300c9; CI push 48686446963 aprovou 76 testes, zero skips. A [DATA-007](0011-databricks-geography-preparation.md) prepara o lote A para Databricks, sem usar credenciais ou criar os novos objetos nesta etapa.
