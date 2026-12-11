@@ -58,7 +58,9 @@ Fonte oficial consultada em 10/12/2026: [OFFSET no Databricks SQL](https://docs.
 
 AC-01 a AC-06 atendidos no alcance offline/simulado. DDL e projeções herdadas do A têm prova remota na versão anterior; o novo destino B, as páginas no Spark, a publicação conjunta de três releases, permissões e cota dessa execução não foram testados na conta. Snapshot em memória e paginação SQLite são reais; transporte/metadados/MERGE/falhas remotos são simulados. Não há prova de isolamento entre páginas ou de múltiplos escritores.
 
-Estado: preparação B implementada e verificada; publicação/CI pendentes. Próximo passo permitido: publicar/integrar após CI do head atual e apresentar o pedido concreto abaixo. Não iniciar carga remota nesta entrega.
+Publicação: [PR #12](https://github.com/Henri-fernandes/banking-data-platform/pull/12), branch feat/databricks-scale-preparation, implementação fa039371004b428ee56375f80cd09daca4e97c8b. Esta atualização documental preserva os hashes verificados. O PR reúne CI do head final e da main integrada, quando disponíveis; a preparação real continua evidência local separada dos testes de CI.
+
+Estado: preparação B implementada/verificada e publicada no PR #12; execução remota pendente. Handoff: integrar somente com CI aprovado no head atual e registrar resultado no PR, preservando branch/histórico. Em seguida apresentar o pedido concreto abaixo. Não iniciar carga remota nesta entrega.
 
 ## Próxima autorização necessária
 
