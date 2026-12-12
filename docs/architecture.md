@@ -6,6 +6,8 @@ Autoria: elaboração assistida por Codex a partir das diretrizes do responsáve
 
 As condições operacionais estão em [AGENTS.md](../AGENTS.md#condições-operacionais). Python local e Databricks Free Edition são a direção existente. A leitura externa foi comprovada no alcance descrito na [evidência](evidence/2026-12-02-environment.md#prova-histórica-do-databricks).
 
+Em 11/12/2026, o responsável aprovou a organização alvo de catálogos por camada, schemas por domínio e nomes de negócio em português. A [decisão 0001](decisions/0001-layer-catalog-naming.md) registra o motivo, alternativas, mapeamento e fases de migração. Ao definir nomes/namespaces, usar essa decisão e o [vocabulário cadastral](../GLOSSARY.md). A capacidade de criar catálogos na nossa Free ainda precisa de inspeção; os nomes físicos atuais e seus contratos permanecem em uso até uma migração preparada, verificada e especificamente autorizada.
+
 O primeiro fixture cadastral implementa preservação dos bytes RAW e publicação Bronze em SQLite e em tabelas Delta no Databricks Free. Contratos financeiros, framework reutilizável, Serving e ambiente multiagente permanecem propostos. A proposta financeira anterior à Fase 0 não foi aprovada; produtos, taxas, período da carteira, volume de negócio e fontes prioritárias aguardam requisitos de negócio.
 
 Os estudos originais de Quenching e SAFRA não foram fornecidos entre as referências locais examinadas. Seus princípios foram recebidos como orientação autoral; este documento não reproduz ou atesta implementações desses frameworks.

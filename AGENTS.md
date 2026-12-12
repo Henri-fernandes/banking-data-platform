@@ -2,9 +2,9 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0015-customer-geography-query-kit.md](specs/0015-customer-geography-query-kit.md): consultas SELECT e dicionário do lote B já carregado, após o responsável pedir avanço e perguntar o que existe no Databricks. Validação local sobre o SQLite B, sem OAuth ou novas operações na conta nesta entrega. A execução real B está na DATA-010; plano na DATA-009; lote A real na DATA-008. Preserve os bancos, objetos remotos, grants, configuração de compute e Friedman.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0016-layer-catalog-naming.md](specs/0016-layer-catalog-naming.md): registro do desenho aprovado pelo responsável, catálogos por camada, schemas por domínio e nomes de negócio em português. A migração e a capacidade da conta Free ainda precisam de validação própria; esta entrega é documental, sem OAuth, DDL ou alteração dos dados existentes. As cargas reais A/B permanecem nas DATA-008/010, e o kit atual na DATA-011. Preserve os objetos, contratos, grants, compute e Friedman.
 
-- Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
+- Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas, namespaces ou nomes de objetos.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.
 - Consulte [docs/evidence/2026-12-02-environment.md](docs/evidence/2026-12-02-environment.md) para o diagnóstico datado; revalide fatos que afetem a tarefa.
 - Ao alterar bootstrap, verificador ou testes, execute `.\.venv\Scripts\python.exe -B scripts/verify.py`. Consulte os comandos e limites em [docs/development.md](docs/development.md#bootstrap-local). Registre skips e simulações; preserve o ambiente existente.
