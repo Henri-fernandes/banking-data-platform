@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0013-databricks-scale-preparation.md](specs/0013-databricks-scale-preparation.md): preparação offline do lote B, 300 clientes em três referências, para workspace.bdp_customer_scale. O responsável confirmou avançar na preparação após a DATA-008. Esta entrega não autoriza OAuth, consulta à conta ou criação/carga remota do B. O lote A real está na DATA-008; lotes locais A/B estão na DATA-005/006. Preserve bdp_customer_pilot, bdp_fixture, grants e compute.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0014-databricks-scale-execution.md](specs/0014-databricks-scale-execution.md): execução autorizada do lote B em workspace.bdp_customer_scale, 300 clientes em três referências (900 registros), quatro tabelas Delta e uma view. Em 11/12/2026, o responsável respondeu "sim" ao pedido específico de OAuth pessoal, novos objetos B e warehouse Free existente, sem upgrade. O plano está na DATA-009; lote A real na DATA-008; lotes locais A/B na DATA-005/006. Preserve bdp_customer_pilot, bdp_fixture, grants e configuração de compute.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.
