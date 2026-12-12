@@ -22,6 +22,8 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 
 Para ver o que está carregado e explorar os dados, consulte o [guia de clientes e UFs](docs/customer-geography.md) e o [kit de quatro SELECTs](sql/databricks/003_customer_geography_queries.sql) da DATA-011. A validação deste kit foi local; as evidências das cargas reais permanecem nas DATA-008/010.
 
+O padrão alvo aprovado usa catálogos por camada, schemas por domínio e nomes de negócio em português, como bronze.cadastro.cliente e silver.cadastro.cliente_uf. A [decisão de organização e nomes](docs/decisions/0001-layer-catalog-naming.md) contém o mapeamento e o plano de migração. Esses destinos ainda não foram criados; o guia de consultas continua descrevendo os nomes realmente carregados.
+
 ## Por onde começar
 
 | Necessidade | Documento |
@@ -44,6 +46,7 @@ Para ver o que está carregado e explorar os dados, consulte o [guia de clientes
 | Preparar os 300 clientes para Databricks, sem acessar a conta | [DATA-009: plano do lote B](specs/0013-databricks-scale-preparation.md) |
 | Consultar a execução autorizada dos 900 registros no Databricks | [DATA-010: lote B remoto](specs/0014-databricks-scale-execution.md) |
 | Explorar os dados e entender suas colunas/relações | [Guia de clientes e UFs](docs/customer-geography.md) |
+| Definir nomes e preparar a migração por camada/domínio | [Decisão de organização e nomenclatura](docs/decisions/0001-layer-catalog-naming.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
