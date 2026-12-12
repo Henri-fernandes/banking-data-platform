@@ -33,4 +33,6 @@ Evidência local ignorada em artifacts/layer_catalog_naming_evidence.json: mapea
 
 AC-01 a AC-05 atendidos no alcance documental/local. A inspeção da Free e o DDL/execução remotos permanecem pendentes de autorização e evidência próprias. Os objetos atuais continuam com seus nomes e dados; esta entrega não publica os nomes alvo como se já existissem.
 
-Estado: decisão lógica aprovada e mapeamento verificado; publicação/CI pendentes. Próximo passo permitido: publicar/integrar após CI do head atual, registrar resultado no PR e submeter o pedido específico de inspeção somente leitura descrito acima. Nenhuma afirmação de novos catálogos disponíveis ou migração concluída.
+Publicação: [PR #15](https://github.com/Henri-fernandes/banking-data-platform/pull/15), branch docs/layer-catalog-naming, decisão/mapeamento no commit 53d169d94ba72d2235dff58d6ac70a17dceffc75. Esta atualização documental preserva o hash verificado. O PR reúne o CI do head final e da main integrada, quando disponíveis; CI não inspeciona nem cria objetos na conta Databricks.
+
+Estado: decisão lógica aprovada e mapeamento verificado/publicado no PR #15. Handoff: integrar somente com CI aprovado no head atual e registrar resultado no PR, preservando branch/histórico. Em seguida submeter o pedido específico de inspeção somente leitura descrito acima. Nenhuma afirmação de novos catálogos disponíveis ou migração concluída.
