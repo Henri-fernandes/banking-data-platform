@@ -227,6 +227,18 @@ As leituras B ordenam todas as colunas e paginam com LIMIT/OFFSET interno: 25 li
 
 Nove testes novos usam SQLite real para snapshot/reconstrução e ORDER BY/LIMIT/OFFSET; metadados, MERGE e falhas remotas usam transporte simulado, sem Spark SQL. A preparação real repetida bloqueou Client/urlopen/socket e preservou arquivos anteriores. Não atribuir a ela cota, permissões ou execução B comprovadas na conta. Modo remoto futuro exige --cohort scale junto dos argumentos explícitos de execução e do hash revisado, após autorização específica de OAuth/novos objetos.
 
+### Execução autorizada do lote B no Databricks
+
+A [DATA-010](../specs/0014-databricks-scale-execution.md) registra a execução do plano B 51ea7927d97fdfd4e949cae88bc8418d5e613dcc4dc82da7041374c4f82aa6f7 sobre o código integrado da DATA-009. O responsável autorizou explicitamente OAuth pessoal, quatro tabelas Delta e uma view no namespace B, pelo warehouse Free existente. Credenciais são gerenciadas pelo CLI, sem copiar tokens ou publicar argumentos privados.
+
+O relatório operacional usa artifacts/databricks_customer_geography_scale_report.json, separado dos arquivos do A e do plano B. A observação da execução registra etapas, contagens por operação, leituras Silver completas, referências/clientes distintos, identidade do conteúdo e estado inicial/final do warehouse. Não é um transporte simulado: o wrapper observa o Client real e mantém SQL/parâmetros/reconciliação preparados. Os arquivos locais ignorados e seus hashes são identificados na especificação.
+
+A sessão inicial ficou sem relatório final após a primeira Silver completa. O checkpoint registra pelo menos 300 instruções bem-sucedidas, 98 MERGEs e uma promoção; IDs completos dessa tentativa não foram preservados. A retomada validou os objetos existentes com prepare e executou reconcile(complete=True): 103 instruções (93 SELECT, quatro SHOW e seis CREATE IF NOT EXISTS), sem MERGE/UPDATE, todas rastreadas no relatório como recovery_only. A Silver manteve 900 linhas, 300 clientes distintos, 300 por referência e o mesmo hash de conteúdo. Não confundir essa retomada de reconciliação com recuperação real de publicação parcial.
+
+A rotina de limpeza da retomada retornou TimeoutError após 60 segundos e o warehouse continuava RUNNING; a recuperação teve código 1 por esse motivo. Uma nova solicitação direta à API de parada confirmou STOPPED, mantendo 2X-Small/serverless. A finalização posterior teve código 0 e salvou o relatório, preservando a evidência da falha inicial. A causa dessa primeira parada sem confirmação não foi isolada; não foram alterados timeout, transporte ou compute por inferência.
+
+Após a parada, 37 GETs dos resultados já produzidos recuperaram as 900 linhas Silver (incluindo a última página vazia) para arquivo local e nova comparação integral. Não houve nova instrução SQL ou reinício do warehouse; GET posterior confirmou STOPPED. Falha/interrupção antes da publicação, concorrência, RLS e identidade de serviço continuam sem prova real no B. A suíte de CI não usa a conta Databricks.
+
 Avaliar uv quando houver necessidade demonstrada; não criar uv.lock sem adotar a ferramenta. Build de pacote e lock entram quando existirem consumidores e dependências reais.
 
 | Componente | Estado ou condição de introdução |

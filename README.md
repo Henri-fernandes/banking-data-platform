@@ -10,13 +10,13 @@ Fundação, bootstrap, verificação e skills foram integrados nos [PRs #1](http
 
 O primeiro lote de dados é um fixture cadastral sintético com três clientes, executado em SQLite e no Databricks Free: duas tabelas e uma view em cada ambiente, bytes de origem preservados, revisão, rejeição e publicação verificadas. A [DATA-002](specs/0006-databricks-customer-fixture.md) registra o alcance remoto. A [DATA-003](specs/0007-customer-contract-quality.md) centraliza o contrato técnico e acrescenta relatórios de qualidade. Regras financeiras e integração com o Friedman continuam planejadas.
 
-A [DATA-004](specs/0008-related-customer-base.md) propôs relacionar esses três clientes a um snapshot público de UFs do IBGE e, depois, testar 300 clientes em três referências. O primeiro lote foi implementado localmente na [DATA-005](specs/0009-local-customer-geography.md): quatro tabelas SQLite e uma view, 27 UFs, três clientes e uma publicação reconciliada. A [DATA-006](specs/0010-local-customer-geography-scale.md) amplia a simulação local para 300 clientes e 900 registros históricos. O lote B continua somente local.
+A [DATA-004](specs/0008-related-customer-base.md) propôs relacionar esses três clientes a um snapshot público de UFs do IBGE e, depois, testar 300 clientes em três referências. O primeiro lote foi implementado localmente na [DATA-005](specs/0009-local-customer-geography.md): quatro tabelas SQLite e uma view, 27 UFs, três clientes e uma publicação reconciliada. A [DATA-006](specs/0010-local-customer-geography-scale.md) amplia a simulação local para 300 clientes e 900 registros históricos.
 
 A [DATA-007](specs/0011-databricks-geography-preparation.md) prepara o lote A para Databricks: DDL, plano local e carregador testado por simulação. O modo padrão apenas gera o plano; execução na conta e novos objetos dependem de autorização específica.
 
 A [DATA-008](specs/0012-databricks-geography-execution.md) executou o lote A em workspace.bdp_customer_pilot: quatro tabelas Delta, uma view, 27 UFs, três clientes e um release. Carga e replay foram reconciliados com o snapshot local, sem duplicatas; o warehouse Free existente terminou STOPPED. O acesso usou OAuth pessoal autorizado, sem configurar segregação de acesso ou identidade de serviço.
 
-A [DATA-009](specs/0013-databricks-scale-preparation.md) prepara o lote B para workspace.bdp_customer_scale, com leituras paginadas e arquivos próprios. O plano foi gerado offline com a base de 300 clientes e três referências; o B ainda não foi executado na conta.
+A [DATA-009](specs/0013-databricks-scale-preparation.md) prepara o lote B para workspace.bdp_customer_scale, com leituras paginadas e arquivos próprios. A [DATA-010](specs/0014-databricks-scale-execution.md) concluiu a carga e a reconciliação reais na conta Free: 300 clientes em três referências, totalizando 900 registros e três releases. A retomada conferiu o mesmo conteúdo sem MERGE/UPDATE. O encerramento inicial excedeu o prazo; uma nova solicitação confirmou STOPPED e o relatório final foi salvo.
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
@@ -40,6 +40,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Revisar o plano Databricks do lote A | [DATA-007: preparação remota](specs/0011-databricks-geography-preparation.md) |
 | Consultar a execução real do relacionamento no Databricks | [DATA-008: lote A remoto](specs/0012-databricks-geography-execution.md) |
 | Preparar os 300 clientes para Databricks, sem acessar a conta | [DATA-009: plano do lote B](specs/0013-databricks-scale-preparation.md) |
+| Consultar a execução autorizada dos 900 registros no Databricks | [DATA-010: lote B remoto](specs/0014-databricks-scale-execution.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |
@@ -192,7 +193,19 @@ O resultado reconciliado contém DEMO-001/PF/SP, DEMO-002/PJ/RJ e DEMO-003/PF/RJ
 
 O comando lê somente o SQLite B e salva artifacts/databricks_customer_geography_scale_plan.json, sem OAuth/rede. O plano inclui quatro tabelas Delta e uma view em workspace.bdp_customer_scale: quatro RAW, 27 UFs, 900 registros cadastrais, três releases e 900 linhas Silver, com 300 clientes distintos. Os arquivos do A permanecem separados. Ausência do banco B exige executar antes o lote local descrito acima.
 
-O carregador confere a coorte contra o gerador versionado e usa páginas de até 25 linhas (RAW: uma por página). O replay completo somente reconcilia. A preparação foi comprovada offline; execução, cota e permissões do namespace B dependem de autorização e verificação próprias. A prova real do A permanece vinculada à versão registrada na DATA-008.
+O carregador confere a coorte contra o gerador versionado e usa páginas de até 25 linhas (RAW: uma por página). O replay completo somente reconcilia. A preparação offline está na DATA-009; a carga e a reconciliação reais do B, especificamente autorizadas, estão na DATA-010. A prova real do A permanece vinculada à versão registrada na DATA-008. Isso não configura identidade de serviço, RLS ou isolamento entre páginas.
+
+Para consultar o volume de uma publicação B concluída, com identidade autorizada:
+
+```sql
+SELECT reference_date, COUNT(*) AS registros,
+       COUNT(DISTINCT customer_id) AS clientes_distintos
+FROM workspace.bdp_customer_scale.silver_customer_geography
+GROUP BY reference_date
+ORDER BY reference_date;
+```
+
+O recorte reconciliado tem 300 registros e 300 clientes em cada uma das três datas; são os mesmos 300 IDs nas três referências. As contagens observadas vieram das linhas integralmente comparadas, não da execução dessa consulta de exemplo. A DATA-010 registra os resultados, a interrupção/retomada e os limites da evidência.
 
 ## Arquivos locais
 
