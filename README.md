@@ -20,6 +20,8 @@ A [DATA-009](specs/0013-databricks-scale-preparation.md) prepara o lote B para w
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
+Para ver o que está carregado e explorar os dados, consulte o [guia de clientes e UFs](docs/customer-geography.md) e o [kit de quatro SELECTs](sql/databricks/003_customer_geography_queries.sql) da DATA-011. A validação deste kit foi local; as evidências das cargas reais permanecem nas DATA-008/010.
+
 ## Por onde começar
 
 | Necessidade | Documento |
@@ -41,6 +43,7 @@ Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free E
 | Consultar a execução real do relacionamento no Databricks | [DATA-008: lote A remoto](specs/0012-databricks-geography-execution.md) |
 | Preparar os 300 clientes para Databricks, sem acessar a conta | [DATA-009: plano do lote B](specs/0013-databricks-scale-preparation.md) |
 | Consultar a execução autorizada dos 900 registros no Databricks | [DATA-010: lote B remoto](specs/0014-databricks-scale-execution.md) |
+| Explorar os dados e entender suas colunas/relações | [Guia de clientes e UFs](docs/customer-geography.md) |
 | Consultar o plano aprovado e sua execução | [Plano das skills do projeto](docs/superpowers/plans/2026-12-09-project-skills.md) |
 | Especificar uma demanda ou verificar uma entrega | [bdp-spec](.agents/skills/bdp-spec/SKILL.md) e [bdp-verify](.agents/skills/bdp-verify/SKILL.md) |
 | Consultar as tarefas aprovadas e o registro da FND-003 | [Plano de verificação e CI](docs/superpowers/plans/2026-12-09-verification-ci.md) |

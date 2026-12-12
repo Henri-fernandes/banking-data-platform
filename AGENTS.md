@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0014-databricks-scale-execution.md](specs/0014-databricks-scale-execution.md): execução autorizada do lote B em workspace.bdp_customer_scale, 300 clientes em três referências (900 registros), quatro tabelas Delta e uma view. Em 11/12/2026, o responsável respondeu "sim" ao pedido específico de OAuth pessoal, novos objetos B e warehouse Free existente, sem upgrade. O plano está na DATA-009; lote A real na DATA-008; lotes locais A/B na DATA-005/006. Preserve bdp_customer_pilot, bdp_fixture, grants e configuração de compute.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0015-customer-geography-query-kit.md](specs/0015-customer-geography-query-kit.md): consultas SELECT e dicionário do lote B já carregado, após o responsável pedir avanço e perguntar o que existe no Databricks. Validação local sobre o SQLite B, sem OAuth ou novas operações na conta nesta entrega. A execução real B está na DATA-010; plano na DATA-009; lote A real na DATA-008. Preserve os bancos, objetos remotos, grants, configuração de compute e Friedman.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas ou tecnologias.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.
