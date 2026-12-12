@@ -39,4 +39,6 @@ A [documentação oficial de parâmetros nomeados](https://docs.databricks.com/a
 
 AC-01 a AC-05 atendidos no alcance local/documental. Sem novos testes que espelhem o SQL ou repetição da suíte local por arquivos estáticos; a execução real SQLite acima é a verificação específica. CI existente é exigido antes da integração e não prova execução do kit no Databricks. Revisão pelo executor, sem revisão independente.
 
-Estado: kit implementado e verificado localmente; publicação/CI pendentes. Próximo passo permitido: publicar/integrar após CI do head atual e registrar resultado no PR. Exploração manual pode usar os SELECTs com identidade autorizada; esta entrega não estabelece interface Friedman, regras financeiras ou escopo multiusuário.
+Publicação: [PR #14](https://github.com/Henri-fernandes/banking-data-platform/pull/14), branch feat/customer-geography-query-kit, implementação 056a8ba2698ecf7f1f0fb5f020e57d4bf68488ae. Esta atualização documental preserva os hashes verificados. O PR reúne CI do head final e da main integrada, quando disponíveis; a execução específica das consultas continua evidência local separada da suíte de CI.
+
+Estado: kit implementado/verificado localmente e publicado no PR #14. Handoff: integrar somente com CI aprovado no head atual e registrar resultado no PR, preservando branch/histórico. Exploração manual pode usar os SELECTs com identidade autorizada; esta entrega não estabelece interface Friedman, regras financeiras ou escopo multiusuário.
