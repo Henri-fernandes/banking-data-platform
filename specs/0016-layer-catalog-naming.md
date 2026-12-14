@@ -36,3 +36,5 @@ AC-01 a AC-05 atendidos no alcance documental/local. A inspeção da Free e o DD
 Publicação: [PR #15](https://github.com/Henri-fernandes/banking-data-platform/pull/15), branch docs/layer-catalog-naming, decisão/mapeamento no commit 53d169d94ba72d2235dff58d6ac70a17dceffc75. Esta atualização documental preserva o hash verificado. O PR reúne o CI do head final e da main integrada, quando disponíveis; CI não inspeciona nem cria objetos na conta Databricks.
 
 Estado: decisão lógica aprovada e mapeamento verificado/publicado no PR #15. Handoff: integrar somente com CI aprovado no head atual e registrar resultado no PR, preservando branch/histórico. Em seguida submeter o pedido específico de inspeção somente leitura descrito acima. Nenhuma afirmação de novos catálogos disponíveis ou migração concluída.
+
+Continuidade: PR #15 integrado em bbf81915e2cb224b0342fe72465d0bd0828ffade; CI push 48912447928 aprovou 97 testes, zero skips. O responsável respondeu "avance" ao pedido específico de OAuth para inspeção somente leitura; execução e limites estão na [DATA-013](0017-catalog-capability-inspection.md). Essa autorização não abrange criação ou migração.

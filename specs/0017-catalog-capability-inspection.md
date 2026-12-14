@@ -1,0 +1,68 @@
+# DATA-013: inspeção da capacidade de catálogos na Free
+
+Data: 11/12/2026. Base: bbf81915e2cb224b0342fe72465d0bd0828ffade, DATA-012 integrada no [PR #15](https://github.com/Henri-fernandes/banking-data-platform/pull/15); CI push 48912447928 aprovou 97 testes, zero skips.
+
+## Autorização e objetivo
+
+Após aprovar a organização por camada/domínio e nomes em português, o responsável respondeu "avance" ao pedido específico: usar OAuth existente somente para consultar identidade, catálogos, privilégios e armazenamento disponíveis, sem criar ou alterar objetos. Essa autorização não inclui DDL/DML, grants, novos recursos/credenciais, armazenamento externo, instalação ou upgrade. A autonomia Git permanece vigente.
+
+Investigar condições observáveis para preparar os catálogos raw, bronze, silver e gold previstos na [decisão 0001](../docs/decisions/0001-layer-catalog-naming.md). A inspeção não garante que uma criação será aceita pela plataforma. Visibilidade parcial de metadados/privilégios deve ser declarada; não inferir ausência de recurso/permissão por resposta incompleta.
+
+## Plano e critérios
+
+1. Conferir Git, preservar código/dados/ambiente e usar o CLI já existente, gerenciando o OAuth sem extrair tokens. Confirmar perfil/host esperado e identidade ativa; manter identificadores privados somente em memória, sem publicar nomes pessoais, endereços, IDs de metastore ou caminhos de storage.
+2. Somente comandos auth describe/current-user me e GETs workspace API: metastore_summary; catalogs com paginação até ausência de next_page_token; catalog workspace; effective-permissions para metastore e workspace, filtrado pelo principal ativo e paginado. Se os nomes alvo já estiverem visíveis, registrar colisão e consultar seus metadados relevantes, sem alterar recursos.
+3. Extrair apenas resultados sanitizados: chamadas concluídas/limitadas, quantidade/nomes públicos conhecidos de catálogos, visibilidade dos alvos, tipos/isolation_mode, presença de campos de armazenamento e privilégios efetivamente informados para o principal consultado. Não copiar saídas brutas de identidade/grants/storage.
+4. Não iniciar SQL nem consultar dados de tabelas, alterar warehouse, criar catálogo de teste, conceder permissões ou aplicar fallback de arquitetura. Falha de autenticação/permissão é evidência limitada, não autorização de contorno.
+5. Salvar evidência local sanitizada e resumo público nesta especificação; atualizar continuidade/arquitetura conforme o alcance observado. Conferir hashes de artifacts/ e .venv, links/UTF-8/LF/escopo e git diff --check. Sem alteração de código/testes, não repetir a suíte local; integrar após CI do head e registrar CI da main no PR.
+
+Aceite: AC-01 identidade/host confirmados sem vazamento; AC-02 metadados e paginação com alcance claro; AC-03 privilégios/armazenamento observados separados de hipóteses; AC-04 nenhuma mutação/SQL/compute ou custo adicional; AC-05 arquivos preservados, evidências e próxima etapa concreta. Autoavaliação do executor, sem revisão independente.
+
+Arquivos previstos: esta especificação, AGENTS, README, docs/architecture.md, atualização de evidência da decisão 0001 e continuidade DATA-012. Código/DDL/testes/contratos/consultas/glossário existentes permanecem inalterados.
+
+## Resultados observados
+
+Inspeção em 11/12/2026, horário de São Paulo; início registrado em 12/12/2026 01:33:31 UTC. Comandos executados por `.\.venv\Scripts\python.exe -B -`, reutilizando o CLI existente por subprocesso, sem instalação. `auth describe` confirmou o host esperado; `current-user me` confirmou identidade ativa. Os GETs principais retornaram 0. Nenhum token foi extraído ou publicado.
+
+| Consulta | Resultado e alcance |
+|---|---|
+| catalogs, com include_browse=true e paginação completa | Três catálogos visíveis: workspace, samples e system. raw, bronze, silver e gold não foram observados. Isso não prova inexistência de catálogos invisíveis ao principal. |
+| catalog workspace | MANAGED_CATALOG, ISOLATED; storage_root e storage_location presentes e não vazios. Caminhos omitidos da evidência; não são autorização nem indicação de local reutilizável para novos catálogos. |
+| metastore_summary e metastore completo | Ambos acessíveis; storage_root, storage_root_credential_id e default_storage_root não informados. Campo omitido não prova inexistência de armazenamento nem incompatibilidade com criação por armazenamento padrão. |
+| effective-permissions de metastore/workspace, filtro do usuário ativo | Paginação concluída, respectivamente duas e uma atribuições retornadas; seus principals não correspondem ao usuário nem aos nomes dos três grupos informados na identidade. Não foi possível estabelecer CREATE_CATALOG efetivo para esse usuário. |
+| effective-permissions, filtro de cada um dos três grupos da identidade | As seis consultas retornaram erro do CLI. Um diagnóstico sanitizado identificou principal não encontrado; não extrapolar essa causa para os demais erros. Não houve concessão, contorno ou consulta a identidades de terceiros. |
+
+O campo local explicit_create_catalog=false significa somente que nenhuma atribuição correspondente foi identificada pelo extrator. Não significa prova de negação. A API retornou atribuições não associáveis à identidade/grupos disponíveis; a interpretação permanece inconclusiva. Também não foi demonstrado que esta conta exige upgrade ou proíbe catálogos adicionais.
+
+Evidências locais ignoradas: artifacts/catalog_capability_inspection.json, catalog_capability_identity_permissions_detail.json, catalog_capability_permissions_interpretation.json e catalog_capability_metastore_storage.json. Contêm somente resumos sanitizados; nomes pessoais, host privado, IDs e caminhos de armazenamento não foram publicados. As consultas adicionais de metastore completo e grupos esclarecem os mesmos metadados autorizados, sem ampliar o escopo para dados de tabelas.
+
+Não houve SQL, DDL/DML, criação/alteração de objetos ou grants, ação sobre warehouse, instalação ou upgrade. Não foi reconfirmado o estado do warehouse nesta inspeção; a confirmação histórica STOPPED permanece na DATA-010. Os lotes existentes e a decisão lógica de nomes permanecem válidos.
+
+## Próxima etapa concreta, ainda não autorizada
+
+Os metadados não bastaram para concluir a viabilidade. Proposta de teste mínimo: criar somente o catálogo raw com armazenamento padrão oferecido pela plataforma, sem schemas de negócio, tabelas ou carga. Usar o OAuth existente especificamente para esse teste; não iniciar warehouse.
+
+1. Consultar GET /api/2.1/unity-catalog/catalogs/raw. Se existir, parar por colisão; erro de autorização ou outro resultado ambíguo também interrompe. Prosseguir somente com ausência explícita.
+2. Enviar uma única solicitação POST /api/2.1/unity-catalog/catalogs com o corpo abaixo, sem storage_root, credencial ou localização externa. Não repetir automaticamente após timeout: consultar raw para esclarecer o resultado antes de qualquer nova decisão.
+
+```json
+{"name":"raw","comment":"Banking Data Platform: originais e proveniencia; DATA-013"}
+```
+
+3. Se a plataforma aceitar, consultar o catálogo e registrar os metadados sanitizados. Conservar o recurso para a camada RAW, sem DROP automático; schemas internos criados pela plataforma podem acompanhar o catálogo. Se exigir storage, privilégio adicional ou upgrade, registrar a recusa e parar. Não copiar o storage_root de workspace nem alterar grants.
+
+Esse teste cria infraestrutura e exige autorização explícita segundo AGENTS.md. Não está incluído no "avance" de inspeção somente leitura. A documentação da API admite criação de catálogo sem storage_root explícito, mas não garante aceitação na nossa Free. Os demais catálogos, schemas e a migração B continuam em etapa posterior; a alternativa workspace com schemas camada/domínio permanece não selecionada.
+
+Referências: [listagem e visibilidade](https://docs.databricks.com/api/uc-catalogs/v1/list-catalogs), [permissões efetivas](https://docs.databricks.com/api/uc-grants/v1/get-effective-permissions), [metastore](https://docs.databricks.com/api/uc-metastores/v1/get-metastore-summary), [criação de catálogo](https://docs.databricks.com/api/uc-catalogs/v1/create-catalog) e [armazenamento padrão](https://docs.databricks.com/aws/en/storage/default-storage), consultadas em 11/12/2026.
+
+Estado: inspeção executada, com capacidade de criação inconclusiva; proposta de teste pronta para autorização. Sem revisão independente. Verificações documentais e publicação registradas abaixo; não confundir CI de código com evidência de capacidade da conta.
+
+## Verificação e encerramento documental
+
+Retomada em 14/12/2026: Git conferido na branch docs/catalog-capability-inspection, base bbf81915e2cb224b0342fe72465d0bd0828ffade. Os seis documentos desta entrega eram as únicas alterações; nenhum PR aberto. Não foram repetidas as consultas de conta de 11/12: são observações datadas, não prova de condições atuais.
+
+`.\.venv\Scripts\python.exe -B -` verificou UTF-8/LF, links locais, escopo, ausência dos padrões privados conhecidos e preservação por SHA-256 dos 34 artefatos anteriores e dos 861 arquivos da .venv. Agregado .venv de17f78ed3c733f1bd8ce361588d6fec3d613bd49ee3850532b222a446bcb9f9, com pares caminho POSIX/hash ordenados lexicograficamente. A primeira comparação usou ordem de Path do Windows e falhou; corrigir somente a ordenação reproduziu o agregado anterior, sem alterar arquivos. Resultado da verificação corrigida: 30 Markdown, 157 links locais, retorno 0; git diff --check aprovado. Evidência local com hashes em artifacts/catalog_capability_doc_verification.json.
+
+Código, SQL, testes, contratos, fixtures e CI sem alterações. Suíte local não repetida para documentação; CI do head atual é requisito de integração, a ser registrado no PR junto ao resultado da main. AC-01 a AC-05 atendidos no alcance de inspeção/documentação, mantendo explícitos os metadados inconclusivos. Autoavaliação do executor, sem revisão independente. Próximo passo permitido sem nova autorização: concluir publicação documental. Criar raw pelo teste descrito acima depende de autorização específica para infraestrutura/OAuth desse teste; não executar migração, carga ou outros catálogos por consequência.
+
+Publicação: [PR #16](https://github.com/Henri-fernandes/banking-data-platform/pull/16), branch docs/catalog-capability-inspection, inspeção e proposta no commit cd4866bbac83af31347a6ff7049378d532673c87. Esta atualização de continuidade não altera os resultados da conta. Integrar somente com CI aprovado no head final; registrar run/SHA do PR e da main integrada no corpo do PR. Preservar branch e histórico. Nenhuma autorização de criação de catálogo foi recebida nesta entrega.
