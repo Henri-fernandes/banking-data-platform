@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0019-layer-domain-loader-preparation.md](specs/0019-layer-domain-loader-preparation.md): plano/carregador do layout em português preparados para o B, com testes locais e transporte simulado. O modo padrão de scripts/databricks_layer_domain.py é offline. Não executar --execute/OAuth/SQL remoto nesta entrega; criação de bronze/silver, cinco schemas, quatro tabelas/view e carga B depende de autorização específica do plano concreto. raw foi criado na DATA-013 e o warehouse terminou STOPPED; não repetir aquele teste. Preserve os lotes existentes e o desenho da DATA-012; alternativa workspace não selecionada.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0020-layer-domain-execution.md](specs/0020-layer-domain-execution.md): execução autorizada concluída em 14/12/2026, lote B publicado em raw.ingestao, bronze.referencia/cadastro e silver.controle/cadastro. Quatro tabelas Delta e uma view, conteúdo exato e replay somente leitura reconciliados; warehouse Free inicialmente parado terminou STOPPED. Não repetir testes/carga automaticamente. Use o guia e kit em português; preserve os lotes/consumidores antigos, grants, compute e contratos. Gold/regras financeiras, novos recursos ou transição dos consumidores exigem escopo próprio; alternativa workspace não selecionada.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas, namespaces ou nomes de objetos.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.
