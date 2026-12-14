@@ -1,5 +1,7 @@
 # Explorar os clientes e suas UFs
 
+O lote B também foi publicado com nomes em português na [DATA-016](../specs/0020-layer-domain-execution.md). Para o novo layout, use o [guia por camada/domínio](layer-domain-migration.md) e o [kit em português](../sql/databricks/005_layer_domain_queries.sql). Este documento mantém os nomes anteriores dos lotes preservados.
+
 Evidência de carga em 11/12/2026: [DATA-008, lote A](../specs/0012-databricks-geography-execution.md) e [DATA-010, lote B](../specs/0014-databricks-scale-execution.md). Este guia descreve esses conjuntos publicados; não faz uma nova consulta ao estado atual da conta.
 
 | Namespace no catálogo workspace | Conteúdo comprovado |

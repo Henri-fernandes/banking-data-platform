@@ -1,6 +1,6 @@
 # Catálogos por camada, schemas por domínio e nomes em português
 
-Estado: diretriz lógica aceita pelo responsável em 11/12/2026, após discussão dos limites de hierarquia e dos nomes do piloto. O catálogo raw foi criado em 14/12; demais catálogos, tabelas/schema de negócio e migração permanecem pendentes. Autoria do desenho/mapeamento técnico: Codex, a partir da preferência confirmada pelo responsável; escopo e evidências na [DATA-012](../../specs/0016-layer-catalog-naming.md), com extensões datadas abaixo.
+Estado: diretriz lógica aceita pelo responsável em 11/12/2026, após discussão dos limites de hierarquia e dos nomes do piloto. Em 14/12, raw/bronze/silver e os cinco objetos B foram criados/publicados; carga e replay reconciliados na DATA-016. Gold e transição dos consumidores antigos continuam em escopo próprio. Autoria do desenho/mapeamento técnico: Codex, a partir da preferência confirmada pelo responsável; escopo e evidências na [DATA-012](../../specs/0016-layer-catalog-naming.md), com extensões datadas abaixo.
 
 Usaremos catálogo para a camada e schema para o domínio, com nomes de negócio em português. A escolha permite o agrupamento solicitado, como gold.credito.ft_carteira_credito, mantendo três níveis. Os schemas bdp_customer_pilot/bdp_customer_scale continuam como evidência dos lotes existentes; não são o padrão alvo da base de negócio.
 
@@ -29,7 +29,7 @@ A separação RAW/Bronze é mantida porque o piloto preserva originais binários
 
 Padrão: minúsculas, snake_case e sem acentos; nomes de negócio em português. Camadas mantêm raw/bronze/silver/gold. A camada sai do nome da tabela quando já está no catálogo. Nomes curtos devem conservar significado; não impor abreviações obscuras ou sufixos de lote/tamanho ao modelo principal.
 
-O primeiro recorte de migração será o B, com os mesmos 300 clientes nas três referências. Os destinos abaixo são nomes alvo, ainda não criados:
+O primeiro recorte de migração é o B, com os mesmos 300 clientes nas três referências. Os destinos abaixo foram publicados e reconciliados na DATA-016, após preparação/autorização próprias:
 
 | Objeto atual em workspace.bdp_customer_scale | Objeto alvo | Natureza/grão preservados | Linhas |
 |---|---|---|---:|
@@ -43,9 +43,9 @@ Referencia é um domínio compartilhado para geografia. Controle contém os meta
 
 Reservar ft_ para fatos e dm_ para dimensões da Gold, conforme grão e função analítica. gold.credito.ft_carteira_credito e gold.cadastro.dm_cliente são exemplos de nomenclatura, sem modelagem ou criação aprovadas. dm_provisao não é uma decisão: classificação de tipos e valores provisionados podem exigir papéis/grãos distintos. Regras, medidas, histórico e chaves dimensionais dependem de requisitos de negócio.
 
-## Mapeamento técnico de colunas para o DDL futuro
+## Mapeamento técnico de colunas do DDL
 
-A preferência por português está aceita; os aliases abaixo concretizam o padrão para revisão junto do DDL. São correspondências um a um para os campos atuais, sem redefinir tipos, nulabilidade, conteúdo ou grão. Nenhuma coluna foi renomeada na conta ou no código nesta entrega.
+A preferência por português está aceita; os aliases abaixo concretizam o padrão usado pelo DDL. São correspondências um a um para os campos anteriores, sem redefinir tipos, nulabilidade, conteúdo ou grão. A DATA-012 registrou a proposta; a DATA-016 publicou os novos objetos com esses nomes, preservando os originais.
 
 | Coluna atual | Nome alvo |
 |---|---|
@@ -80,7 +80,7 @@ cd_fonte continua sendo o identificador técnico da fonte, não seu nome de exib
 
 Os bytes RAW, cabeçalhos CSV/JSON originais, valores de source_name/status, IDs/hashes e manifesto dos contratos existentes são preservados. Traduzir nomes físicos não autoriza reescrever os originais ou traduzir o conteúdo de contratos v1. A representação física alvo precisa de versão/mapeamento explícitos nos carregadores e leitores.
 
-## Plano de migração, ainda não executado
+## Plano de migração e transição
 
 1. **Inspeção de capacidade:** com autorização específica para OAuth, consultar identidade, catálogos/metastore acessíveis, privilégios relevantes e informações disponíveis de armazenamento padrão. Não criar objetos, conceder permissões ou iniciar SQL nessa inspeção. Registrar limitações de visibilidade; ausência de metadado não prova ausência de privilégio. Não publicar dados pessoais de grants/identidade.
 2. **Preparação local:** após a inspeção, delimitar o DDL e o carregador para os cinco destinos B, com mapeamento/versionamento de colunas, marcador de propriedade, recusa de colisões e plano determinístico. Validar por testes e simulação antes de pedir criação/migração remota. Não incorporar Gold financeiro ao recorte.
@@ -115,3 +115,9 @@ A documentação distingue a API que herda storage do metastore da criação SQL
 Com autorização específica posterior, CREATE CATALOG raw retornou SUCCEEDED; GET confirmou raw com owner/comentário esperados, MANAGED_CATALOG, isolation_mode OPEN e campos de storage não vazios. O warehouse existente começou STOPPED e terminou STOPPED após nova solicitação de parada/acompanhamento. Isso comprova esse catálogo pela via SQL; não comprova os demais destinos ou governança de acesso. Nenhuma tabela foi criada/copiada e nenhuma localização externa ou grant foi configurado.
 
 A [DATA-014](../../specs/0018-layer-domain-ddl-preparation.md) prepara o DDL de quatro tabelas/view com o mapeamento aceito. A representação física usa bdp.customer_geography.layout=layer_domain_pt_v1; o marcador semântico version=1 é conservado. Tipos/nulabilidade e SELECT traduzido foram verificados localmente. A criação remota dos objetos, o plano determinístico e a adaptação dos escritores/leitores ainda faltam. A aprovação de nomenclatura não autoriza executar esse DDL.
+
+## Publicação do layout B: 14/12/2026
+
+A [DATA-016](../../specs/0020-layer-domain-execution.md) executou, com autorização específica posterior, o plano/carregador da DATA-015. Os cinco destinos do mapeamento foram criados e seus dados reconciliados integralmente: quatro RAW, 27 UFs, 900 cadastros/view e três publicações. O replay somente leu; o warehouse terminou STOPPED. Os nomes de tabelas/colunas em português estão agora disponíveis nesse recorte, preservando os originais e contratos v1. A alternativa workspace não foi selecionada.
+
+Objetos e consumidores antigos permanecem disponíveis sob seus nomes, sem renomeação, DROP, grants ou redirecionamento automático. A adoção por consumidores, novos produtos Gold e regras financeiras precisam de demandas próprias; os exemplos de fatos/dimensões continuam exemplos. As seções de preparação acima registram seus estados históricos, não a indisponibilidade atual dos destinos B publicados.

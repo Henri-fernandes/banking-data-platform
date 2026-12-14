@@ -1,8 +1,8 @@
 # Migração cadastral por camada/domínio
 
-Estado: plano e carregador preparados localmente na [DATA-015](../specs/0019-layer-domain-loader-preparation.md). O catálogo raw já existe pelo teste da DATA-013. Os destinos abaixo ainda não receberam DDL ou dados dessa migração no Databricks. O [guia atual](customer-geography.md) continua descrevendo os objetos realmente carregados.
+Estado: layout publicado e reconciliado no Databricks Free em 14/12/2026, na [DATA-016](../specs/0020-layer-domain-execution.md), a partir do plano da [DATA-015](../specs/0019-layer-domain-loader-preparation.md). Os cinco destinos abaixo já contêm o lote B; primeira carga e replay corresponderam integralmente ao snapshot. O warehouse começou e terminou STOPPED. O [guia anterior](customer-geography.md) mantém os nomes dos lotes preservados; consumidores antigos não foram redirecionados.
 
-## Recorte concreto para autorização futura
+## Recorte autorizado e executado
 
 Usar OAuth pessoal e warehouse Free existentes, sem upgrade, novo compute, armazenamento externo ou grants. Conferir host/identidade ativa e warehouse 2X-Small/serverless estável. O plano requer raw existente, com owner/comentário correspondentes ao teste anterior. Prepara bronze e silver, depois os cinco schemas raw.ingestao, bronze.referencia, bronze.cadastro, silver.controle e silver.cadastro, com comentários próprios e sem LOCATION. Objetos existentes precisam de propriedade e marcadores compatíveis; colisões/erros ambíguos interrompem antes de qualquer mutação. Novas criações não usam IF NOT EXISTS, para recusar uma colisão concorrente.
 
@@ -14,7 +14,20 @@ Usar OAuth pessoal e warehouse Free existentes, sem upgrade, novo compute, armaz
 | silver.controle.publicacao | Três publicações com os dois artefatos e contratos fixados |
 | silver.cadastro.cliente_uf | View com 900 registros relacionados |
 
-A carga parte do SQLite B validado localmente, reconstruído contra o gerador versionado. Não consulta/copia tabelas antigas pela conta. O snapshot inclui captura geográfica de 10/12/2026 e referências cadastrais de 31/01, 28/02 e 31/03/2026, sem alegar geografia histórica ou eventos bancários. O plano inclui todos os valores esperados; tratá-lo como artefato de dados local ignorado pelo Git.
+A carga partiu do SQLite B validado localmente, reconstruído contra o gerador versionado, sem consultar/copiar tabelas antigas pela conta. O snapshot inclui captura geográfica de 10/12/2026 e referências cadastrais de 31/01, 28/02 e 31/03/2026, sem alegar geografia histórica ou eventos bancários. O plano inclui todos os valores esperados; tratá-lo como artefato de dados local ignorado pelo Git.
+
+## Consultar o layout publicado
+
+No editor SQL ou em uma célula SQL do notebook, com identidade autorizada:
+
+```sql
+SELECT *
+FROM silver.cadastro.cliente_uf
+ORDER BY dt_referencia, id_cliente
+LIMIT 20;
+```
+
+O [kit de três consultas](../sql/databricks/005_layer_domain_queries.sql) inclui volume por referência, amostra e linhagem. Resultado reconciliado: 300 registros e 300 clientes distintos em cada data; 900 linhas totais representam os mesmos 300 clientes. Os exemplos do kit foram validados localmente; a carga real foi conferida por comparação integral de linhas/bytes, não pela execução desses exemplos. Consultar no Databricks pode iniciar o warehouse conforme o uso normal da conta.
 
 ## Preparar e conferir, sem conta
 
@@ -28,7 +41,9 @@ Lê somente artifacts/customer_geography_scale_pilot.sqlite3 e grava artifacts/d
 
 O [mapeamento físico](../metadata/customer_geography_layout.v1.json) cobre os 26 aliases, destinos e chaves aprovados. O [DDL](../sql/databricks/004_customer_geography_layer_domain.sql) preserva ordem/tipos/nulabilidade e usa os marcadores semântico v1 e layout layer_domain_pt_v1. O hash do plano inclui conteúdo esperado e hashes de código/contratos/configuração/DDL/semente; uma mudança exige reconstruir e revisar o plano. Testes não substituem aprovação para usar credenciais ou criar recursos.
 
-## Execução futura, somente após autorização específica
+## Execução de uma sessão autorizada
+
+O comando abaixo descreve a entrada do executor; a sessão da DATA-016 já foi concluída. Uma nova sessão deve corresponder ao escopo vigente e ao plano revisado, sem repetição automática.
 
 ```powershell
 .\.venv\Scripts\python.exe -B scripts/databricks_layer_domain.py --execute --cli 'C:\caminho\databricks.exe' --profile BANKING_DATA_PLATFORM --host 'https://<workspace>.cloud.databricks.com' --warehouse '<warehouse-id>' --expected-plan-sha256 '<hash-do-plano-revisado>'

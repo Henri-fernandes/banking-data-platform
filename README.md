@@ -6,6 +6,8 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
+O lote B já está publicado no Databricks com nomes em português, em catálogos por camada: raw, bronze e silver. São quatro tabelas Delta e uma view, 900 registros/300 clientes em três referências, com carga e replay reconciliados. Consulte o [guia do layout publicado](docs/layer-domain-migration.md) e o [kit de três SELECTs](sql/databricks/005_layer_domain_queries.sql). A [DATA-016](specs/0020-layer-domain-execution.md) registra a prova real e o encerramento do warehouse Free em STOPPED.
+
 Fundação, bootstrap, verificação e skills foram integrados nos [PRs #1](https://github.com/Henri-fernandes/banking-data-platform/pull/1), [#2](https://github.com/Henri-fernandes/banking-data-platform/pull/2) e [#3](https://github.com/Henri-fernandes/banking-data-platform/pull/3). As limitações de descoberta e uso das skills estão na FND-004.
 
 O primeiro lote de dados é um fixture cadastral sintético com três clientes, executado em SQLite e no Databricks Free: duas tabelas e uma view em cada ambiente, bytes de origem preservados, revisão, rejeição e publicação verificadas. A [DATA-002](specs/0006-databricks-customer-fixture.md) registra o alcance remoto. A [DATA-003](specs/0007-customer-contract-quality.md) centraliza o contrato técnico e acrescenta relatórios de qualidade. Regras financeiras e integração com o Friedman continuam planejadas.
@@ -20,15 +22,15 @@ A [DATA-009](specs/0013-databricks-scale-preparation.md) prepara o lote B para w
 
 Uma prova anterior demonstrou leitura externa parametrizada no Databricks Free Edition com OAuth pessoal. Ela não comprova identidade de serviço, segregação por visitante ou operação com o computador do autor desligado. O [diagnóstico do ambiente](docs/evidence/2026-12-02-environment.md) registra o alcance dessa evidência.
 
-Para ver o que está carregado e explorar os dados, consulte o [guia de clientes e UFs](docs/customer-geography.md) e o [kit de quatro SELECTs](sql/databricks/003_customer_geography_queries.sql) da DATA-011. A validação deste kit foi local; as evidências das cargas reais permanecem nas DATA-008/010.
+Para consultar os nomes anteriores dos lotes preservados, consulte o [guia de clientes e UFs](docs/customer-geography.md) e o [kit de quatro SELECTs](sql/databricks/003_customer_geography_queries.sql) da DATA-011. A validação desse kit foi local; as evidências dessas cargas reais permanecem nas DATA-008/010.
 
-O padrão alvo aprovado usa catálogos por camada, schemas por domínio e nomes de negócio em português, como bronze.cadastro.cliente e silver.cadastro.cliente_uf. A [decisão de organização e nomes](docs/decisions/0001-layer-catalog-naming.md) contém o mapeamento e o plano de migração. Esses destinos ainda não foram criados; o guia de consultas continua descrevendo os nomes realmente carregados.
+O padrão aprovado usa catálogos por camada, schemas por domínio e nomes de negócio em português, como bronze.cadastro.cliente e silver.cadastro.cliente_uf. A [decisão de organização e nomes](docs/decisions/0001-layer-catalog-naming.md) contém o mapeamento e as fases da migração. Esses destinos B foram publicados em paralelo, preservando os objetos atuais e seus consumidores.
 
-A [DATA-013](specs/0017-catalog-capability-inspection.md) criou o catálogo raw por SQL em 14/12/2026, após recusa da tentativa REST. A API confirmou o novo catálogo; o warehouse Free inicialmente parado terminou STOPPED após acompanhamento adicional da parada. Os demais catálogos e a migração continuam pendentes; nenhuma tabela existente foi alterada.
+A [DATA-013](specs/0017-catalog-capability-inspection.md) criou inicialmente o catálogo raw por SQL em 14/12/2026, após recusa da tentativa REST. A API confirmou o novo catálogo e o warehouse terminou STOPPED; os demais recursos ficaram para a execução posterior da DATA-016.
 
-A [DATA-014](specs/0018-layer-domain-ddl-preparation.md) prepara o [DDL em português](sql/databricks/004_customer_geography_layer_domain.sql) das quatro tabelas e uma view nos namespaces alvo. Tipos/nulabilidade e o SELECT traduzido foram conferidos localmente, com 900 linhas iguais ao lote B. Esse DDL ainda não foi executado no Databricks; a preparação do carregador segue na DATA-015.
+A [DATA-014](specs/0018-layer-domain-ddl-preparation.md) preparou o [DDL em português](sql/databricks/004_customer_geography_layer_domain.sql) das quatro tabelas e uma view. Tipos/nulabilidade e SELECT traduzido foram conferidos localmente; a execução real posterior está na DATA-016.
 
-A [DATA-015](specs/0019-layer-domain-loader-preparation.md) prepara o plano e o carregador desse layout, com mapeamento executável e testes de transporte simulado/SQLite. O modo padrão apenas valida o SQLite B e gera um plano local: `.\.venv\Scripts\python.exe -B scripts/databricks_layer_domain.py`. O [guia da migração](docs/layer-domain-migration.md) descreve recursos, conteúdo e conferências da execução futura, ainda sem autorização remota nesta entrega.
+A [DATA-015](specs/0019-layer-domain-loader-preparation.md) preparou o plano e o carregador, com mapeamento executável e testes de transporte simulado/SQLite. O modo padrão continua offline: `.\.venv\Scripts\python.exe -B scripts/databricks_layer_domain.py`. A DATA-016 executou o plano autorizado e publicou o layout; a preparação e os testes simulados mantêm suas evidências próprias.
 
 ## Por onde começar
 
