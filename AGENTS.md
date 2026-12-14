@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0017-catalog-capability-inspection.md](specs/0017-catalog-capability-inspection.md), extensão de 14/12/2026: o teste REST autorizado para tentar criar somente raw foi recusado; ausência do catálogo confirmada antes/depois. Não repetir a tentativa. A proposta de teste SQL com o warehouse Free existente ainda depende de autorização específica; a alternativa workspace com schemas camada/domínio continua não selecionada. Não criar outros catálogos/schemas de negócio, executar SQL ou alterar grants, armazenamento externo ou compute nesta etapa. O desenho aceito está na DATA-012; cargas A/B na DATA-008/010; kit atual na DATA-011.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0018-layer-domain-ddl-preparation.md](specs/0018-layer-domain-ddl-preparation.md): DDL local de quatro tabelas/view com nomes em português, ainda sem execução remota ou carregador do layout novo. A extensão SQL da DATA-013 criou somente raw em 14/12/2026 e confirmou warehouse STOPPED após acompanhamento adicional; não repetir o teste. Próximo passo permitido: plano/carregador/testes locais da migração B. Outros catálogos, schemas de negócio, tabelas/carga remota, grants e storage continuam sujeitos a autorização própria. Preserve os lotes existentes e o desenho da DATA-012; alternativa workspace não selecionada.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas, namespaces ou nomes de objetos.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.

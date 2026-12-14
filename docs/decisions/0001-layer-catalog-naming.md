@@ -1,6 +1,6 @@
 # Catálogos por camada, schemas por domínio e nomes em português
 
-Estado: diretriz lógica aceita pelo responsável em 11/12/2026, após discussão dos limites de hierarquia e dos nomes do piloto. A criação física na Free e a migração permanecem pendentes. Autoria do desenho/mapeamento técnico: Codex, a partir da preferência confirmada pelo responsável; escopo e evidências na [DATA-012](../../specs/0016-layer-catalog-naming.md).
+Estado: diretriz lógica aceita pelo responsável em 11/12/2026, após discussão dos limites de hierarquia e dos nomes do piloto. O catálogo raw foi criado em 14/12; demais catálogos, tabelas/schema de negócio e migração permanecem pendentes. Autoria do desenho/mapeamento técnico: Codex, a partir da preferência confirmada pelo responsável; escopo e evidências na [DATA-012](../../specs/0016-layer-catalog-naming.md), com extensões datadas abaixo.
 
 Usaremos catálogo para a camada e schema para o domínio, com nomes de negócio em português. A escolha permite o agrupamento solicitado, como gold.credito.ft_carteira_credito, mantendo três níveis. Os schemas bdp_customer_pilot/bdp_customer_scale continuam como evidência dos lotes existentes; não são o padrão alvo da base de negócio.
 
@@ -108,4 +108,10 @@ O desenho lógico permanece aceito. A DATA-013 prepara um teste mínimo de cria�
 
 Após autorização específica, a extensão da DATA-013 tentou criar somente raw, sem storage_root explícito: ausência anterior confirmada, uma invocação POST recusada e ausência posterior confirmada. O diagnóstico sanitizado identificou termos de armazenamento, sem preservar a mensagem integral; não estabelece causa exclusiva ou proibição geral da Free. Nenhum SQL/warehouse, grant, tabela ou outro catálogo foi alterado.
 
-A documentação distingue a API que herda storage do metastore da criação SQL/interface com armazenamento padrão em workspaces serverless. Esta segunda via permanece não testada na conta. A DATA-013 concretiza uma tentativa SQL limitada, dependente de autorização específica, e o mapeamento alternativo workspace com schemas camada/domínio. A alternativa continua não selecionada; não iniciar migração ou mudar o padrão apenas por causa da recusa REST.
+A documentação distingue a API que herda storage do metastore da criação SQL/interface com armazenamento padrão em workspaces serverless. Ao encerrar o teste REST, esta segunda via ainda não havia sido testada na conta. A DATA-013 concretizou uma tentativa SQL limitada e o mapeamento alternativo workspace com schemas camada/domínio. A alternativa continua não selecionada; não iniciar migração ou mudar o padrão apenas por causa da recusa REST.
+
+## Teste SQL e preparação local: 14/12/2026
+
+Com autorização específica posterior, CREATE CATALOG raw retornou SUCCEEDED; GET confirmou raw com owner/comentário esperados, MANAGED_CATALOG, isolation_mode OPEN e campos de storage não vazios. O warehouse existente começou STOPPED e terminou STOPPED após nova solicitação de parada/acompanhamento. Isso comprova esse catálogo pela via SQL; não comprova os demais destinos ou governança de acesso. Nenhuma tabela foi criada/copiada e nenhuma localização externa ou grant foi configurado.
+
+A [DATA-014](../../specs/0018-layer-domain-ddl-preparation.md) prepara o DDL de quatro tabelas/view com o mapeamento aceito. A representação física usa bdp.customer_geography.layout=layer_domain_pt_v1; o marcador semântico version=1 é conservado. Tipos/nulabilidade e SELECT traduzido foram verificados localmente. A criação remota dos objetos, o plano determinístico e a adaptação dos escritores/leitores ainda faltam. A aprovação de nomenclatura não autoriza executar esse DDL.
