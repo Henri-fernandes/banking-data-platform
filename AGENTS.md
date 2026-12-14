@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0016-layer-catalog-naming.md](specs/0016-layer-catalog-naming.md): registro do desenho aprovado pelo responsável, catálogos por camada, schemas por domínio e nomes de negócio em português. A migração e a capacidade da conta Free ainda precisam de validação própria; esta entrega é documental, sem OAuth, DDL ou alteração dos dados existentes. As cargas reais A/B permanecem nas DATA-008/010, e o kit atual na DATA-011. Preserve os objetos, contratos, grants, compute e Friedman.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0017-catalog-capability-inspection.md](specs/0017-catalog-capability-inspection.md): inspeção somente leitura da identidade, catálogos/metastore, privilégios relevantes e informações de armazenamento da Free. O responsável respondeu "avance" ao pedido específico de OAuth para essa inspeção. Não criar/alterar objetos, grants, armazenamento ou compute, nem executar SQL. O desenho aceito está na DATA-012; cargas A/B na DATA-008/010; kit atual na DATA-011.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas, namespaces ou nomes de objetos.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.

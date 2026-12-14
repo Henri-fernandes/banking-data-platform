@@ -96,4 +96,10 @@ Os bytes RAW, cabeçalhos CSV/JSON originais, valores de source_name/status, IDs
 - [Armazenamento padrão](https://docs.databricks.com/aws/en/storage/default-storage): opção documentada para workspaces serverless, sujeita a privilégio e disponibilidade; não é prova da nossa conta Free.
 - [Medallion](https://docs.databricks.com/aws/en/lakehouse/medallion): responsabilidades de Bronze/Silver/Gold e caráter recomendado do padrão.
 
-A documentação pública não substitui a inspeção e a execução autorizadas na conta. Nesta entrega não houve OAuth nem criação/alteração remota.
+A documentação pública não substitui a inspeção e a execução autorizadas na conta. Na DATA-012 não houve OAuth nem criação/alteração remota.
+
+## Inspeção posterior: 11/12/2026
+
+A [DATA-013](../../specs/0017-catalog-capability-inspection.md) consultou a conta por OAuth autorizado, somente leitura. Foram observados workspace, samples e system; os quatro nomes alvo não apareceram na listagem visível. O catálogo workspace informa armazenamento, mas o metastore não informou campos de raiz. As atribuições retornadas não permitiram estabelecer CREATE_CATALOG para a identidade ativa; consultas por grupos tiveram erros de resolução. Não concluir falta de permissão, falta de armazenamento ou bloqueio da Free a partir desses limites.
+
+O desenho lógico permanece aceito. A DATA-013 prepara um teste mínimo de criação apenas de raw, ainda sujeito a autorização específica; nenhum catálogo/schema/tabela foi criado ou migrado na inspeção.

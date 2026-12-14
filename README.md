@@ -24,6 +24,8 @@ Para ver o que está carregado e explorar os dados, consulte o [guia de clientes
 
 O padrão alvo aprovado usa catálogos por camada, schemas por domínio e nomes de negócio em português, como bronze.cadastro.cliente e silver.cadastro.cliente_uf. A [decisão de organização e nomes](docs/decisions/0001-layer-catalog-naming.md) contém o mapeamento e o plano de migração. Esses destinos ainda não foram criados; o guia de consultas continua descrevendo os nomes realmente carregados.
 
+A [inspeção da conta](specs/0017-catalog-capability-inspection.md) observou workspace, samples e system, sem os quatro catálogos alvo na listagem visível. Os metadados não confirmaram permissão/armazenamento para criá-los. Um teste mínimo de criação de raw está proposto, sem execução ou migração nesta etapa.
+
 ## Por onde começar
 
 | Necessidade | Documento |
