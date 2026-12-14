@@ -6,6 +6,8 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
+O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` contém os 90 dias de janeiro a março de 2026. A carga e a releitura foram conferidas com o lote local. [Evidência da publicação](specs/0023-produtos-databricks.md)
+
 O lote B já está publicado no Databricks com nomes em português, em catálogos por camada: raw, bronze e silver. São quatro tabelas Delta e uma view, 900 registros/300 clientes em três referências, com carga e replay reconciliados. Consulte o [guia do layout publicado](docs/layer-domain-migration.md) e o [kit de três SELECTs](sql/databricks/005_layer_domain_queries.sql). A [DATA-016](specs/0020-layer-domain-execution.md) registra a prova real e o encerramento do warehouse Free em STOPPED.
 
 Fundação, bootstrap, verificação e skills foram integrados nos [PRs #1](https://github.com/Henri-fernandes/banking-data-platform/pull/1), [#2](https://github.com/Henri-fernandes/banking-data-platform/pull/2) e [#3](https://github.com/Henri-fernandes/banking-data-platform/pull/3). As limitações de descoberta e uso das skills estão na FND-004.
