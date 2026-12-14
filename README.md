@@ -24,7 +24,9 @@ Para ver o que está carregado e explorar os dados, consulte o [guia de clientes
 
 O padrão alvo aprovado usa catálogos por camada, schemas por domínio e nomes de negócio em português, como bronze.cadastro.cliente e silver.cadastro.cliente_uf. A [decisão de organização e nomes](docs/decisions/0001-layer-catalog-naming.md) contém o mapeamento e o plano de migração. Esses destinos ainda não foram criados; o guia de consultas continua descrevendo os nomes realmente carregados.
 
-A [inspeção da conta](specs/0017-catalog-capability-inspection.md) observou workspace, samples e system, sem os quatro catálogos alvo na listagem visível. Em 14/12/2026, o teste autorizado de criação de raw pela API REST foi recusado; o GET posterior confirmou que o catálogo continua ausente. A via SQL/interface com armazenamento padrão não foi testada. Migração e demais catálogos continuam pendentes; nenhuma tabela foi alterada.
+A [DATA-013](specs/0017-catalog-capability-inspection.md) criou o catálogo raw por SQL em 14/12/2026, após recusa da tentativa REST. A API confirmou o novo catálogo; o warehouse Free inicialmente parado terminou STOPPED após acompanhamento adicional da parada. Os demais catálogos e a migração continuam pendentes; nenhuma tabela existente foi alterada.
+
+A [DATA-014](specs/0018-layer-domain-ddl-preparation.md) prepara o [DDL em português](sql/databricks/004_customer_geography_layer_domain.sql) das quatro tabelas e uma view nos namespaces alvo. Tipos/nulabilidade e o SELECT traduzido foram conferidos localmente, com 900 linhas iguais ao lote B. Esse DDL ainda não foi executado no Databricks; carregador e migração continuam por preparar.
 
 ## Por onde começar
 
