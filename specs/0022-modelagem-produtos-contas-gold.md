@@ -36,3 +36,5 @@ Na raiz do projeto, execute `.\.venv\Scripts\python.exe -B scripts/produtos_cale
 O lote local está implementado. A publicação no Databricks depende de autorização para os objetos remotos, incluindo o catálogo `gold` e o schema `gold.auxiliar`. Contas, fatos e datamarts entram em entregas posteriores com requisitos próprios.
 
 Verificação local com o Python do projeto sobre o banco produzido pelo comando acima. A carga publicou dois produtos, 90 datas e três fins de mês. A leitura confirmou os bytes e o hash do CSV em RAW, os nomes em Silver e a integridade das chaves estrangeiras. O replay preservou os bytes do banco. Um código duplicado e um CSV divergente retornaram erro e preservaram o banco anterior. Autoavaliação do executor. O Databricks e as permissões dos destinos seguem pendentes de verificação quando houver execução autorizada.
+
+A [DATA-019](0023-produtos-databricks.md) publicou e reconciliou posteriormente os produtos e o calendário no Databricks Free.

@@ -23,3 +23,13 @@ A tabela RAW dedicada preserva o contrato de replay cadastral. O carregador da D
 Validar localmente a equivalência do SQL com o lote do SQLite. A execução Spark, os privilégios e a capacidade de criar `gold` para essa identidade serão constatados na conta. O executor deve registrar retorno, conteúdo reconciliado e limites. Qualquer falha preserva o resultado parcial para diagnóstico, sem remoção automática.
 
 Verificação local por `.\.venv\Scripts\python.exe -B -`, retorno 0. Foi aplicado o SQL de tabelas e carga em SQLite em memória, com nomes locais, funções binárias equivalentes e uma CTE recursiva para simular a sequência de datas. As quatro tabelas corresponderam integralmente ao lote de origem aberto somente para leitura. O arquivo SQLite permaneceu idêntico. SHA-256 do SQL conferido: `d1b8cf1a95b52fd3cab37f2f0d657f3387685c9ddec84b449acca0ff20ebc014`. A simulação não valida o parser Spark. Nenhuma chamada Databricks foi realizada nesta etapa. Autoavaliação do executor.
+
+## Resultado no Databricks
+
+O responsável respondeu “avance” ao pedido de autorização para criar `gold`, `gold.auxiliar` e as quatro tabelas, usando OAuth e warehouse Free existentes. A execução ocorreu em 14/12/2026, das 18:53:06 às 18:54:30 (São Paulo), a partir da main `2245bc5`.
+
+O executor operacional local `artifacts/data019_execute.py` reutilizou o transporte da DATA-016 e conferiu o hash do SQL antes da autenticação. O preflight confirmou identidade, catálogos e schemas existentes, e ausência de `gold` e das três tabelas com namespaces existentes. Após os CREATEs, foram conferidos o proprietário, o formato Delta e o marcador de versão das quatro tabelas.
+
+O SQLite de origem foi aberto em leitura e seu hash permaneceu idêntico. A primeira carga e a releitura corresponderam integralmente ao lote esperado: um artefato RAW com bytes e SHA-256 iguais aos do CSV, dois registros em Bronze, dois na Silver e 90 datas na Gold. Os fins de mês são 31/01, 28/02 e 31/03. As leituras do calendário usaram páginas de até 25 linhas para respeitar o limite de retorno do transporte. O log confirmou 24 declarações concluídas: seis CREATE, quatro INSERT e 14 SELECT. As últimas sete foram somente SELECT.
+
+O processo retornou 0. O warehouse começou e terminou em STOPPED, confirmado por consulta ao estado. O relatório local `artifacts/data019-execution.json` conserva os identificadores de execução em arquivo ignorado pelo Git. A prova cobre a carga inicial e a releitura do lote fixo. Contas e titularidade seguem como próximo recorte de modelagem da DATA-018. Autoavaliação do executor.
