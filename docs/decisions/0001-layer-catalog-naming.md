@@ -103,3 +103,9 @@ A documentação pública não substitui a inspeção e a execução autorizadas
 A [DATA-013](../../specs/0017-catalog-capability-inspection.md) consultou a conta por OAuth autorizado, somente leitura. Foram observados workspace, samples e system; os quatro nomes alvo não apareceram na listagem visível. O catálogo workspace informa armazenamento, mas o metastore não informou campos de raiz. As atribuições retornadas não permitiram estabelecer CREATE_CATALOG para a identidade ativa; consultas por grupos tiveram erros de resolução. Não concluir falta de permissão, falta de armazenamento ou bloqueio da Free a partir desses limites.
 
 O desenho lógico permanece aceito. A DATA-013 prepara um teste mínimo de criação apenas de raw, ainda sujeito a autorização específica; nenhum catálogo/schema/tabela foi criado ou migrado na inspeção.
+
+## Teste REST posterior: 14/12/2026
+
+Após autorização específica, a extensão da DATA-013 tentou criar somente raw, sem storage_root explícito: ausência anterior confirmada, uma invocação POST recusada e ausência posterior confirmada. O diagnóstico sanitizado identificou termos de armazenamento, sem preservar a mensagem integral; não estabelece causa exclusiva ou proibição geral da Free. Nenhum SQL/warehouse, grant, tabela ou outro catálogo foi alterado.
+
+A documentação distingue a API que herda storage do metastore da criação SQL/interface com armazenamento padrão em workspaces serverless. Esta segunda via permanece não testada na conta. A DATA-013 concretiza uma tentativa SQL limitada, dependente de autorização específica, e o mapeamento alternativo workspace com schemas camada/domínio. A alternativa continua não selecionada; não iniciar migração ou mudar o padrão apenas por causa da recusa REST.

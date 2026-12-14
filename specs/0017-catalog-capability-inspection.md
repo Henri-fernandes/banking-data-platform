@@ -66,3 +66,50 @@ Retomada em 14/12/2026: Git conferido na branch docs/catalog-capability-inspecti
 Código, SQL, testes, contratos, fixtures e CI sem alterações. Suíte local não repetida para documentação; CI do head atual é requisito de integração, a ser registrado no PR junto ao resultado da main. AC-01 a AC-05 atendidos no alcance de inspeção/documentação, mantendo explícitos os metadados inconclusivos. Autoavaliação do executor, sem revisão independente. Próximo passo permitido sem nova autorização: concluir publicação documental. Criar raw pelo teste descrito acima depende de autorização específica para infraestrutura/OAuth desse teste; não executar migração, carga ou outros catálogos por consequência.
 
 Publicação: [PR #16](https://github.com/Henri-fernandes/banking-data-platform/pull/16), branch docs/catalog-capability-inspection, inspeção e proposta no commit cd4866bbac83af31347a6ff7049378d532673c87. Esta atualização de continuidade não altera os resultados da conta. Integrar somente com CI aprovado no head final; registrar run/SHA do PR e da main integrada no corpo do PR. Preservar branch e histórico. Nenhuma autorização de criação de catálogo foi recebida nesta entrega.
+
+## Extensão autorizada: teste de criação de raw
+
+Em 14/12/2026, após integração do PR #16 em 4f038c73782baa4ce26172a7d13192f4b4780701 (CI push 49313628459: 97 testes, zero skips), o responsável respondeu "avance" à pergunta específica: usar o OAuth existente para tentar criar somente raw, sem tabelas, alterações de permissões ou upgrade. Essa resposta autoriza o teste concreto acima; substitui a pendência de autorização somente para esse catálogo. Os resultados de leitura de 11/12 permanecem históricos.
+
+Execução prevista: conferir host/identidade ativa, consultar raw, exigir ausência explícita antes da única invocação POST com o corpo proposto, e conferir o resultado por GET. Salvar checkpoint sanitizado antes do POST; não repetir automaticamente a criação se a sessão falhar. Recusar colisão e erros ambíguos. Sem SQL, warehouse, grants, credenciais/localização externa, alteração dos objetos existentes ou criação de bronze/silver/gold. Conservar raw se criado, sem DROP. Falha por requisito adicional encerra o teste.
+
+Entrega em docs/raw-catalog-test: resultado nesta especificação; continuidade em AGENTS, README, arquitetura e decisão 0001, sem modificar carregadores, DDL, contratos ou dados. Conferir preservação dos artefatos/ambiente, links/UTF-8/LF/escopo e git diff --check; fluxo Git autônomo com CI do head e da main. Autoavaliação, sem revisão independente. Próximo passo agora autorizado: executar somente esse teste.
+
+### Resultado do teste REST
+
+Em 14/12/2026, 11:52:30 a 11:52:35 de São Paulo (14:52:30 a 14:52:35 UTC), `.\.venv\Scripts\python.exe -B artifacts/raw_catalog_test.py` usou o CLI existente, perfil/host privados conferidos e identidade ativa. Uma consulta GET confirmou ausência explícita de raw. Foi gravado checkpoint antes de uma única invocação POST com o corpo aprovado, sem storage_root. O CLI retornou 1 na criação; o GET posterior retornou ausência explícita de raw. Resultado: criação recusada, catálogo não criado; não houve segunda tentativa.
+
+O classificador local marcou missing_storage=true por encontrar termos de armazenamento na mensagem. Esse nome de campo é apenas uma heurística de texto: não comprova sozinho falta de storage, causa exclusiva ou ausência de permissão. A mensagem bruta não foi preservada; não é possível reproduzir seu texto ou atribuir um código de erro não retornado pelo extrator. Falta de menção a permissão/edição no classificador também não prova capacidade nesses aspectos.
+
+Relatório sanitizado em artifacts/raw_catalog_test_report.json; executor operacional local ignorado em artifacts/raw_catalog_test.py, sem integração ao produto. O processo retornou 0 por concluir o registro do teste, enquanto o POST retornou 1 e o recurso permaneceu ausente. Isso não é criação aprovada nem teste remoto bem-sucedido. Os 41 artefatos anteriores ao relatório (incluindo o executor local) permaneceram idênticos por SHA-256. Nenhum SQL, ação sobre warehouse, grant, credencial nova, localização externa, instalação ou upgrade. Não consultar/parar compute nesta entrega; o estado histórico não foi reconfirmado.
+
+### Continuidade proposta após a recusa
+
+A referência de armazenamento padrão, reconsultada em 14/12/2026, descreve criação pela interface com Use default storage ou por SQL em workspaces serverless. Já a API REST de catálogos descreve herança da raiz do metastore quando storage_root é omitido. A tentativa REST não confirmou esse caminho na nossa conta, nem testou a opção da interface/SQL. Compute serverless existente não prova que a conta seja um workspace serverless com essa capacidade. As limitações públicas da Free não estabelecem nessa página uma proibição geral a novos catálogos. Não declarar que é necessário pagar ou abandonar o desenho por este único resultado.
+
+Opção recomendada para preservar o desenho: teste único pela via SQL documentada, **ainda não autorizado nem executado**. Corpo concreto:
+
+```sql
+CREATE CATALOG raw
+COMMENT 'Banking Data Platform: originais e proveniencia; DATA-013';
+```
+
+Antes dele: conferir novamente host/identidade, ausência explícita de raw por GET e o warehouse Free existente (2X-Small, serverless, estado estável STOPPED ou RUNNING). A execução pode iniciar esse warehouse e consumir a cota Free. Após uma única submissão SQL, acompanhar seu identificador até conclusão e consultar raw por GET; não repetir CREATE depois de timeout. Em erro/resultado pendente, registrar e interromper; cancelar uma declaração ainda pendente antes do encerramento. Se o warehouse estava STOPPED, solicitar parada e confirmar STOPPED; se estava RUNNING, preservar esse estado. Nenhum DROP, tabela, grant, storage externo ou novo compute. Se exigir custo/recurso adicional, parar. Esta opção amplia o escopo para SQL/uso e eventual parada do warehouse e, portanto, requer autorização específica.
+
+Alternativa de organização dentro de workspace, caso o responsável prefira não prosseguir com catálogos: combinar camada/domínio no schema. Exemplo concreto para o mesmo B, **não selecionado nem criado**:
+
+| Destino alternativo | Objeto atual B |
+|---|---|
+| workspace.raw_ing.artefato | raw_artifact |
+| workspace.bronze_cad.cliente | bronze_customer_reference |
+| workspace.bronze_ref.uf | bronze_state_reference |
+| workspace.silver_ctl.publicacao | dataset_release |
+| workspace.silver_cad.cliente_uf | silver_customer_geography |
+
+ing = ingestão; cad = cadastro; ref = referência; ctl = controle. Gold futuro pode usar gold_cred e gold_cad; continua sem produto financeiro modelado. Essa alternativa altera a escolha lógica e precisa de confirmação antes de preparar sua migração. Não é consequência automática da recusa REST. Preservar todas as cargas atuais durante qualquer futura reconciliação.
+
+Estado da extensão: teste REST executado e encerrado por recusa; raw ausente. Próximo passo remoto depende de autorização do teste SQL acima, ou de escolha explícita da alternativa. Fluxo Git documental continua autorizado. Referências reconsultadas: [API de criação](https://docs.databricks.com/api/uc-catalogs/v1/create-catalog), [armazenamento padrão](https://docs.databricks.com/aws/en/storage/default-storage) e [limitações da Free](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
+
+Verificação da extensão em 14/12/2026: `.\.venv\Scripts\python.exe -B -` conferiu os cinco documentos alterados, UTF-8/LF, 30 Markdown e 157 links locais, escopo, padrões privados conhecidos e git diff --check, retorno 0. Os 41 artefatos protegidos e os 861 arquivos da .venv permaneceram idênticos por SHA-256; agregado do ambiente igual ao registrado anteriormente. Evidência e hashes em artifacts/raw_catalog_test_doc_verification.json. Código/SQL/contratos/fixtures/testes/CI versionados sem diff. Sem nova suíte local por prosa; a integração requer CI do head final e o PR registrará também o run da main. Essas verificações documentais não transformam a criação recusada em sucesso. Autoavaliação, sem revisão independente.
+
+Publicação da extensão: [PR #17](https://github.com/Henri-fernandes/banking-data-platform/pull/17), branch docs/raw-catalog-test, resultado e propostas no commit ca6675d9c20b42ecf234a32c01fafb24eae5b51f. Esta atualização de continuidade não altera o teste. Integrar somente com CI aprovado no head final e registrar run/SHA de PR/main no corpo do PR. Preservar branch/histórico e as evidências anteriores; não repetir POST nem iniciar SQL na sequência desta entrega.
