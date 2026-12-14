@@ -2,7 +2,7 @@
 
 ## Início de uma tarefa
 
-Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0018-layer-domain-ddl-preparation.md](specs/0018-layer-domain-ddl-preparation.md): DDL local de quatro tabelas/view com nomes em português, ainda sem execução remota ou carregador do layout novo. A extensão SQL da DATA-013 criou somente raw em 14/12/2026 e confirmou warehouse STOPPED após acompanhamento adicional; não repetir o teste. Próximo passo permitido: plano/carregador/testes locais da migração B. Outros catálogos, schemas de negócio, tabelas/carga remota, grants e storage continuam sujeitos a autorização própria. Preserve os lotes existentes e o desenho da DATA-012; alternativa workspace não selecionada.
+Confira o estado do Git e leia a especificação da demanda. A entrega atual está em [specs/0019-layer-domain-loader-preparation.md](specs/0019-layer-domain-loader-preparation.md): plano/carregador do layout em português preparados para o B, com testes locais e transporte simulado. O modo padrão de scripts/databricks_layer_domain.py é offline. Não executar --execute/OAuth/SQL remoto nesta entrega; criação de bronze/silver, cinco schemas, quatro tabelas/view e carga B depende de autorização específica do plano concreto. raw foi criado na DATA-013 e o warehouse terminou STOPPED; não repetir aquele teste. Preserve os lotes existentes e o desenho da DATA-012; alternativa workspace não selecionada.
 
 - Consulte [docs/architecture.md](docs/architecture.md) ao decidir responsabilidades, interfaces, camadas, namespaces ou nomes de objetos.
 - Consulte [docs/development.md](docs/development.md) ao especificar, verificar, revisar ou preparar handoff.

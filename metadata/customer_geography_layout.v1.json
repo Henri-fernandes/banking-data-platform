@@ -1,0 +1,67 @@
+{
+  "layout_id": "layer_domain_pt_v1",
+  "version": 1,
+  "columns": {
+    "artifact_id": "id_artefato",
+    "source_name": "cd_fonte",
+    "reference_date": "dt_referencia",
+    "revision": "nr_revisao",
+    "sha256": "hash_sha256",
+    "byte_count": "qt_bytes",
+    "payload": "conteudo",
+    "captured_at": "dh_captura",
+    "status": "status",
+    "row_count": "qt_registros",
+    "error_message": "ds_erro",
+    "source_url": "url_origem",
+    "state_id": "cd_uf",
+    "state_code": "sg_uf",
+    "state_name": "nm_uf",
+    "region_id": "cd_regiao",
+    "region_name": "nm_regiao",
+    "row_number": "nr_registro",
+    "customer_id": "id_cliente",
+    "customer_type": "tp_cliente",
+    "release_id": "id_publicacao",
+    "customer_artifact_id": "id_artefato_cliente",
+    "state_artifact_id": "id_artefato_uf",
+    "contract_bundle_sha256": "hash_contratos",
+    "contract_manifest": "manifesto_contratos",
+    "published_at": "dh_publicacao"
+  },
+  "objects": {
+    "raw_artifact": {
+      "target": "raw.ingestao.artefato",
+      "keys": [
+        "artifact_id"
+      ]
+    },
+    "bronze_state_reference": {
+      "target": "bronze.referencia.uf",
+      "keys": [
+        "artifact_id",
+        "state_id"
+      ]
+    },
+    "bronze_customer_reference": {
+      "target": "bronze.cadastro.cliente",
+      "keys": [
+        "artifact_id",
+        "customer_id"
+      ]
+    },
+    "dataset_release": {
+      "target": "silver.controle.publicacao",
+      "keys": [
+        "release_id"
+      ]
+    },
+    "silver_customer_geography": {
+      "target": "silver.cadastro.cliente_uf",
+      "keys": [
+        "release_id",
+        "customer_id"
+      ]
+    }
+  }
+}
