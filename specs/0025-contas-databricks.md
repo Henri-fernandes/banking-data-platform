@@ -24,3 +24,13 @@ A tabela RAW dedicada contém os bytes e os hashes dos dois CSVs. Os cinco desti
 A conferência com `.\.venv\Scripts\python.exe -B -` retornou 0. Um SQLite em memória executou os SELECTs, a carga e os vínculos usando os três bancos de origem abertos em leitura. A adaptação para SQLite substituiu os nomes qualificados, a cláusula Delta e a função `unhex` por equivalentes locais. As três consultas de referência e as cinco tabelas bateram integralmente com as origens. Os três SQLite conservaram os hashes anteriores.
 
 SHA-256 do SQL conferido `2e00ad0e5870b5327a4dc1f3edc5ccab9ebd802090d2a3cdd16eef86dfcb30cf`. Autoavaliação do executor. A confirmação de privilégios, Spark, Delta e releitura remota depende da execução autorizada. Próximo passo permitido após a preparação é a revisão deste plano.
+
+## Resultado no Databricks
+
+O responsável respondeu “avance” ao pedido específico de execução no Databricks Free. A sessão ocorreu em 15/12/2026, das 13:06:50 às 13:09:14 (São Paulo), a partir da main `7eb5923`, com o SHA-256 do SQL registrado acima.
+
+O replay local com `.\.venv\Scripts\python.exe -B scripts/contas.py` retornou 0. A execução com `.\.venv\Scripts\python.exe -B artifacts/data021_execute.py` reutilizou o transporte da DATA-016 e conferiu os namespaces, a ausência dos destinos e as três consultas de referência antes do DDL. As cinco tabelas gerenciadas foram confirmadas por proprietário, formato Delta e marcador. Os dois CSVs em RAW, as contas e os vínculos em Bronze e os registros em Silver corresponderam integralmente ao lote SQLite. Os hashes dos três bancos de origem permaneceram idênticos.
+
+A execução retornou 0 com 23 declarações concluídas, sendo cinco CREATE, cinco INSERT e 13 SELECT. As últimas cinco foram a releitura completa dos destinos. Silver contém três contas, quatro vínculos e três clientes distintos, com dois titulares na conta `CTA-002`. O warehouse começou e terminou em STOPPED. O checkpoint `artifacts/data021-execution.json` está no diretório ignorado pelo Git. A conferência foi feita pelo executor.
+
+Próxima entrega possível: definir o primeiro recorte analítico de contas e seu grão. A publicação atual representa uma posição cadastral em 31/03/2026. Histórico, movimentação e saldo exigem escopo próprio.

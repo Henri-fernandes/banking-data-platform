@@ -6,6 +6,8 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
+O cadastro de contas e titularidade está publicado no Databricks Free. `silver.cadastro.conta` contém três contas sintéticas e `silver.cadastro.conta_titular` contém quatro vínculos, incluindo os dois titulares da conta `CTA-002`. A carga conferiu produtos e clientes da publicação de 31/03/2026. [Evidência da publicação](specs/0025-contas-databricks.md)
+
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` contém os 90 dias de janeiro a março de 2026. A carga e a releitura foram conferidas com o lote local. [Evidência da publicação](specs/0023-produtos-databricks.md)
 
 O lote B já está publicado no Databricks com nomes em português, em catálogos por camada: raw, bronze e silver. São quatro tabelas Delta e uma view, 900 registros/300 clientes em três referências, com carga e replay reconciliados. Consulte o [guia do layout publicado](docs/layer-domain-migration.md) e o [kit de três SELECTs](sql/databricks/005_layer_domain_queries.sql). A [DATA-016](specs/0020-layer-domain-execution.md) registra a prova real e o encerramento do warehouse Free em STOPPED.
