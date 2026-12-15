@@ -18,3 +18,5 @@ O responsável respondeu “sim” ao pedido específico de execução com OAuth
 A execução por `.\.venv\Scripts\python.exe -B artifacts/data023_execute.py` verificou os hashes do DDL e da consulta de prévia antes de autenticar. A prévia confirmou duas linhas. O schema `gold.contas` estava ausente e foi criado, seguido da view `gold.contas.vw_contas_mes`. A API confirmou nome, proprietário, tipo VIEW, projeção e definição. A ordem foi aplicada nos SELECTs de leitura.
 
 As cinco declarações concluíram. A prévia e as duas leituras da view devolveram exatamente `CC = 2` e `POUP = 1`, na referência de 31/03/2026. O processo retornou 0 e confirmou warehouse inicial e final em STOPPED. Os identificadores constam de `artifacts/data023-execution.json`, ignorado pelo Git. Autoavaliação do executor. A view publicada cobre somente a posição de março. Séries mensais exigem uma posição para cada referência.
+
+A [DATA-024](0028-posicao-mensal-contas.md) confere localmente o grão da posição mensal e a linhagem necessária para adicionar referências.
