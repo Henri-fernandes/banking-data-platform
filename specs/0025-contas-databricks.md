@@ -33,4 +33,4 @@ O replay local com `.\.venv\Scripts\python.exe -B scripts/contas.py` retornou 0.
 
 A execução retornou 0 com 23 declarações concluídas, sendo cinco CREATE, cinco INSERT e 13 SELECT. As últimas cinco foram a releitura completa dos destinos. Silver contém três contas, quatro vínculos e três clientes distintos, com dois titulares na conta `CTA-002`. O warehouse começou e terminou em STOPPED. O checkpoint `artifacts/data021-execution.json` está no diretório ignorado pelo Git. A conferência foi feita pelo executor.
 
-Próxima entrega possível: definir o primeiro recorte analítico de contas e seu grão. A publicação atual representa uma posição cadastral em 31/03/2026. Histórico, movimentação e saldo exigem escopo próprio.
+A [DATA-022](0026-contas-mes.md) propõe o primeiro recorte analítico e confere localmente a contagem por produto. A publicação atual representa uma posição cadastral em 31/03/2026. Histórico, movimentação e saldo exigem escopo próprio.
