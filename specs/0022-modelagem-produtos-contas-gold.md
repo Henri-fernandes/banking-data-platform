@@ -38,3 +38,5 @@ O lote local está implementado. A publicação no Databricks depende de autoriz
 Verificação local com o Python do projeto sobre o banco produzido pelo comando acima. A carga publicou dois produtos, 90 datas e três fins de mês. A leitura confirmou os bytes e o hash do CSV em RAW, os nomes em Silver e a integridade das chaves estrangeiras. O replay preservou os bytes do banco. Um código duplicado e um CSV divergente retornaram erro e preservaram o banco anterior. Autoavaliação do executor. O Databricks e as permissões dos destinos seguem pendentes de verificação quando houver execução autorizada.
 
 A [DATA-019](0023-produtos-databricks.md) publicou e reconciliou posteriormente os produtos e o calendário no Databricks Free.
+
+A [DATA-020](0024-contas-titularidade-local.md) demonstra localmente o recorte de contas e titularidade.
