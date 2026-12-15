@@ -19,4 +19,4 @@ O [SQL de leitura](../sql/databricks/008_contas_mes.sql) pode ser usado como pr�
 
 Em 15/12/2026, a conferência com `.\.venv\Scripts\python.exe -B -` retornou 0. O SELECT foi executado em SQLite com os três bancos de referência anexados em leitura, adaptando os nomes qualificados e os aliases de publicação. A consulta retornou 2 contas CC e 1 POUP. A inspeção confirmou quatro vínculos, dois deles na mesma conta `CTA-002`. Os três bancos conservaram os hashes anteriores. Autoavaliação do executor. O SQL publicado nesta entrega ainda aguarda conferência no Databricks.
 
-A [DATA-023](0027-contas-mes-databricks.md) descreve a criação e a conferência da view no Databricks.
+A [DATA-023](0027-contas-mes-databricks.md) publicou a view no Databricks e confirmou o mesmo resultado de março em duas leituras.
