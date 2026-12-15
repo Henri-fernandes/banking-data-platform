@@ -6,6 +6,8 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
+A view `gold.contas.vw_contas_mes` está publicada no Databricks Free. Para a posição de 31/03/2026 ela retorna duas contas correntes e uma poupança, com a conta conjunta contada uma vez. [Evidência da publicação](specs/0027-contas-mes-databricks.md)
+
 O cadastro de contas e titularidade está publicado no Databricks Free. `silver.cadastro.conta` contém três contas sintéticas e `silver.cadastro.conta_titular` contém quatro vínculos, incluindo os dois titulares da conta `CTA-002`. A carga conferiu produtos e clientes da publicação de 31/03/2026. [Evidência da publicação](specs/0025-contas-databricks.md)
 
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` contém os 90 dias de janeiro a março de 2026. A carga e a releitura foram conferidas com o lote local. [Evidência da publicação](specs/0023-produtos-databricks.md)

@@ -10,3 +10,11 @@ Base Git `e1786bd`. O responsável pediu avanço após a prévia da [DATA-022](0
 O grão permanece restrito à publicação de março. Série histórica e atribuição de UF seguem como decisões separadas. Aceite remoto depende de provar que a mesma referência retorna exatamente 2 CC e 1 POUP. Qualquer falha fica registrada para revisão antes de uma nova tentativa.
 
 A conferência local com `.\.venv\Scripts\python.exe -B -` retornou 0. A definição é equivalente ao SELECT 008, com ordenação apenas na consulta final. A simulação criou uma view temporária no SQLite em memória e retornou as duas linhas esperadas nas duas leituras. Os três bancos de origem foram abertos em leitura e mantiveram os hashes. SHA-256 do DDL `84d89775c91b8a43522b0d5a38ed07c2b671d2d5290d9a0673cebbd967ff8c56`. Autoavaliação do executor. As verificações no Databricks estão previstas para a sessão autorizada.
+
+## Resultado no Databricks
+
+O responsável respondeu “sim” ao pedido específico de execução com OAuth e warehouse Free existentes. A sessão ocorreu em 15/12/2026, das 13:32:49 às 13:33:16 (São Paulo), sobre a main `30b730d`.
+
+A execução por `.\.venv\Scripts\python.exe -B artifacts/data023_execute.py` verificou os hashes do DDL e da consulta de prévia antes de autenticar. A prévia confirmou duas linhas. O schema `gold.contas` estava ausente e foi criado, seguido da view `gold.contas.vw_contas_mes`. A API confirmou nome, proprietário, tipo VIEW, projeção e definição. A ordem foi aplicada nos SELECTs de leitura.
+
+As cinco declarações concluíram. A prévia e as duas leituras da view devolveram exatamente `CC = 2` e `POUP = 1`, na referência de 31/03/2026. O processo retornou 0 e confirmou warehouse inicial e final em STOPPED. Os identificadores constam de `artifacts/data023-execution.json`, ignorado pelo Git. Autoavaliação do executor. A view publicada cobre somente a posição de março. Séries mensais exigem uma posição para cada referência.
