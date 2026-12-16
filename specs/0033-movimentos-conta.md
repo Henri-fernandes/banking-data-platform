@@ -2,9 +2,9 @@
 
 O cadastro já relaciona [contas e titulares](0031-gold-cadastro-contas.md), [clientes e produtos](0032-gold-cliente-produto.md) e [calendário](0023-produtos-databricks.md). A próxima proposta adiciona a primeira fonte de eventos do domínio de contas. O objetivo é disponibilizar uma base de movimentos individuais para consumo posterior. A definição de indicadores e o consumo no aplicativo seguem no Friedman.
 
-## Fonte, período e volume propostos
+## Fonte, período e volume V1
 
-Um CSV sintético e versionado, com 12 movimentos em 25, 27, 30 e 31 de março de 2026 para as contas `CTA-001`, `CTA-002` e `CTA-003`. O lote deve incluir dois movimentos na mesma conta e data. O CSV é a fonte dos identificadores, datas e valores nominais do ensaio. A moeda proposta é BRL. As dimensões já publicadas fornecem as referências de conta e data. A base pública de UFs permanece ligada ao cadastro do cliente.
+O [CSV sintético V1](../fixtures/movimentos/v1.csv) tem 12 movimentos em 25, 27, 30 e 31 de março de 2026 para `CTA-001`, `CTA-002` e `CTA-003`. Os movimentos `MOV-005` e `MOV-006` pertencem à mesma conta e data. O CSV é a fonte dos identificadores, datas e valores nominais do ensaio. A moeda é BRL. As dimensões já publicadas fornecem as referências de conta e data. A base pública de UFs permanece ligada ao cadastro do cliente.
 
 | Objeto proposto | Tipo, grão e chave |
 | --- | --- |
@@ -13,9 +13,9 @@ Um CSV sintético e versionado, com 12 movimentos em 25, 27, 30 e 31 de março d
 | `silver.contas.movimento` | Tabela. Uma linha por `id_movimento`, com os campos tipados e a origem da linha. |
 | `gold.contas.ft_movimento` | View. Uma linha por `id_movimento`, projetada da Silver, com chaves para conta e data. |
 
-## Contrato técnico proposto
+## Contrato técnico V1
 
-Campos V1 de Silver e Gold: `id_movimento`, `id_conta`, `dt_movimento`, `vl_movimento`, `cd_moeda`, `id_artefato` e `nr_registro`. O valor é o decimal do arquivo, com precisão de 18 dígitos e duas casas propostas para o ensaio. A data registra o dia informado pela fonte. Significado do sinal, crédito e débito, datas contábeis, estornos, regras de saldo e indicadores aguardam requisitos versionados do responsável. A V1 preserva os campos recebidos e a linhagem através das camadas.
+Campos V1 de Silver e Gold: `id_movimento`, `id_conta`, `dt_movimento`, `vl_movimento`, `cd_moeda`, `id_artefato` e `nr_registro`. O valor é o decimal do arquivo, com até 16 dígitos inteiros e até duas casas decimais, em ponto decimal e com sinal opcional. O SQLite armazena a projeção Silver como texto decimal com duas casas para preservar a precisão. A data é ISO `AAAA-MM-DD` e registra o dia informado pela fonte. `nr_registro` é a posição do registro a partir de 1, após o cabeçalho. Significado do sinal, crédito e débito, datas contábeis, estornos, regras de saldo e indicadores aguardam requisitos versionados do responsável. A V1 preserva os campos recebidos e a linhagem através das camadas.
 
 - `id_conta` referencia o cadastro de contas e `dt_movimento` referencia `gold.auxiliar.dm_data.dt_data`. A titularidade continua disponível pela ponte conta–cliente. A conta conjunta pode ter vários titulares, enquanto cada movimento pertence a uma única conta.
 - A validação deve conferir os campos obrigatórios, o formato de data e decimal, o código de moeda do lote e a unicidade de `id_movimento`. Conta, data ou moeda fora do recorte devem impedir a publicação do lote. A comparação deve conferir as 12 linhas, seus campos e a linhagem até os bytes do CSV.
@@ -24,4 +24,12 @@ Campos V1 de Silver e Gold: `id_movimento`, `id_conta`, `dt_movimento`, `vl_movi
 
 ## Evidência da proposta
 
-Em 15/12/2026, na base Git `74af7ff`, `.\.venv\Scripts\python.exe -B -` leu os CSVs existentes e abriu o calendário SQLite em leitura. Retornou 0 e confirmou as três contas, os dois titulares de `CTA-002` e a presença das quatro datas propostas no calendário. A conferência do executor cobre as referências para o lote. A próxima ação, após aprovação do recorte, é preparar o CSV sintético, o contrato e a carga local.
+Em 15/12/2026, na base Git `74af7ff`, `.\.venv\Scripts\python.exe -B -` leu os CSVs existentes e abriu o calendário SQLite em leitura. Retornou 0 e confirmou as três contas, os dois titulares de `CTA-002` e a presença das quatro datas propostas no calendário.
+
+## Carga local verificada
+
+Após aprovação do recorte, o [carregador](../scripts/movimentos.py) aplicou o [DDL SQLite](../sql/local/006_movimentos.sql) na base Git `2443e96`. Com `artifacts/contas.sqlite3` e `artifacts/produtos_calendario.sqlite3` preparados, execute `.\.venv\Scripts\python.exe -B scripts/movimentos.py` da raiz. O destino padrão é `artifacts/movimentos.sqlite3`, com `raw_artefato`, `bronze_movimento`, `silver_movimento` e `ft_movimento`. O carregador lê as referências em modo somente leitura.
+
+A carga e o replay retornaram 0. A conferência em bancos temporários, com `.\.venv\Scripts\python.exe -B artifacts/data029_verify.py`, também retornou 0. Comparou os bytes e o SHA-256 do CSV em RAW, todos os campos das 12 linhas no fato, a linhagem até Bronze e a integridade das chaves estrangeiras. Confirmou que `MOV-005` e `MOV-006` ficaram em linhas separadas, e que o limite decimal foi preservado. As recusas de ID duplicado, conta ou data fora do recorte, referência ausente, moeda divergente, precisão ou escala inválidas, substituição do lote e saída apontando para uma entrada preservaram os bancos existentes. Duas execuções concorrentes no mesmo destino resultaram em uma carga e um replay, ambos com sucesso. Autoavaliação do executor. A publicação no Databricks segue pendente.
+
+O comando `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip por falta de privilégio para criar symlink no Windows. A próxima etapa é preparar a publicação no Databricks Free com o mesmo CSV e critérios de reconciliação.
