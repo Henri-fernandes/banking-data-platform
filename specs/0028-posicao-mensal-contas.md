@@ -13,3 +13,5 @@ Próxima etapa proposta: obter posições adicionais com conta, produto e linhag
 ## Conferência local
 
 Em 15/12/2026, a execução com `.\.venv\Scripts\python.exe -B -` retornou 0. O SQL criou três posições num SQLite em memória, confirmou toda a linhagem contra a origem e reproduziu duas contas CC e uma POUP em março. `CTA-002` apareceu uma vez. Uma linha fictícia de fevereiro para testar a chave foi revertida. Duplicata na mesma referência e data fora de fim de mês foram recusadas. A ausência de produto ou calendário fez a carga falhar e o rollback removeu a tabela incompleta. Os hashes dos três bancos foram preservados. Autoavaliação do executor. A execução cobre SQLite. A tabela proposta aguarda preparação e autorização no Databricks.
+
+A [DATA-025](0029-ft-conta-mes-databricks.md) prepara a publicação das três posições de março e a conferência com a view existente.
