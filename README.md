@@ -10,7 +10,7 @@ O modelo de contas usa dois grãos, conta e vínculo entre conta e cliente. Os o
 
 O cadastro de contas e titularidade está publicado no Databricks Free. `silver.cadastro.conta` contém três contas sintéticas e `silver.cadastro.conta_titular` contém quatro vínculos, incluindo os dois titulares da conta `CTA-002`. A carga conferiu produtos e clientes da publicação de 31/03/2026. [Evidência da publicação](specs/0025-contas-databricks.md)
 
-A próxima entrega proposta apresenta as contas na Gold com os produtos associados e uma relação de titularidade. [Proposta para a Gold](specs/0031-gold-cadastro-contas.md)
+A Gold oferece `gold.contas.dm_conta`, com três contas e seus produtos, e `gold.contas.conta_titular`, com quatro vínculos entre conta e cliente. As views foram publicadas no Databricks Free e conferidas com a Silver. [Evidência da publicação](specs/0031-gold-cadastro-contas.md)
 
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` contém os 90 dias de janeiro a março de 2026. A carga e a releitura foram conferidas com o lote local. [Evidência da publicação](specs/0023-produtos-databricks.md)
 
