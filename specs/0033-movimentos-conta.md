@@ -30,7 +30,7 @@ Em 15/12/2026, na base Git `74af7ff`, `.\.venv\Scripts\python.exe -B -` leu os C
 
 Após aprovação do recorte, o [carregador](../scripts/movimentos.py) aplicou o [DDL SQLite](../sql/local/006_movimentos.sql) na base Git `2443e96`. Com `artifacts/contas.sqlite3` e `artifacts/produtos_calendario.sqlite3` preparados, execute `.\.venv\Scripts\python.exe -B scripts/movimentos.py` da raiz. O destino padrão é `artifacts/movimentos.sqlite3`, com `raw_artefato`, `bronze_movimento`, `silver_movimento` e `ft_movimento`. O carregador lê as referências em modo somente leitura.
 
-A carga e o replay retornaram 0. A conferência em bancos temporários, com `.\.venv\Scripts\python.exe -B artifacts/data029_verify.py`, também retornou 0. Comparou os bytes e o SHA-256 do CSV em RAW, todos os campos das 12 linhas no fato, a linhagem até Bronze e a integridade das chaves estrangeiras. Confirmou que `MOV-005` e `MOV-006` ficaram em linhas separadas, e que o limite decimal foi preservado. As recusas de ID duplicado, conta ou data fora do recorte, referência ausente, moeda divergente, precisão ou escala inválidas, substituição do lote e saída apontando para uma entrada preservaram os bancos existentes. Duas execuções concorrentes no mesmo destino resultaram em uma carga e um replay, ambos com sucesso. Autoavaliação do executor. A publicação no Databricks segue pendente.
+A carga e o replay retornaram 0. A conferência em bancos temporários, com `.\.venv\Scripts\python.exe -B artifacts/data029_verify.py`, também retornou 0. Comparou os bytes e o SHA-256 do CSV em RAW, todos os campos das 12 linhas no fato, a linhagem até Bronze e a integridade das chaves estrangeiras. Confirmou que `MOV-005` e `MOV-006` ficaram em linhas separadas, e que o limite decimal foi preservado. As recusas de ID duplicado, conta ou data fora do recorte, referência ausente, moeda divergente, precisão ou escala inválidas, substituição do lote e saída apontando para uma entrada preservaram os bancos existentes. Duas execuções concorrentes no mesmo destino resultaram em uma carga e um replay, ambos com sucesso. Autoavaliação do executor.
 
 O comando `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip por falta de privilégio para criar symlink no Windows.
 
@@ -45,3 +45,16 @@ O [DDL 015](../sql/databricks/015_movimentos.sql) define `bronze.contas` e `silv
 A execução remota usa `--execute`, `--cli`, `--profile`, `--host`, `--warehouse` e `--expected-plan-sha256` após autorização específica. Ela confere os catálogos e schemas, a identidade dos objetos presentes e as três contas e quatro datas da Gold antes de gravar. Em ordem, valida a criação e o conteúdo de RAW, Bronze e Silver e só então publica o fato. A retomada aceita destinos vazios ou exatamente reconciliados. Conteúdo divergente impede escrita. Uma segunda passagem exige todos os destinos completos e compara conteúdo e referências em leitura. O relatório registra as operações e o estado final do warehouse em `artifacts/databricks_movimentos_report.json`.
 
 Na base `28d7c6d`, duas execuções locais do preparador retornaram 0 e produziram o mesmo plano com 12 movimentos, SHA-256 `39ae480596305c2595b867cc228b0fe8b0340f8f414b6aa8fe0f1b758cb26271`. A simulação com um cliente em memória retornou 0 e conferiu criação, carga, replay e retomada com RAW já carregado. Verificou também recusa sem escrita em três casos, incluindo colisão de identidade, conteúdo divergente e releitura de lote incompleto. Uma chamada com hash divergente retornou 1 antes da autenticação. As verificações foram feitas pelo executor. O parser SQL, os metadados e a publicação reais no Databricks dependem da execução autorizada.
+
+## Execução no Databricks Free
+
+Em 15/12/2026, na base Git `fa4f4ba`, o responsável autorizou o uso do OAuth e warehouse existentes para criar os dois schemas previstos, publicar os quatro objetos e validar o lote. O preparador regenerou o plano com o hash revisado. O comando `.\.venv\Scripts\python.exe -B scripts/databricks_movimentos.py --execute`, com os parâmetros autorizados e o mesmo `--expected-plan-sha256`, retornou 0. As 21 declarações registradas concluíram e o relatório ficou em `artifacts/databricks_movimentos_report.json`, ignorado pelo Git.
+
+| Objeto publicado | Linhas reconciliadas |
+| --- | ---: |
+| `raw.ingestao.movimento` | 1 artefato original |
+| `bronze.contas.movimento` | 12 |
+| `silver.contas.movimento` | 12 |
+| `gold.contas.ft_movimento` | 12 |
+
+Foram criados `bronze.contas` e `silver.contas`. A verificação conferiu os bytes do CSV, o conteúdo integral de cada destino, a identidade dos objetos, as três contas e as quatro datas. A segunda passagem retornou zero operações de escrita e confirmou os mesmos resultados. O warehouse começou e terminou em `STOPPED`. Autoavaliação do executor. O próximo recorte de consumo ou de fatos adicionais depende dos requisitos correspondentes.
