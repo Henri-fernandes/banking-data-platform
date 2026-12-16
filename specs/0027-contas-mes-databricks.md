@@ -1,5 +1,7 @@
 # DATA-023 — plano de publicação de vw_contas_mes
 
+Registro histórico do piloto. Consulte a [retirada dos objetos mensais](0030-retirada-piloto-mensal.md).
+
 Base Git `e1786bd`. O responsável pediu avanço após a prévia da [DATA-022](0026-contas-mes.md). O [DDL](../sql/databricks/009_contas_mes_view.sql) prepara a view `gold.contas.vw_contas_mes` para a posição de 31/03/2026, com uma linha por referência e produto. O resultado esperado é de duas contas CC e uma POUP. A ordem é definida na consulta à view.
 
 1. Após autorização específica, usar o OAuth pessoal e o warehouse Free existentes. Conferir host, identidade, estado inicial do warehouse e o catálogo Gold publicado pela DATA-019. Confirmar a ausência explícita da view. Se `gold.contas` existir, conferir nome e proprietário. Colisão ou resposta ambígua interrompe a operação.
