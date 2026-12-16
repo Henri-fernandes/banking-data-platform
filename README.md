@@ -6,7 +6,7 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
-O modelo de contas usa dois grãos, conta e vínculo entre conta e cliente. A retirada dos objetos mensais publicados está pendente no Databricks. [Retirada do piloto](specs/0030-retirada-piloto-mensal.md)
+O modelo de contas usa dois grãos, conta e vínculo entre conta e cliente. Os objetos mensais do piloto foram retirados do Databricks. [Evidência da retirada](specs/0030-retirada-piloto-mensal.md)
 
 O cadastro de contas e titularidade está publicado no Databricks Free. `silver.cadastro.conta` contém três contas sintéticas e `silver.cadastro.conta_titular` contém quatro vínculos, incluindo os dois titulares da conta `CTA-002`. A carga conferiu produtos e clientes da publicação de 31/03/2026. [Evidência da publicação](specs/0025-contas-databricks.md)
 
