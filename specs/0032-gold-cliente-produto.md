@@ -1,8 +1,8 @@
 # DATA-028 — dimensões de cliente e produto na Gold
 
-Esta entrega completa as referências cadastrais para as [views de contas e titularidade](0031-gold-cadastro-contas.md). A proposta usa duas views no schema `gold.cadastro` e reaproveita a Silver publicada. Cliente e produto são sintéticos. Os atributos geográficos vêm da referência pública de UFs do IBGE já incorporada ao [lote B](0020-layer-domain-execution.md). O catálogo de produtos vem do [lote de produtos](0023-produtos-databricks.md).
+Esta entrega completa as referências cadastrais para as [views de contas e titularidade](0031-gold-cadastro-contas.md). Duas views no schema `gold.cadastro` reaproveitam a Silver publicada. Cliente e produto são sintéticos. Os atributos geográficos vêm da referência pública de UFs do IBGE já incorporada ao [lote B](0020-layer-domain-execution.md). O catálogo de produtos vem do [lote de produtos](0023-produtos-databricks.md).
 
-| View proposta | Grão e chave | Campos e volume inicial |
+| View | Grão e chave | Campos e volume inicial |
 | --- | --- | --- |
 | `gold.cadastro.dm_cliente` | Uma linha por cliente. Chave `id_cliente`. | `id_cliente`, `tp_cliente`, `cd_uf`, `sg_uf`, `nm_uf`, `cd_regiao`, `nm_regiao`, `id_publicacao`, `dt_referencia`, `nr_revisao`, `id_artefato_cliente`, `id_artefato_uf`. Esperadas 300 linhas e 27 UFs. |
 | `gold.cadastro.dm_produto` | Uma linha por produto. Chave `cd_produto`. | `cd_produto`, `nm_produto`, `cd_categoria`, `id_artefato`. Esperadas 2 linhas, `CC` e `POUP`. |
@@ -19,4 +19,12 @@ Preparar as definições SQL e as consultas de conferência. Comparar todos os c
 
 ## Evidência da proposta
 
-Em 15/12/2026, na base Git `9f74a0e`, `.\.venv\Scripts\python.exe -B -` abriu em leitura os bancos SQLite de contas, produtos e clientes e retornou 0. Confirmou uma única publicação entre os titulares, revisão 1 de 31/03/2026, 300 clientes únicos em 27 UFs, dois produtos únicos e referência válida para os quatro vínculos e três contas. A conferência cobre as fontes locais e foi feita pelo próprio executor. As definições SQL e a publicação no Databricks dependem da aprovação do recorte.
+Em 15/12/2026, na base Git `9f74a0e`, `.\.venv\Scripts\python.exe -B -` abriu em leitura os bancos SQLite de contas, produtos e clientes e retornou 0. Confirmou uma única publicação entre os titulares, revisão 1 de 31/03/2026, 300 clientes únicos em 27 UFs, dois produtos únicos e referência válida para os quatro vínculos e três contas.
+
+## Evidência da publicação
+
+O responsável aprovou o desenho, o acesso ao OAuth e ao warehouse Free existentes e a criação do schema e das duas views. A execução partiu da base Git `74149c9`. Na simulação, `.\.venv\Scripts\python.exe -B artifacts/data028_execute.py` retornou 0. O script executou em SQLite as projeções do [DDL 013](../sql/databricks/013_gold_cadastro.sql) e as junções da [validação 014](../sql/databricks/014_gold_cadastro_validacao.sql), com as fontes locais abertas em leitura.
+
+Com `--cli <CLI existente>`, o mesmo comando retornou 0 no Databricks. Confirmou a ausência inicial do schema, validou as projeções e os vínculos e criou `gold.cadastro` e as duas views. Tipo, proprietário, comentário, assinatura e definição corresponderam ao DDL. A leitura comparou a contagem de chaves e o conteúdo de todos os campos por SHA-256, com ordenação determinística dos hashes de linha. O resultado correspondeu a 300 clientes e dois produtos locais. A publicação de março, os quatro vínculos de titularidade e as três contas passaram na validação de referências. Os hashes dos SQLs e os resultados ficaram em `artifacts/data028-execution.json`, ignorado pelo Git. O warehouse começou e terminou em `STOPPED`. Autoavaliação do executor com as permissões vigentes. [Função SHA-256 no Databricks SQL](https://docs.databricks.com/aws/en/sql/language-manual/functions/sha2)
+
+A segunda execução, com `--read-only --report artifacts/data028-readback.json`, retornou 0. Reconheceu o schema e as duas views existentes, confirmou as mesmas definições, conteúdos e referências e encerrou em `STOPPED`. Um novo recorte de fatos ou datamarts depende dos requisitos de negócio correspondentes.
