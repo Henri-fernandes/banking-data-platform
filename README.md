@@ -12,7 +12,7 @@ O cadastro de contas e titularidade está publicado no Databricks Free. `silver.
 
 A Gold oferece `gold.contas.dm_conta`, com três contas e seus produtos, e `gold.contas.conta_titular`, com quatro vínculos entre conta e cliente. As views foram publicadas no Databricks Free e conferidas com a Silver. [Evidência da publicação](specs/0031-gold-cadastro-contas.md)
 
-As dimensões de cliente e produto são a próxima entrega proposta para completar as referências do cadastro. [Proposta das dimensões](specs/0032-gold-cliente-produto.md)
+As views `gold.cadastro.dm_cliente` e `gold.cadastro.dm_produto` estão publicadas no Databricks Free, com 300 clientes em 27 UFs e dois produtos. A validação confirmou as referências dos quatro vínculos de titularidade e das três contas. [Evidência da publicação](specs/0032-gold-cliente-produto.md)
 
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` contém os 90 dias de janeiro a março de 2026. A carga e a releitura foram conferidas com o lote local. [Evidência da publicação](specs/0023-produtos-databricks.md)
 
