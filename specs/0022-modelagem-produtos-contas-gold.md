@@ -23,7 +23,8 @@ O CSV terá **dois exemplos sintéticos** e será preservado em RAW com o mecani
 | Cadastro e titularidade | `silver.cadastro.conta` e `silver.cadastro.conta_titular` | Uma linha por conta na primeira tabela, com vínculo a produto. A segunda registra o vínculo entre conta e cliente, com vigência se histórico fizer parte do recorte. Confirmar se haverá contas conjuntas e como a titularidade muda. |
 | Dimensões | `gold.cadastro.dm_cliente`, `gold.cadastro.dm_produto` e `gold.cadastro.dm_conta` | Definir as dimensões junto com o primeiro fato. Cliente já tem base na Silver. Para cada dimensão, definir se o fato aponta para a versão da data de referência ou para o cadastro vigente. |
 | Fatos | `gold.contas.ft_movimento` ou `gold.contas.ft_saldo_diario` | Um movimento por linha ou uma posição por conta e dia. Escolher com base no primeiro uso e receber as regras de data, sinal, estorno e saldo. |
-| Datamart | `gold.contas.vw_contas_mes` | Candidato com uma linha por mês, produto e UF. Uma conta conjunta exige definição da UF e da forma de contagem antes de agregar. |
+
+O cadastro de contas tem dois grãos: uma linha por conta e uma linha por vínculo entre conta e cliente. Em 15/12/2026, o responsável dispensou o terceiro grão de periodicidade. A posição mensal e sua view saíram do plano de evolução de contas. A data da publicação cadastral continua como referência de linhagem para a titularidade.
 
 A relação proposta é **produto → conta** e **cliente ↔ conta** por meio da titularidade. Pela preferência do responsável, `auxiliar` é o schema da Gold para dimensões compartilhadas, começando pelo calendário. `cadastro` e `contas` agrupam os objetos dos seus domínios. A Gold reúne dimensões (`dm_`), fatos (`ft_`) e datamarts. Cada datamart pode ser composto por tabelas ou views no schema do seu domínio. [Decisão de arquitetura 0001](../docs/decisions/0001-layer-catalog-naming.md)
 
