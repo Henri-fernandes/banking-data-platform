@@ -14,7 +14,7 @@ A Gold oferece `gold.contas.dm_conta`, com três contas e seus produtos, e `gold
 
 As views `gold.cadastro.dm_cliente` e `gold.cadastro.dm_produto` estão publicadas no Databricks Free, com 300 clientes em 27 UFs e dois produtos. A validação confirmou as referências dos quatro vínculos de titularidade e das três contas. [Evidência da publicação](specs/0032-gold-cliente-produto.md)
 
-A base de movimentos tem 12 eventos sintéticos validados em SQLite, com uma linha por movimento e linhagem até o CSV original. A publicação no Databricks está pendente. [Carga local de movimentos](specs/0033-movimentos-conta.md)
+A base de movimentos tem 12 eventos sintéticos validados em SQLite, com uma linha por movimento e linhagem até o CSV original. O SQL e o plano de publicação no Databricks Free estão preparados. [Carga local e plano de movimentos](specs/0033-movimentos-conta.md)
 
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` contém os 90 dias de janeiro a março de 2026. A carga e a releitura foram conferidas com o lote local. [Evidência da publicação](specs/0023-produtos-databricks.md)
 
