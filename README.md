@@ -6,9 +6,7 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
-`gold.contas.ft_conta_mes` contém três posições de conta para 31/03/2026 no Databricks Free. A carga e a releitura confirmaram a linhagem e os totais da view mensal, duas contas correntes e uma poupança. [Evidência da publicação](specs/0029-ft-conta-mes-databricks.md)
-
-A view `gold.contas.vw_contas_mes` está publicada no Databricks Free. Para a posição de 31/03/2026 ela retorna duas contas correntes e uma poupança, com a conta conjunta contada uma vez. [Evidência da publicação](specs/0027-contas-mes-databricks.md)
+O modelo de contas usa dois grãos, conta e vínculo entre conta e cliente. A periodicidade mensal foi encerrada como piloto, com o registro da publicação preservado. [Decisão e evidência do piloto](specs/0028-posicao-mensal-contas.md)
 
 O cadastro de contas e titularidade está publicado no Databricks Free. `silver.cadastro.conta` contém três contas sintéticas e `silver.cadastro.conta_titular` contém quatro vínculos, incluindo os dois titulares da conta `CTA-002`. A carga conferiu produtos e clientes da publicação de 31/03/2026. [Evidência da publicação](specs/0025-contas-databricks.md)
 

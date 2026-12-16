@@ -8,7 +8,7 @@ O primeiro lote usa somente a posição já publicada em 31/03/2026. Janeiro e f
 
 O [SQL local](../sql/local/005_posicao_conta.sql) materializa o protótipo SQLite. A execução anexa os bancos `contas.sqlite3`, `produtos_calendario.sqlite3` e `customer_geography_scale_pilot.sqlite3` em modo de leitura com os aliases `contas`, `produtos` e `clientes`. O aceite compara as três contas e sua linhagem com o lote de origem, confere 2 CC e 1 POUP e usa uma transação descartada para provar a chave entre meses e a recusa da duplicata na mesma referência.
 
-Próxima etapa proposta: obter posições adicionais com conta, produto e linhagem por referência. A projeção local da posição de março e a view existente são as referências para reconciliar a futura carga. Publicação no Databricks depende de plano e autorização específicos.
+Decisão posterior do responsável em 15/12/2026: a periodicidade mensal é dispensável para contas. Encerrar a evolução da série após o piloto de março. O modelo ativo usa conta e vínculo conta–cliente. Esta especificação conserva a evidência do protótipo.
 
 ## Conferência local
 
