@@ -32,4 +32,16 @@ Após aprovação do recorte, o [carregador](../scripts/movimentos.py) aplicou o
 
 A carga e o replay retornaram 0. A conferência em bancos temporários, com `.\.venv\Scripts\python.exe -B artifacts/data029_verify.py`, também retornou 0. Comparou os bytes e o SHA-256 do CSV em RAW, todos os campos das 12 linhas no fato, a linhagem até Bronze e a integridade das chaves estrangeiras. Confirmou que `MOV-005` e `MOV-006` ficaram em linhas separadas, e que o limite decimal foi preservado. As recusas de ID duplicado, conta ou data fora do recorte, referência ausente, moeda divergente, precisão ou escala inválidas, substituição do lote e saída apontando para uma entrada preservaram os bancos existentes. Duas execuções concorrentes no mesmo destino resultaram em uma carga e um replay, ambos com sucesso. Autoavaliação do executor. A publicação no Databricks segue pendente.
 
-O comando `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip por falta de privilégio para criar symlink no Windows. A próxima etapa é preparar a publicação no Databricks Free com o mesmo CSV e critérios de reconciliação.
+O comando `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip por falta de privilégio para criar symlink no Windows.
+
+## Preparação da publicação no Databricks Free
+
+O [DDL 015](../sql/databricks/015_movimentos.sql) define `bronze.contas` e `silver.contas`, as três tabelas Delta e a view. A Silver e o fato usam `DATE` e `DECIMAL(18,2)`. A Bronze preserva os valores recebidos como texto. O [preparador](../scripts/databricks_movimentos.py) compara o CSV e as referências com todo o snapshot SQLite em modo somente leitura. Reutiliza o gerador de `MERGE` parametrizado do projeto e gera `artifacts/databricks_movimentos_plan.json`. O RAW leva os bytes originais e a leitura compara a representação hexadecimal integral com o plano.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/databricks_movimentos.py
+```
+
+A execução remota usa `--execute`, `--cli`, `--profile`, `--host`, `--warehouse` e `--expected-plan-sha256` após autorização específica. Ela confere os catálogos e schemas, a identidade dos objetos presentes e as três contas e quatro datas da Gold antes de gravar. Em ordem, valida a criação e o conteúdo de RAW, Bronze e Silver e só então publica o fato. A retomada aceita destinos vazios ou exatamente reconciliados. Conteúdo divergente impede escrita. Uma segunda passagem exige todos os destinos completos e compara conteúdo e referências em leitura. O relatório registra as operações e o estado final do warehouse em `artifacts/databricks_movimentos_report.json`.
+
+Na base `28d7c6d`, duas execuções locais do preparador retornaram 0 e produziram o mesmo plano com 12 movimentos, SHA-256 `39ae480596305c2595b867cc228b0fe8b0340f8f414b6aa8fe0f1b758cb26271`. A simulação com um cliente em memória retornou 0 e conferiu criação, carga, replay e retomada com RAW já carregado. Verificou também recusa sem escrita em três casos, incluindo colisão de identidade, conteúdo divergente e releitura de lote incompleto. Uma chamada com hash divergente retornou 1 antes da autenticação. As verificações foram feitas pelo executor. O parser SQL, os metadados e a publicação reais no Databricks dependem da execução autorizada.
