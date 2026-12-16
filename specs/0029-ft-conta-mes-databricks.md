@@ -1,5 +1,7 @@
 # DATA-025 — plano de publicação de ft_conta_mes
 
+Registro histórico do piloto. Consulte a [retirada dos objetos mensais](0030-retirada-piloto-mensal.md).
+
 Base Git `40f6f5f`. O responsável pediu avanço após a validação local da [posição mensal de contas](0028-posicao-mensal-contas.md). O [SQL 010](../sql/databricks/010_ft_conta_mes.sql) prepara a carga inicial de `gold.contas.ft_conta_mes` com três linhas para a publicação fixa de 31/03/2026.
 
 O grão é uma conta por referência de fim de mês. A origem está nas contas, nos titulares, na publicação cadastral e no catálogo de produtos já publicados. O calendário Gold confirma a data do fim do mês. Os registros carregam os artefatos de produto, conta e titularidade e a publicação de clientes. A carga inicial confere explicitamente data e unicidade de `(dt_referencia, id_conta)` pelas três linhas esperadas. Uma chave primária informativa no Delta não substituiria essa conferência. [Restrições em tabelas Databricks](https://docs.databricks.com/aws/en/tables/constraints)
