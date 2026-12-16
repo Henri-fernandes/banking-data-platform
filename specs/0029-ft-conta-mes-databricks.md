@@ -16,3 +16,11 @@ O escopo de escrita fica na tabela nova. O catálogo, o schema e `gold.contas.vw
 ## Conferência local
 
 Em 15/12/2026, `.\.venv\Scripts\python.exe -B -` executou em SQLite a prévia, a criação, o INSERT e as leituras. Foram adaptados os nomes dos objetos e a cláusula Delta. A primeira simulação mostrou uma ordenação ambígua em `id_conta`, corrigida com o alias da tabela. A simulação final retornou 0. As três linhas e os sete campos coincidiram com o protótipo local. Os totais da tabela e da definição da view coincidiram em 2 CC e 1 POUP, inclusive na releitura. Os três bancos de origem mantiveram os hashes. SHA-256 do SQL `02640c967ec0be8fb8c4e94da28974d739914376a8921103382944292ccb5c84`. Autoavaliação do executor. A execução em Spark e a criação Delta dependem da sessão autorizada.
+
+## Resultado no Databricks
+
+O responsável respondeu “avance” ao pedido específico de execução com OAuth e warehouse Free existentes. A sessão ocorreu em 15/12/2026, das 21:46:53 às 21:48:34 (São Paulo), sobre a main `61c04ae`. O executor local `.\.venv\Scripts\python.exe -B artifacts/data025_execute.py` conferiu o hash do SQL e reconstruiu o resultado esperado em memória a partir dos três bancos abertos em leitura.
+
+A prévia confirmou três posições e a view retornou os totais esperados antes do DDL. A API confirmou a tabela Delta gerenciada, o proprietário, o marcador e a assinatura dos sete campos. A carga e a releitura conferiram os três registros e suas chaves de linhagem. Os totais da tabela bateram com os da view para 31/03/2026, com 2 CC e 1 POUP.
+
+As oito declarações concluíram e o processo retornou 0. O warehouse começou e terminou em STOPPED. Os hashes dos três bancos locais foram preservados. O checkpoint `artifacts/data025-execution.json` mantém os identificadores em diretório ignorado pelo Git. Autoavaliação do executor. O fato contém somente março. Novas referências exigem posições de origem e um plano de carga próprio.
