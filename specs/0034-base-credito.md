@@ -34,6 +34,23 @@ Em 17/12/2026, na base Git `b46901d`, o lote foi implementado com quatro CSVs si
 
 A carga e o replay retornaram 0. A conferência em bancos temporários com `.\.venv\Scripts\python.exe -B -` retornou 0 e comprovou quatro originais idênticos aos CSVs, 181 datas, 2 modalidades, 6 contratos, 18 parcelas e 12 pagamentos. `PAR-001` tem dois pagamentos informados. Sete parcelas ficaram sem evento de pagamento no fixture. As três relações internas foram validadas por chaves estrangeiras. A publicação fixa e o cadastro de clientes foram conferidos em modo somente leitura.
 
-Nove entradas inválidas foram recusadas, cobrindo ID duplicado, número de parcela repetido no contrato, pagamento ou parcela sem referência, cliente ou modalidade ausente, moeda, data e escala decimal. As recusas preservaram a carga existente e deixaram os destinos novos sem objetos publicados. O replay preservou o arquivo de destino byte a byte e as duas referências conservaram os hashes. Autoavaliação do executor. A publicação Databricks e as permissões remotas ainda dependem da execução autorizada do lote completo.
+Nove entradas inválidas foram recusadas, cobrindo ID duplicado, número de parcela repetido no contrato, pagamento ou parcela sem referência, cliente ou modalidade ausente, moeda, data e escala decimal. As recusas preservaram a carga existente e deixaram os destinos novos sem objetos publicados. O replay preservou o arquivo de destino byte a byte e as duas referências conservaram os hashes. Autoavaliação do executor.
 
 `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip por falta de privilégio para symlink no Windows.
+
+## Publicação em lote no Databricks Free
+
+O [publicador](../scripts/databricks_credito.py) gera o DDL e os `MERGE` parametrizados a partir do CSV, do contrato local e dos dados reconciliados em SQLite. O modo padrão gera `artifacts/databricks_credito_plan.json` em disco, com as assinaturas dos calendários de 90 e 181 dias e o conteúdo esperado dos 13 objetos. O modo `--execute` utiliza o perfil, host e warehouse autorizados e exige `--expected-plan-sha256` igual ao plano local revisado. O relatório local fica em `artifacts/databricks_credito_report.json`.
+
+Na base Git `05e5781`, duas preparações retornaram 0 e geraram o mesmo SHA-256 `f6b57013fac9ccaff648afd81f4ea1fbcb33f0860df10c154931d33830d13bf4`. A simulação com cliente em memória conferiu as 26 escritas previstas para um lote inicial, recusou uma releitura com destinos ausentes e confirmou zero escritas na releitura do lote completo. A revisão do plano conferiu os destinos, os parâmetros dos nove `MERGE` de crédito e a extensão sem sobreposição no calendário.
+
+Em 17/12/2026, após autorização para o lote completo, a primeira consulta de warehouse encontrou a sessão OAuth inválida e parou antes das escritas. O perfil foi autenticado novamente e `.\.venv\Scripts\python.exe -B scripts/databricks_credito.py --execute`, com os parâmetros autorizados e o hash revisado, retornou 0. Na mesma sessão, o publicador criou os três schemas e os 13 objetos, carregou as nove tabelas e inseriu 91 datas em `gold.auxiliar.dm_data`. A leitura conferiu as 181 datas campo a campo, inclusive as 90 datas já publicadas, e os seis clientes da publicação de março.
+
+| View publicada | Linhas reconciliadas |
+| --- | ---: |
+| `gold.credito.dm_modalidade` | 2 |
+| `gold.credito.ft_contrato` | 6 |
+| `gold.credito.ft_parcela` | 18 |
+| `gold.credito.ft_pagamento` | 12 |
+
+O relatório registrou 57 declarações, com 26 operações de escrita. A releitura das nove tabelas e quatro views foi somente leitura e confirmou todos os campos, inclusive os bytes dos quatro CSVs em RAW. O warehouse começou e terminou em `STOPPED`. Autoavaliação do executor. Regras financeiras e contratos para consumo permanecem em escopo próprio.
