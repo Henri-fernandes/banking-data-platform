@@ -25,3 +25,26 @@ O fixture inclui um contrato com duas garantias, outro sem garantia, duas renego
 ## Evidência da proposta
 
 Em 17/12/2026, na base Git `5d814ee`, `.\.venv\Scripts\python.exe -B -` abriu `artifacts/credito.sqlite3` em leitura e retornou 0. Confirmou seis contratos, 18 parcelas vinculadas e as 91 datas entre abril e junho. A conferência do executor cobre as dependências locais. A próxima ação após a aprovação é implementar, validar e publicar as quatro bases como um único lote.
+
+## Implementação local
+
+Na base Git `c118cfa`, os quatro CSVs em `fixtures/credito_eventos` foram carregados no SQLite com o [carregador](../scripts/credito_eventos.py) e o [DDL](../sql/local/008_credito_eventos.sql). O comando `.\.venv\Scripts\python.exe -B scripts/credito_eventos.py`, com `artifacts/credito.sqlite3` já preparado, retornou 0 na carga e no replay. O destino padrão é `artifacts/credito_eventos.sqlite3`. Bronze mantém o texto original. Silver e Gold representam os valores declarados em texto decimal de duas casas no SQLite para preservar a precisão.
+
+A conferência em bancos temporários com `.\.venv\Scripts\python.exe -B -` retornou 0. Confirmou duas garantias e duas renegociações em `CTR-001`, duas ações em `PAR-002` em 11/05/2026 e a integridade referencial. Seis casos inválidos foram recusados, cobrindo tipo, contrato ou parcela ausente, ID duplicado, data fora do recorte e escala decimal. O banco publicado permaneceu byte a byte igual após as recusas e o replay. Novos destinos de entradas inválidas ficaram sem objetos publicados. A referência local de crédito preservou seus bytes. A suíte `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip de symlink por privilégio local do Windows.
+
+## Preparação do Databricks Free
+
+O [publicador](../scripts/databricks_credito_eventos.py) reutiliza a geração de DDL, os `MERGE` parametrizados e a reconciliação do primeiro lote. A preparação local `.\.venv\Scripts\python.exe -B scripts/databricks_credito_eventos.py` retornou 0, com o plano `cdf49108f02ddffd40f517b2b98aa0f1d375da74fbe38995b0d8e28f3706bfbc`. A conferência do plano confirmou 13 destinos novos, nove `MERGE` e quatro views. Os schemas, o calendário, os contratos e as parcelas são requisitos verificados somente em leitura. A nova preparação do primeiro lote produziu o mesmo hash já comprovado na DATA-030.
+
+## Execução no Databricks Free
+
+Em 17/12/2026, o responsável autorizou a implementação e a publicação do lote completo. `.\.venv\Scripts\python.exe -B scripts/databricks_credito_eventos.py --execute`, com o perfil, host e warehouse autorizados e o hash revisado, retornou 0. O publicador conferiu as 181 datas, os seis contratos e as 18 parcelas existentes em leitura e publicou os novos objetos nos schemas já disponíveis.
+
+| View publicada | Linhas reconciliadas |
+| --- | ---: |
+| `gold.credito.dm_tipo_garantia` | 3 |
+| `gold.credito.ft_garantia` | 6 |
+| `gold.credito.ft_renegociacao` | 4 |
+| `gold.credito.ft_cobranca` | 12 |
+
+O relatório em `artifacts/databricks_credito_eventos_report.json`, ignorado pelo Git, registrou 54 declarações, com 22 escritas limitadas aos 13 objetos novos. A releitura foi somente leitura e confirmou todos os campos do lote, os quatro CSVs em RAW e as referências ao primeiro lote. O warehouse começou e voltou a `STOPPED`. Autoavaliação do executor. O lote está disponível para consumo após definição do contrato de acesso aplicável.

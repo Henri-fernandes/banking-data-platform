@@ -35,9 +35,10 @@ IDENTIFICADOR = re.compile(r"[A-Z0-9_-]+")
 VALOR = re.compile(r"[+-]?[0-9]{1,16}(?:\.[0-9]{1,2})?")
 
 
-def ler_registros(entidade, payload):
+def ler_registros(entidade, payload, fields=None):
     reader = csv.reader(io.StringIO(payload.decode("utf-8"), newline=""), strict=True)
-    fields = FIELDS[entidade]
+    if fields is None:
+        fields = FIELDS[entidade]
     if tuple(next(reader, ())) != fields:
         raise ValueError(f"cabeçalho inválido: {entidade}")
     rows = [tuple(row) for row in reader]
@@ -113,7 +114,13 @@ def preparar(payloads, clientes_db, calendario_db):
 
 def carregar(database, payloads, clientes_db, calendario_db):
     dados = preparar(payloads, clientes_db, calendario_db)
-    ddl = DDL.read_text(encoding="utf-8")
+    mode = gravar(database, dados, DDL, APP_ID, VIEWS)
+    return {"modo": mode, "artefatos": len(dados["raw_credito"]), "datas": len(dados["dm_data"]),
+            **{view: len(dados[f"silver_{name}"]) for name, view in VIEWS.items()}}
+
+
+def gravar(database, dados, ddl_path, app_id, views):
+    ddl = ddl_path.read_text(encoding="utf-8")
     with closing(sqlite3.connect(":memory:")) as reference:
         reference.executescript(ddl)
         expected_schema = schema(reference)
@@ -128,24 +135,23 @@ def carregar(database, payloads, clientes_db, calendario_db):
             for statement in ddl.split(";"):
                 if statement.strip():
                     db.execute(statement)
-            db.execute(f"PRAGMA application_id={APP_ID}")
+            db.execute(f"PRAGMA application_id={app_id}")
             db.execute("PRAGMA user_version=1")
             for tabela, rows in dados.items():
                 marks = ", ".join("?" for _ in rows[0])
                 db.executemany(f"INSERT INTO {tabela} VALUES ({marks})", rows)
             mode = "carga"
-        elif stamp == (APP_ID, 1) and existing == expected_schema:
+        elif stamp == (app_id, 1) and existing == expected_schema:
             mode = "replay"
         else:
             raise ValueError("banco de outro layout ou versão")
-        expected = {**dados, **{view: dados[f"silver_{name}"] for name, view in VIEWS.items()}}
+        expected = {**dados, **{view: dados[f"silver_{name}"] for name, view in views.items()}}
         for tabela, rows in expected.items():
             if sorted(db.execute(f"SELECT * FROM {tabela}").fetchall()) != sorted(rows):
                 raise ValueError(f"conteúdo divergente em {tabela}")
         if db.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("integridade referencial inválida no lote")
-    return {"modo": mode, "artefatos": len(dados["raw_credito"]), "datas": len(dados["dm_data"]),
-            **{view: len(dados[f"silver_{name}"]) for name, view in VIEWS.items()}}
+    return mode
 
 
 def main(argv=None):

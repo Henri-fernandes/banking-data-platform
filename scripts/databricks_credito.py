@@ -44,12 +44,12 @@ def silver_type(field):
     return "LONG" if field == "nr_parcela" else "STRING"
 
 
-def layout():
+def layout(fields_by_entity=credito.FIELDS, views_by_entity=credito.VIEWS, *, raw=RAW, raw_local="raw_credito"):
     tables = {
-        RAW: ("raw_credito", dict(id_artefato="STRING", cd_fonte="STRING", hash_sha256="STRING",
+        raw: (raw_local, dict(id_artefato="STRING", cd_fonte="STRING", hash_sha256="STRING",
                                  qt_bytes="LONG", conteudo="BINARY"), ("id_artefato",)),
     }
-    for name, fields in credito.FIELDS.items():
+    for name, fields in fields_by_entity.items():
         tables[f"bronze.credito.{name}"] = (
             f"bronze_{name}", {**LINEAGE, **dict.fromkeys(fields, "STRING")}, tuple(LINEAGE),
         )
@@ -59,8 +59,8 @@ def layout():
         silver.update(LINEAGE)
         tables[f"silver.credito.{name}"] = (f"silver_{name}", silver, (fields[0],))
     views = {
-        f"gold.credito.{view}": (view, tables[f"silver.credito.{name}"][1], (credito.FIELDS[name][0],))
-        for name, view in credito.VIEWS.items()
+        f"gold.credito.{view}": (view, tables[f"silver.credito.{name}"][1], (fields_by_entity[name][0],))
+        for name, view in views_by_entity.items()
     }
     return tables, views
 
@@ -69,18 +69,12 @@ def calendar_signature(rows):
     return "|".join(":".join(map(str, row)) for row in sorted(rows))
 
 
-def build_plan():
-    payloads = {name: (credito.FIXTURES / f"{name}_v1.csv").read_bytes() for name in credito.FIELDS}
-    local = credito.preparar(payloads, credito.CLIENTES_DB, credito.PRODUTOS_DB)
-    local.update({view: local[f"silver_{name}"] for name, view in credito.VIEWS.items()})
-    tables, views = layout()
-    shapes = {**tables, **views}
-    expected, ddl, merges, selects = {}, {}, {}, {}
+def verify_snapshot(local, database, ddl_path, app_id):
     with closing(sqlite3.connect(":memory:")) as reference:
-        reference.executescript(credito.DDL.read_text(encoding="utf-8"))
+        reference.executescript(ddl_path.read_text(encoding="utf-8"))
         contract = schema(reference)
-    with closing(sqlite3.connect(credito.DATABASE.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        if (schema(db) != contract or db.execute("PRAGMA application_id").fetchone() != (credito.APP_ID,)
+    with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        if (schema(db) != contract or db.execute("PRAGMA application_id").fetchone() != (app_id,)
                 or db.execute("PRAGMA user_version").fetchone() != (1,)
                 or db.execute("PRAGMA foreign_key_check").fetchone()):
             raise ValueError("snapshot de crédito fora do contrato")
@@ -88,6 +82,10 @@ def build_plan():
             if sorted(db.execute(f"SELECT * FROM {table}").fetchall()) != sorted(rows):
                 raise ValueError(f"snapshot diverge das fontes: {table}")
 
+
+def plan_objects(local, tables, views, views_by_entity, marker):
+    shapes = {**tables, **views}
+    expected, ddl, merges, selects = {}, {}, {}, {}
     for target, (name, fields, keys) in shapes.items():
         expected[target] = [
             dict(zip(fields, (value.hex().upper() if isinstance(value, bytes) else str(value) for value in row),
@@ -95,23 +93,31 @@ def build_plan():
             for row in local[name]
         ]
         if target in views:
-            source = next(entity for entity, view in credito.VIEWS.items() if view == name)
+            source = next(entity for entity, view in views_by_entity.items() if view == name)
             selects[target] = f"SELECT {', '.join(fields)} FROM silver.credito.{source}"
             ddl[target] = f"CREATE VIEW {target} AS\n{selects[target]}"
         else:
             columns = ", ".join(f"{field} {TYPES[kind]} NOT NULL" for field, kind in fields.items())
-            ddl[target] = f"CREATE TABLE {target} ({columns}) USING DELTA TBLPROPERTIES ('{MARKER}' = '1')"
+            ddl[target] = f"CREATE TABLE {target} ({columns}) USING DELTA TBLPROPERTIES ('{marker}' = '1')"
             recorder = MergePlan()
             merge_rows(recorder, target, expected[target],
                        {field: CASTS[kind] for field, kind in fields.items() if kind in CASTS}, keys)
             merges[target], = recorder.steps
+    return dict(shapes=shapes, expected=expected, ddl=ddl, merges=merges, views=selects)
+
+
+def build_plan():
+    payloads = {name: (credito.FIXTURES / f"{name}_v1.csv").read_bytes() for name in credito.FIELDS}
+    local = credito.preparar(payloads, credito.CLIENTES_DB, credito.PRODUTOS_DB)
+    local.update({view: local[f"silver_{name}"] for name, view in credito.VIEWS.items()})
+    verify_snapshot(local, credito.DATABASE, credito.DDL, credito.APP_ID)
     if ([len(local[name]) for name in credito.VIEWS.values()] != [2, 6, 18, 12]
             or len(local["raw_credito"]) != 4 or len(local["dm_data"]) != 181):
         raise ValueError("volume diferente do lote aprovado")
     clients = sorted({row[1] for row in local["ft_contrato"]})
     if clients != [f"DEMO-{i:03d}" for i in range(1, 7)]:
         raise ValueError("clientes diferentes do lote aprovado")
-    plan = dict(shapes=shapes, expected=expected, ddl=ddl, merges=merges, views=selects, clients=clients,
+    plan = dict(**plan_objects(local, *layout(), credito.VIEWS, MARKER), clients=clients,
                 publication=credito.PUBLICACAO, schemas=SCHEMAS, calendar_ddl=APPEND_CALENDAR,
                 calendar_before=calendar_signature(local["dm_data"][:90]),
                 calendar_after=calendar_signature(local["dm_data"]))
@@ -135,7 +141,8 @@ def verify_metadata(client, plan, name):
         if info.get("table_type") != "VIEW" or observed != normalize_view(plan["views"][name], "gold"):
             raise ValueError(f"definição divergente em {name}")
     elif (info.get("table_type") != "MANAGED" or info.get("data_source_format") != "DELTA"
-          or info.get("properties", {}).get(MARKER) != "1" or any(c.get("nullable") is not False for c in columns)):
+          or info.get("properties", {}).get(plan.get("marker", MARKER)) != "1"
+          or any(c.get("nullable") is not False for c in columns)):
         raise ValueError(f"tabela fora do contrato em {name}")
     return True
 
@@ -169,6 +176,23 @@ def check_calendar(client, plan):
     return True
 
 
+def check_references(client, plan):
+    if "base" in plan:
+        base = plan["base"]
+        for name in base["shapes"]:
+            if not verify_metadata(client, base, name) or not verify_rows(client, base, name):
+                raise ValueError(f"referência do primeiro lote não confirmada: {name}")
+        return
+    values = {f"c{i}": customer for i, customer in enumerate(plan["clients"])}
+    refs = ", ".join(":" + key for key in values)
+    customers = client.sql(
+        "SELECT id_cliente FROM gold.cadastro.dm_cliente WHERE id_publicacao = :pub "
+        f"AND id_cliente IN ({refs}) ORDER BY id_cliente", {**values, "pub": plan["publication"]},
+    )
+    if customers != [{"id_cliente": c} for c in plan["clients"]]:
+        raise ValueError("clientes não conferem com a publicação de referência")
+
+
 def publish(client, plan, report, *, read_only=False):
     for name in ("raw", "bronze", "silver", "gold"):
         if not check_namespace(client, "catalogs", name):
@@ -182,14 +206,9 @@ def publish(client, plan, report, *, read_only=False):
             or calendar.get("properties", {}).get("bdp.produtos.version") != "1"):
         raise ValueError("identidade do calendário divergente")
     expanded = check_calendar(client, plan)
-    values = {f"c{i}": customer for i, customer in enumerate(plan["clients"])}
-    refs = ", ".join(":" + key for key in values)
-    customers = client.sql(
-        "SELECT id_cliente FROM gold.cadastro.dm_cliente WHERE id_publicacao = :pub "
-        f"AND id_cliente IN ({refs}) ORDER BY id_cliente", {**values, "pub": plan["publication"]},
-    )
-    if customers != [{"id_cliente": c} for c in plan["clients"]]:
-        raise ValueError("clientes não conferem com a publicação de referência")
+    if "base" in plan and (not expanded or not all(present_schemas.values())):
+        raise ValueError("o lote complementar exige os schemas e o calendário existentes")
+    check_references(client, plan)
     present = {
         name: present_schemas.get(name.rsplit(".", 1)[0], True) and verify_metadata(client, plan, name)
         for name in plan["shapes"]
@@ -232,8 +251,8 @@ def publish(client, plan, report, *, read_only=False):
             raise ValueError(f"carga não confirmada: {name}")
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def run(build, plan_path, report_path, description, argv=None):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--cli", default="databricks")
     for option in ("profile", "host", "warehouse", "expected-plan-sha256"):
@@ -245,10 +264,10 @@ def main(argv=None):
     report = {"writes": []}
     rc = 1
     try:
-        plan = build_plan()
+        plan = build()
         report["plan_sha256"] = plan["plan_sha256"]
         if not args.execute:
-            write_report(PLAN, plan)
+            write_report(plan_path, plan)
             print(json.dumps({"mode": "local", "plan_sha256": plan["plan_sha256"]}))
             return 0
         if args.expected_plan_sha256 != plan["plan_sha256"]:
@@ -275,12 +294,16 @@ def main(argv=None):
                 rc = 1
             report["return_code"] = rc
             try:
-                write_report(REPORT, {**report, "statement_ids": client.statements})
+                write_report(report_path, {**report, "statement_ids": client.statements})
             except OSError:
                 print("Relatório da execução indisponível", file=sys.stderr)
                 rc = 1
             print(json.dumps(report))
     return rc
+
+
+def main(argv=None):
+    return run(build_plan, PLAN, REPORT, __doc__, argv)
 
 
 if __name__ == "__main__":
