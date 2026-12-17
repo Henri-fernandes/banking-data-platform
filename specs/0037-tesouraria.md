@@ -21,3 +21,24 @@ As operações e posições referenciam carteira e instrumento pelos respectivos
 ## Evidência da proposta
 
 Em 17/12/2026, na base Git `ba38195`, `.\.venv\Scripts\python.exe -B -` leu os snapshots SQLite de crédito e mercado e retornou 0. Confirmou o calendário de 181 dias, a presença das três datas propostas e as cotações de compra e venda nessas datas. A próxima etapa após autorização é implementar, validar e publicar os quatro conjuntos em lote.
+
+## Implementação local
+
+Na base Git `7588115`, foram implementados os quatro CSVs de `fixtures/tesouraria`, o [carregador](../scripts/tesouraria.py) e o [DDL local](../sql/local/010_tesouraria.sql). Com `artifacts/credito.sqlite3` preparado, `.\.venv\Scripts\python.exe -B scripts/tesouraria.py` retornou 0 na carga e no replay de `artifacts/tesouraria.sqlite3`. A referência de calendário é lida em modo somente leitura. O SQLite preserva quantidades e preços em texto decimal com seis casas. O lote usa BRL e USD e registra os lados de origem `COMPRA` e `VENDA`.
+
+A conferência em banco temporário com `.\.venv\Scripts\python.exe -B -` retornou 0. Confirmou quatro arquivos originais e 32 registros, dois negócios com a mesma carteira, instrumento e data, três posições da mesma combinação em datas diferentes e o preço exato `80.250001` em `OPE-012`. Sete entradas inválidas foram recusadas, incluindo duplicidades, falta de carteira ou instrumento, data fora do recorte, moeda incompatível e escala excedente. O replay e as recusas preservaram o arquivo existente. A suíte do projeto retornou 0, com 118 testes aprovados e um skip de symlink no Windows.
+
+O [publicador Databricks](../scripts/databricks_tesouraria.py) gerou o plano `f0e792bbbae143c23b757f72327e8c7e325953909d35bbe26600f1d9aea9322e`. O plano prevê 13 objetos novos, nove `MERGE` parametrizados e chave composta na posição. O calendário e as cotações são consultados em leitura. Os planos locais de crédito, eventos de crédito e referências do SGS conservaram os hashes anteriores após o reúso do publicador.
+
+## Execução no Databricks Free
+
+Em 17/12/2026, o responsável aprovou a implementação e publicação do lote completo. O comando `.\.venv\Scripts\python.exe -B scripts/databricks_tesouraria.py --execute`, com os parâmetros autorizados e o hash revisado, retornou 0. A execução usou os schemas existentes, confirmou as 181 datas e as cotações de compra e venda das três datas de posição. Em seguida, publicou nove tabelas Delta e quatro views.
+
+| View publicada | Linhas reconciliadas |
+| --- | ---: |
+| `gold.mercado.dm_instrumento` | 4 |
+| `gold.mercado.dm_carteira` | 2 |
+| `gold.mercado.ft_operacao` | 16 |
+| `gold.mercado.ft_posicao` | 10 |
+
+O relatório em `artifacts/databricks_tesouraria_report.json` registrou 52 declarações e 22 escritas limitadas aos 13 objetos do lote. A releitura conferiu todos os campos em modo somente leitura, incluindo os bytes dos quatro CSVs em RAW, e o warehouse começou e voltou a `STOPPED`. Autoavaliação do executor. Valoração, métricas de risco e acesso de consumidores seguem em escopo próprio.

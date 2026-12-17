@@ -1,0 +1,5 @@
+id_instrumento,nm_instrumento,cd_classe,cd_moeda
+INS-001,Título Alfa,RENDA_FIXA,BRL
+INS-002,Título Beta,RENDA_FIXA,BRL
+INS-003,Ativo Gama,RENDA_VARIAVEL,USD
+INS-004,Ativo Delta,RENDA_VARIAVEL,USD
