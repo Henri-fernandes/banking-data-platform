@@ -16,6 +16,8 @@ As views `gold.cadastro.dm_cliente` e `gold.cadastro.dm_produto` estão publicad
 
 A view `gold.contas.ft_movimento` está publicada no Databricks Free com 12 movimentos sintéticos, uma linha por evento e linhagem até o CSV original. As três tabelas de origem e o fato foram reconciliados com o lote SQLite. [Evidência da publicação de movimentos](specs/0033-movimentos-conta.md)
 
+O próximo lote proposto reúne modalidade, contrato, parcela e pagamento no domínio de crédito. [Proposta do lote de crédito](specs/0034-base-credito.md)
+
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` contém os 90 dias de janeiro a março de 2026. A carga e a releitura foram conferidas com o lote local. [Evidência da publicação](specs/0023-produtos-databricks.md)
 
 O lote B já está publicado no Databricks com nomes em português, em catálogos por camada: raw, bronze e silver. São quatro tabelas Delta e uma view, 900 registros/300 clientes em três referências, com carga e replay reconciliados. Consulte o [guia do layout publicado](docs/layer-domain-migration.md) e o [kit de três SELECTs](sql/databricks/005_layer_domain_queries.sql). A [DATA-016](specs/0020-layer-domain-execution.md) registra a prova real e o encerramento do warehouse Free em STOPPED.
