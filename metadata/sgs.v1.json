@@ -1,0 +1,6 @@
+[
+  {"cd_serie":"1","nm_serie":"Dólar americano (venda)","cd_grupo":"CAMBIO","cd_unidade":"BRL_USD","nm_fornecedor":"Banco Central do Brasil","url_fonte":"https://dadosabertos.bcb.gov.br/dataset/1-taxa-de-cambio---livre---dolar-americano-venda---diario","cd_licenca":"ODbL-1.0"},
+  {"cd_serie":"10813","nm_serie":"Dólar americano (compra)","cd_grupo":"CAMBIO","cd_unidade":"BRL_USD","nm_fornecedor":"Banco Central do Brasil","url_fonte":"https://dadosabertos.bcb.gov.br/dataset/10813-taxa-de-cambio---livre---dolar-americano-compra","cd_licenca":"ODbL-1.0"},
+  {"cd_serie":"11","nm_serie":"Selic observada","cd_grupo":"JUROS","cd_unidade":"PCT_DIA","nm_fornecedor":"Banco Central do Brasil","url_fonte":"https://dadosabertos.bcb.gov.br/dataset/11-taxa-de-juros---selic","cd_licenca":"ODbL-1.0"},
+  {"cd_serie":"432","nm_serie":"Meta Selic do Copom","cd_grupo":"JUROS","cd_unidade":"PCT_ANO","nm_fornecedor":"Banco Central do Brasil","url_fonte":"https://dadosabertos.bcb.gov.br/dataset/432-taxa-de-juros---meta-selic-definida-pelo-copom","cd_licenca":"ODbL-1.0"}
+]

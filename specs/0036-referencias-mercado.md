@@ -31,3 +31,17 @@ Cada fato referencia `dm_serie` pelo código do SGS e `gold.auxiliar.dm_data` pe
 ## Evidência da proposta
 
 Em 17/12/2026, na base Git `c8bd531`, `.\.venv\Scripts\python.exe -B -` consultou em memória as quatro URLs públicas usando `api.bcb.gov.br/dados/serie/bcdata.sgs.<codigo>/dados` e filtros de data. O comando retornou 0. Confirmou datas únicas por série no período, valores decimais finitos de até seis casas e as mesmas datas em compra e venda. As 122 observações de cada série 1, 10813 e 11 vão de 02/01 a 30/06. A série 432 tem as 181 datas de 01/01 a 30/06. Os números registram a resposta observada na preparação. A próxima etapa, após autorização do lote, é congelar as fontes e validar a implementação antes de publicar.
+
+## Captura e validação local
+
+Na base Git `e980a08`, `.\.venv\Scripts\python.exe -B scripts/mercado.py` retornou 0 na captura e no replay. A [definição das séries](../metadata/sgs.v1.json) registra fornecedor, unidade, licença e referência oficial. O [carregador](../scripts/mercado.py) congela as quatro respostas em `artifacts/sgs_2026_s1.json` e publica `artifacts/mercado.sqlite3` com o [DDL local](../sql/local/009_mercado.sql). O replay usa a captura congelada. Os valores no SQLite são textos decimais de seis casas.
+
+O ensaio em banco temporário com `.\.venv\Scripts\python.exe -B -` retornou 0 e reconciliou os cinco originais, os hashes, as 547 observações e as unidades. Confirmou que o replay preserva o banco byte a byte e que resposta incompleta, data duplicada, data fora do período e escala excedente são rejeitadas. O verificador do projeto retornou 0, com 118 testes aprovados e um skip de symlink no Windows.
+
+O [publicador Databricks](../scripts/databricks_mercado.py) gera um plano a partir do snapshot verificado. O SHA-256 revisado é `d66202c58eaccab84191b98c574a0737abb56f268790e38ce037d5c0db38da5e`. A Bronze decodifica os originais JSON em RAW e usa a posição no array para manter o vínculo com cada observação. O plano compara todos os campos por hash de linha agrupado pelo artefato. [Função `from_json`](https://docs.databricks.com/aws/en/sql/language-manual/functions/from_json) · [Função `posexplode`](https://docs.databricks.com/aws/en/sql/language-manual/functions/posexplode)
+
+## Execução no Databricks Free
+
+Em 17/12/2026, o responsável autorizou o lote completo. `.\.venv\Scripts\python.exe -B scripts/databricks_mercado.py --execute`, com o perfil, host e warehouse autorizados e o hash do plano, retornou 0. A carga criou `bronze.mercado`, `silver.mercado` e `gold.mercado` e publicou cinco tabelas e três views. A releitura confirmou cinco originais, 547 observações em Bronze e Silver, quatro séries na dimensão, 244 cotações em `ft_cambio` e 303 taxas em `ft_juros`.
+
+O relatório em `artifacts/databricks_mercado_report.json` registrou 38 declarações, com 20 escritas limitadas à criação dos schemas e aos oito destinos novos. A releitura foi somente leitura e confirmou os hashes, os campos e as unidades das fontes, bem como as 181 datas do calendário existente. O warehouse iniciou e terminou em `STOPPED`. Autoavaliação do executor. Consumo por outras identidades e cálculos de mercado seguem em escopo próprio.
