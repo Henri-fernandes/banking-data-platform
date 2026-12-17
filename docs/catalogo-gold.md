@@ -2,7 +2,7 @@
 
 O catálogo reúne os 21 objetos Gold publicados e conferidos no Databricks Free. Os volumes abaixo correspondem aos lotes registrados nas evidências. O [kit SQL de consulta](../sql/databricks/016_gold_consultas.sql) contém quatro SELECTs para conferir contas, contratos, séries de mercado e posições de tesouraria.
 
-As quatro projeções do kit são candidatas a views reutilizáveis na Gold. [Proposta das views analíticas](../specs/0039-views-analiticas-gold.md)
+As quatro consultas do kit ficam versionadas em SQL. A criação de novas views depende de um uso recorrente ou de um contrato de acesso definido. [Decisão sobre o kit e a revisão das views](../specs/0039-views-analiticas-gold.md)
 
 ## Calendário, cadastro e contas
 
