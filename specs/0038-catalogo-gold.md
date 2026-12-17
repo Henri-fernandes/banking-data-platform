@@ -13,4 +13,10 @@ As consultas de contas e contratos agregam os registros filhos separadamente ant
 
 ## Verificação
 
-Em 17/12/2026, na base Git `12a46d8`, `.\.venv\Scripts\python.exe -B -` abriu em leitura os oito snapshots SQLite de referência. A conferência comparou os 21 volumes do catálogo aos lotes locais e executou as quatro consultas com nomes físicos adaptados ao SQLite. O comando retornou 0. Confirmou chaves únicas, as contagens da tabela acima e as duas cotações em todas as dez posições. As consultas SQL ainda precisam de uma execução autorizada no Databricks para confirmar o comportamento remoto. Verificação do executor. A próxima validação, se autorizada, é executar os quatro SELECTs com a identidade de consumo definida.
+Em 17/12/2026, na base Git `12a46d8`, `.\.venv\Scripts\python.exe -B -` abriu em leitura os oito snapshots SQLite de referência. A conferência comparou os 21 volumes do catálogo aos lotes locais e executou as quatro consultas com nomes físicos adaptados ao SQLite. O comando retornou 0. Confirmou chaves únicas, as contagens da tabela acima e as duas cotações em todas as dez posições. Verificação do executor.
+
+## Conferência no Databricks Free
+
+Em 17/12/2026, na base `16f246a`, `.\.venv\Scripts\python.exe -B artifacts/data034_execute.py` calculou as referências no SQLite. O executor fixou o SHA-256 do SQL em `1749752a2adbde14bb4e080f57f625d5c7f5f095fcf53fe15a50500397fdcc51`. Após autorização do responsável, o modo `--execute` usou o OAuth e o warehouse existentes para executar quatro SELECTs. Cada consulta foi envolvida em uma projeção de contagem e assinatura SHA-256 dos registros, ordenada por hash de linha. As quatro contagens e assinaturas resultantes corresponderam ao lote local, incluindo todos os campos de 3 contas, 6 contratos, 547 observações e 10 posições. A conferência por assinatura cobre conteúdo e multiplicidade. A ordem de apresentação segue as cláusulas `ORDER BY` do kit.
+
+O comando retornou 0 e gravou `artifacts/data034-execution.json`, ignorado pelo Git. O warehouse começou e terminou em `STOPPED`. A execução usou a identidade do responsável. A identidade e as permissões de consumo permanecem em escopo próprio.

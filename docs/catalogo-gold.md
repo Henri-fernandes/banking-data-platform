@@ -46,4 +46,4 @@ As séries do BCB preservam a unidade em `dm_serie`: BRL por USD, percentual ao 
 
 ## Acesso e conferência
 
-As evidências registram o acesso do responsável no Databricks Free. O kit usa a identidade e as permissões já disponíveis no workspace. O acesso do Friedman e de outros consumidores depende do contrato de consumo e das permissões aprovadas para cada identidade. O kit foi conferido no SQLite sobre os lotes locais, com ajuste de nomes físicos para a simulação. [Escopo e verificação das consultas](../specs/0038-catalogo-gold.md)
+As evidências registram o acesso do responsável no Databricks Free. O kit usa a identidade e as permissões já disponíveis no workspace. O acesso do Friedman e de outros consumidores depende do contrato de consumo e das permissões aprovadas para cada identidade. Os quatro SELECTs foram conferidos no Databricks Free e os resultados corresponderam aos lotes locais em SQLite. [Escopo e verificação das consultas](../specs/0038-catalogo-gold.md)
