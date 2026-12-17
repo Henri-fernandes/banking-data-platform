@@ -16,7 +16,7 @@ As views `gold.cadastro.dm_cliente` e `gold.cadastro.dm_produto` estão publicad
 
 A view `gold.contas.ft_movimento` está publicada no Databricks Free com 12 movimentos sintéticos, uma linha por evento e linhagem até o CSV original. As três tabelas de origem e o fato foram reconciliados com o lote SQLite. [Evidência da publicação de movimentos](specs/0033-movimentos-conta.md)
 
-O próximo lote proposto reúne modalidade, contrato, parcela e pagamento no domínio de crédito. [Proposta do lote de crédito](specs/0034-base-credito.md)
+O lote de crédito foi validado em SQLite com duas modalidades, seis contratos, 18 parcelas e 12 pagamentos sintéticos. A publicação conjunta no Databricks Free está pendente. [Carga local de crédito](specs/0034-base-credito.md)
 
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` contém os 90 dias de janeiro a março de 2026. A carga e a releitura foram conferidas com o lote local. [Evidência da publicação](specs/0023-produtos-databricks.md)
 
