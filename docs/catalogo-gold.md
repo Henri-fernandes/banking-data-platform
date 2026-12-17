@@ -1,0 +1,49 @@
+# Catálogo da Gold
+
+O catálogo reúne os 21 objetos Gold publicados e conferidos no Databricks Free. Os volumes abaixo correspondem aos lotes registrados nas evidências. O [kit SQL de consulta](../sql/databricks/016_gold_consultas.sql) contém quatro SELECTs para conferir contas, contratos, séries de mercado e posições de tesouraria.
+
+## Calendário, cadastro e contas
+
+| Objeto | Tipo e grão | Chave do lote | Linhas |
+| --- | --- | --- | ---: |
+| `gold.auxiliar.dm_data` | Tabela Delta, um dia civil | `dt_data` | 181 |
+| `gold.cadastro.dm_cliente` | View, um cliente da publicação de 31/03/2026 | `id_cliente` | 300 |
+| `gold.cadastro.dm_produto` | View, um produto | `cd_produto` | 2 |
+| `gold.contas.dm_conta` | View, uma conta | `id_conta` | 3 |
+| `gold.contas.conta_titular` | View, um vínculo conta–cliente | `id_conta`, `id_cliente` | 4 |
+| `gold.contas.ft_movimento` | View, um movimento | `id_movimento` | 12 |
+
+O calendário vai de 01/01 a 30/06/2026. Contas, produtos e clientes são sintéticos. A geografia dos clientes usa a referência pública do IBGE. Ao ligar `conta_titular` a `dm_cliente`, compare também `id_publicacao_cliente` com `id_publicacao`. Cada movimento aponta para uma conta. O kit conta titulares e movimentos separadamente antes de juntar os resultados por conta. [Calendário](../specs/0034-base-credito.md) · [Cadastro](../specs/0032-gold-cliente-produto.md) · [Contas](../specs/0031-gold-cadastro-contas.md) · [Movimentos](../specs/0033-movimentos-conta.md)
+
+## Crédito
+
+| Objeto | Grão da view | Chave do lote | Linhas |
+| --- | --- | --- | ---: |
+| `gold.credito.dm_modalidade` | Uma modalidade | `cd_modalidade` | 2 |
+| `gold.credito.ft_contrato` | Um contrato | `id_contrato` | 6 |
+| `gold.credito.ft_parcela` | Uma parcela prevista | `id_parcela` | 18 |
+| `gold.credito.ft_pagamento` | Um pagamento informado | `id_pagamento` | 12 |
+| `gold.credito.dm_tipo_garantia` | Um tipo de garantia | `cd_tipo_garantia` | 3 |
+| `gold.credito.ft_garantia` | Uma garantia registrada | `id_garantia` | 6 |
+| `gold.credito.ft_renegociacao` | Uma renegociação informada | `id_renegociacao` | 4 |
+| `gold.credito.ft_cobranca` | Uma ação de cobrança | `id_cobranca` | 12 |
+
+Os dois lotes são sintéticos. Modalidade, cadastro do cliente e publicação identificam o contexto do contrato. Parcela, garantia e renegociação referenciam o contrato. Pagamento e cobrança referenciam a parcela. O kit agrupa as relações de um para muitos antes de montar uma linha por contrato. As colunas `qt_` dessa consulta contam registros presentes nas respectivas bases. [Contratos, parcelas e pagamentos](../specs/0034-base-credito.md) · [Garantias, renegociações e cobrança](../specs/0035-eventos-credito.md)
+
+## Mercado e tesouraria
+
+| Objeto | Grão da view | Chave do lote | Linhas |
+| --- | --- | --- | ---: |
+| `gold.mercado.dm_serie` | Uma série pública do BCB | `cd_serie` | 4 |
+| `gold.mercado.ft_cambio` | Uma cotação por série e data | `cd_serie`, `dt_referencia` | 244 |
+| `gold.mercado.ft_juros` | Uma observação de juros por série e data | `cd_serie`, `dt_referencia` | 303 |
+| `gold.mercado.dm_instrumento` | Um instrumento | `id_instrumento` | 4 |
+| `gold.mercado.dm_carteira` | Uma carteira | `id_carteira` | 2 |
+| `gold.mercado.ft_operacao` | Uma operação de tesouraria | `id_operacao` | 16 |
+| `gold.mercado.ft_posicao` | Uma posição informada por carteira, instrumento e data | `id_carteira`, `id_instrumento`, `dt_posicao` | 10 |
+
+As séries do BCB preservam a unidade em `dm_serie`: BRL por USD, percentual ao dia e percentual ao ano. Cada observação referencia uma série pelo código SGS. Operações e posições são sintéticas e referenciam as dimensões de carteira e instrumento. A consulta de posições mostra as cotações públicas de compra e venda em colunas separadas, pela data da posição. [Séries públicas](../specs/0036-referencias-mercado.md) · [Tesouraria](../specs/0037-tesouraria.md)
+
+## Acesso e conferência
+
+As evidências registram o acesso do responsável no Databricks Free. O kit usa a identidade e as permissões já disponíveis no workspace. O acesso do Friedman e de outros consumidores depende do contrato de consumo e das permissões aprovadas para cada identidade. O kit foi conferido no SQLite sobre os lotes locais, com ajuste de nomes físicos para a simulação. [Escopo e verificação das consultas](../specs/0038-catalogo-gold.md)
