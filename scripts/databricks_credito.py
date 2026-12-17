@@ -44,22 +44,24 @@ def silver_type(field):
     return "LONG" if field == "nr_parcela" else "STRING"
 
 
-def layout(fields_by_entity=credito.FIELDS, views_by_entity=credito.VIEWS, *, raw=RAW, raw_local="raw_credito"):
+def layout(fields_by_entity=credito.FIELDS, views_by_entity=credito.VIEWS, *, raw=RAW, raw_local="raw_credito",
+           domain="credito", keys_by_entity=None, field_type=silver_type):
     tables = {
         raw: (raw_local, dict(id_artefato="STRING", cd_fonte="STRING", hash_sha256="STRING",
                                  qt_bytes="LONG", conteudo="BINARY"), ("id_artefato",)),
     }
     for name, fields in fields_by_entity.items():
-        tables[f"bronze.credito.{name}"] = (
+        tables[f"bronze.{domain}.{name}"] = (
             f"bronze_{name}", {**LINEAGE, **dict.fromkeys(fields, "STRING")}, tuple(LINEAGE),
         )
-        silver = {field: silver_type(field) for field in fields}
+        silver = {field: field_type(field) for field in fields}
         if name == "contrato":
             silver["id_publicacao_cliente"] = "STRING"
         silver.update(LINEAGE)
-        tables[f"silver.credito.{name}"] = (f"silver_{name}", silver, (fields[0],))
+        keys = (keys_by_entity or {}).get(name, (fields[0],))
+        tables[f"silver.{domain}.{name}"] = (f"silver_{name}", silver, keys)
     views = {
-        f"gold.credito.{view}": (view, tables[f"silver.credito.{name}"][1], (fields_by_entity[name][0],))
+        f"gold.{domain}.{view}": (view, *tables[f"silver.{domain}.{name}"][1:])
         for name, view in views_by_entity.items()
     }
     return tables, views
@@ -83,7 +85,7 @@ def verify_snapshot(local, database, ddl_path, app_id):
                 raise ValueError(f"snapshot diverge das fontes: {table}")
 
 
-def plan_objects(local, tables, views, views_by_entity, marker):
+def plan_objects(local, tables, views, views_by_entity, marker, *, decimal=TYPES["DECIMAL"]):
     shapes = {**tables, **views}
     expected, ddl, merges, selects = {}, {}, {}, {}
     for target, (name, fields, keys) in shapes.items():
@@ -94,14 +96,17 @@ def plan_objects(local, tables, views, views_by_entity, marker):
         ]
         if target in views:
             source = next(entity for entity, view in views_by_entity.items() if view == name)
-            selects[target] = f"SELECT {', '.join(fields)} FROM silver.credito.{source}"
+            _, domain, _ = target.split(".")
+            selects[target] = f"SELECT {', '.join(fields)} FROM silver.{domain}.{source}"
             ddl[target] = f"CREATE VIEW {target} AS\n{selects[target]}"
         else:
-            columns = ", ".join(f"{field} {TYPES[kind]} NOT NULL" for field, kind in fields.items())
+            columns = ", ".join(f"{field} {decimal if kind == 'DECIMAL' else TYPES[kind]} NOT NULL"
+                                for field, kind in fields.items())
             ddl[target] = f"CREATE TABLE {target} ({columns}) USING DELTA TBLPROPERTIES ('{marker}' = '1')"
             recorder = MergePlan()
             merge_rows(recorder, target, expected[target],
-                       {field: CASTS[kind] for field, kind in fields.items() if kind in CASTS}, keys)
+                       {field: f"CAST(:value AS {decimal})" if kind == "DECIMAL" else CASTS[kind]
+                        for field, kind in fields.items() if kind in CASTS}, keys)
             merges[target], = recorder.steps
     return dict(shapes=shapes, expected=expected, ddl=ddl, merges=merges, views=selects)
 
@@ -194,22 +199,22 @@ def check_references(client, plan):
         raise ValueError("clientes não conferem com a publicação de referência")
 
 
-def publish(client, plan, report, *, read_only=False):
+def publish(client, plan, report, *, read_only=False, reference_check=check_references):
     for name in ("raw", "bronze", "silver", "gold"):
         if not check_namespace(client, "catalogs", name):
             raise ValueError(f"catálogo ausente: {name}")
     if not check_namespace(client, "schemas", "raw.ingestao"):
         raise ValueError("schema raw.ingestao ausente")
-    present_schemas = {name: check_namespace(client, "schemas", name, comment) for name, comment in SCHEMAS.items()}
+    present_schemas = {name: check_namespace(client, "schemas", name, comment) for name, comment in plan["schemas"].items()}
     calendar = client.lookup("tables", CALENDAR)
     if (not calendar or calendar.get("full_name") != CALENDAR or calendar.get("owner") != client.user
             or calendar.get("table_type") != "MANAGED" or calendar.get("data_source_format") != "DELTA"
             or calendar.get("properties", {}).get("bdp.produtos.version") != "1"):
         raise ValueError("identidade do calendário divergente")
     expanded = check_calendar(client, plan)
-    if "base" in plan and (not expanded or not all(present_schemas.values())):
+    if ("base" in plan or plan.get("require_existing")) and (not expanded or not all(present_schemas.values())):
         raise ValueError("o lote complementar exige os schemas e o calendário existentes")
-    check_references(client, plan)
+    reference_check(client, plan)
     present = {
         name: present_schemas.get(name.rsplit(".", 1)[0], True) and verify_metadata(client, plan, name)
         for name in plan["shapes"]
@@ -231,8 +236,8 @@ def publish(client, plan, report, *, read_only=False):
 
     for name, exists in present_schemas.items():
         if not exists:
-            change(name, f"CREATE SCHEMA {name} COMMENT '{SCHEMAS[name]}'")
-            if not check_namespace(client, "schemas", name, SCHEMAS[name]):
+            change(name, f"CREATE SCHEMA {name} COMMENT '{plan['schemas'][name]}'")
+            if not check_namespace(client, "schemas", name, plan["schemas"][name]):
                 raise ValueError(f"schema não confirmado: {name}")
     if not expanded:
         change(CALENDAR + " (+91 datas)", plan["calendar_ddl"])

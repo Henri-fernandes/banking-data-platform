@@ -22,7 +22,7 @@ O segundo lote em `gold.credito` publicou três tipos de garantia, seis garantia
 
 `gold.mercado` está publicado no Databricks Free com quatro séries públicas do Banco Central, 244 cotações de câmbio e 303 observações de juros de janeiro a junho de 2026. [Evidência da publicação de mercado](specs/0036-referencias-mercado.md)
 
-A próxima entrega proposta reúne instrumentos, carteiras, operações e posições de tesouraria em um único lote. [Proposta de tesouraria](specs/0037-tesouraria.md)
+O lote de tesouraria está publicado em `gold.mercado`, com quatro instrumentos, duas carteiras, 16 operações e dez posições sintéticas. Nove tabelas de origem e quatro views foram reconciliadas com o SQLite. [Evidência de tesouraria](specs/0037-tesouraria.md)
 
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` foi publicado inicialmente com 90 dias e passou a cobrir os 181 dias de janeiro a junho de 2026 no lote de crédito. [Publicação inicial](specs/0023-produtos-databricks.md) · [Extensão do calendário](specs/0034-base-credito.md)
 
