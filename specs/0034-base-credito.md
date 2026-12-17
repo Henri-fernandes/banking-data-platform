@@ -27,3 +27,13 @@ As bases guardam os valores de origem. Regras de saldo devedor, juros, amortiza�
 ## Evidência da proposta
 
 Em 15/12/2026, na base Git `11f68c9`, `.\.venv\Scripts\python.exe -B -` leu em SQLite as referências de clientes e calendário e retornou 0. Confirmou seis clientes distintos `DEMO-001` a `DEMO-006`, com PF e PJ na mesma publicação, as 90 datas existentes e as 91 datas adicionais sem sobreposição. A conferência cobre as dependências locais do desenho. A criação dos CSVs, a carga local e a publicação remota seguem para a entrega do lote após aprovação.
+
+## Carga local verificada
+
+Em 17/12/2026, na base Git `b46901d`, o lote foi implementado com quatro CSVs sintéticos em `fixtures/credito`. O [carregador](../scripts/credito.py) usa o [DDL SQLite](../sql/local/007_credito.sql) e abre as referências de clientes e calendário em leitura. Na raiz do projeto, com `artifacts/customer_geography_scale_pilot.sqlite3` e `artifacts/produtos_calendario.sqlite3` preparados, execute `.\.venv\Scripts\python.exe -B scripts/credito.py`. O destino padrão é `artifacts/credito.sqlite3`. A carga preserva texto literal em Bronze, decimal exato com duas casas em Silver, a origem de cada linha e a publicação de clientes na tabela de contratos. O calendário estendido é gravado no banco de crédito.
+
+A carga e o replay retornaram 0. A conferência em bancos temporários com `.\.venv\Scripts\python.exe -B -` retornou 0 e comprovou quatro originais idênticos aos CSVs, 181 datas, 2 modalidades, 6 contratos, 18 parcelas e 12 pagamentos. `PAR-001` tem dois pagamentos informados. Sete parcelas ficaram sem evento de pagamento no fixture. As três relações internas foram validadas por chaves estrangeiras. A publicação fixa e o cadastro de clientes foram conferidos em modo somente leitura.
+
+Nove entradas inválidas foram recusadas, cobrindo ID duplicado, número de parcela repetido no contrato, pagamento ou parcela sem referência, cliente ou modalidade ausente, moeda, data e escala decimal. As recusas preservaram a carga existente e deixaram os destinos novos sem objetos publicados. O replay preservou o arquivo de destino byte a byte e as duas referências conservaram os hashes. Autoavaliação do executor. A publicação Databricks e as permissões remotas ainda dependem da execução autorizada do lote completo.
+
+`.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip por falta de privilégio para symlink no Windows.

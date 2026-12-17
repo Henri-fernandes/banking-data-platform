@@ -41,8 +41,7 @@ def produtos(payload):
     return list(rows.values())
 
 
-def calendario():
-    start, end = date(2026, 1, 1), date(2026, 3, 31)
+def calendario(start=date(2026, 1, 1), end=date(2026, 3, 31)):
     day = start
     while day <= end:
         tomorrow = day + timedelta(days=1)
