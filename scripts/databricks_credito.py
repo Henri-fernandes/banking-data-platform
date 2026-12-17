@@ -134,7 +134,8 @@ def verify_metadata(client, plan, name):
     if (info.get("full_name") != name or info.get("owner") != client.user
             or [(c.get("name"), c.get("type_name")) for c in columns] != list(fields.items())):
         raise ValueError(f"identidade ou colunas divergentes em {name}")
-    if any(c.get("type_name") == "DECIMAL" and c.get("type_text", "").lower() != "decimal(18,2)" for c in columns):
+    decimal_type = plan.get("decimal_type", "decimal(18,2)")
+    if any(c.get("type_name") == "DECIMAL" and c.get("type_text", "").lower() != decimal_type for c in columns):
         raise ValueError(f"precisão divergente em {name}")
     if name in plan["views"]:
         observed = normalize_view(info.get("view_definition") or "", "gold")
@@ -251,7 +252,7 @@ def publish(client, plan, report, *, read_only=False):
             raise ValueError(f"carga não confirmada: {name}")
 
 
-def run(build, plan_path, report_path, description, argv=None):
+def run(build, plan_path, report_path, description, argv=None, *, publish_batch=publish):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--cli", default="databricks")
@@ -275,11 +276,13 @@ def run(build, plan_path, report_path, description, argv=None):
         client = Client(args.cli, args.profile, args.warehouse, args.host)
         client.preflight()
         report["warehouse_initial"] = client.initial_state
-        publish(client, plan, report)
+        publish_batch(client, plan, report)
         print("Releitura em andamento", flush=True)
-        publish(client, plan, report, read_only=True)
+        publish_batch(client, plan, report, read_only=True)
         report["replay_read_only"] = True
-        report["rows"] = {name: len(rows) for name, rows in plan["expected"].items()}
+        report["rows"] = plan["counts"] if "counts" in plan else {
+            name: len(rows) for name, rows in plan["expected"].items()
+        }
         rc = 0
     except (OSError, ValueError, KeyError, RuntimeError, sqlite3.Error) as exc:
         report["error_type"] = type(exc).__name__

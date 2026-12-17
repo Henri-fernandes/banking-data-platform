@@ -119,7 +119,7 @@ def carregar(database, payloads, clientes_db, calendario_db):
             **{view: len(dados[f"silver_{name}"]) for name, view in VIEWS.items()}}
 
 
-def gravar(database, dados, ddl_path, app_id, views):
+def gravar(database, dados, ddl_path, app_id, views, *, projecoes=None):
     ddl = ddl_path.read_text(encoding="utf-8")
     with closing(sqlite3.connect(":memory:")) as reference:
         reference.executescript(ddl)
@@ -145,7 +145,7 @@ def gravar(database, dados, ddl_path, app_id, views):
             mode = "replay"
         else:
             raise ValueError("banco de outro layout ou versão")
-        expected = {**dados, **{view: dados[f"silver_{name}"] for name, view in views.items()}}
+        expected = {**dados, **{view: dados[f"silver_{name}"] for name, view in views.items()}, **(projecoes or {})}
         for tabela, rows in expected.items():
             if sorted(db.execute(f"SELECT * FROM {tabela}").fetchall()) != sorted(rows):
                 raise ValueError(f"conteúdo divergente em {tabela}")

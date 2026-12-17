@@ -20,7 +20,7 @@ O lote de crédito está publicado no Databricks Free em `gold.credito`, com dua
 
 O segundo lote em `gold.credito` publicou três tipos de garantia, seis garantias, quatro renegociações e 12 ações de cobrança sintéticas. Nove tabelas de origem e quatro views foram reconciliadas com o SQLite. [Evidência do segundo lote de crédito](specs/0035-eventos-credito.md)
 
-A próxima entrega proposta reúne quatro séries públicas de câmbio e juros do Banco Central, com três views no domínio de mercado. [Proposta das referências de mercado](specs/0036-referencias-mercado.md)
+`gold.mercado` está publicado no Databricks Free com quatro séries públicas do Banco Central, 244 cotações de câmbio e 303 observações de juros de janeiro a junho de 2026. [Evidência da publicação de mercado](specs/0036-referencias-mercado.md)
 
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` foi publicado inicialmente com 90 dias e passou a cobrir os 181 dias de janeiro a junho de 2026 no lote de crédito. [Publicação inicial](specs/0023-produtos-databricks.md) · [Extensão do calendário](specs/0034-base-credito.md)
 
