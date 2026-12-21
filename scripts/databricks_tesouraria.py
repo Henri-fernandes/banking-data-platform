@@ -13,6 +13,7 @@ import tesouraria as local
 PLAN = credito.ARTIFACTS / "databricks_tesouraria_plan.json"
 REPORT = credito.ARTIFACTS / "databricks_tesouraria_report.json"
 MARKER = "bdp.tesouraria.version"
+PUBLISHED_VIEWS = {entity: view for entity, view in local.VIEWS.items() if entity != "operacao"}
 
 
 def field_type(field):
@@ -31,11 +32,11 @@ def build_plan():
             or max(operations.values()) < 2 or max(positions.values()) < 2):
         raise ValueError("volume ou cardinalidade diferente do lote aprovado")
     tables, targets = common.layout(
-        local.FIELDS, local.VIEWS, raw="raw.ingestao.tesouraria", raw_local="raw_tesouraria",
+        local.FIELDS, PUBLISHED_VIEWS, raw="raw.ingestao.tesouraria", raw_local="raw_tesouraria",
         domain="mercado", keys_by_entity={"posicao": ("id_carteira", "id_instrumento", "dt_posicao")},
         field_type=field_type,
     )
-    plan = common.plan_objects({**data, **views}, tables, targets, local.VIEWS, MARKER, decimal="DECIMAL(18,6)")
+    plan = common.plan_objects({**data, **views}, tables, targets, PUBLISHED_VIEWS, MARKER, decimal="DECIMAL(18,6)")
     plan.update(
         marker=MARKER, decimal_type="decimal(18,6)", schemas=mercado.SCHEMAS, require_existing=True,
         calendar_before=common.calendar_signature(calendar[:90]),

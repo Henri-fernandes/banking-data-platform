@@ -12,6 +12,7 @@ PLAN = credito.ARTIFACTS / "databricks_credito_eventos_plan.json"
 REPORT = credito.ARTIFACTS / "databricks_credito_eventos_report.json"
 RAW = "raw.ingestao.credito_evento"
 MARKER = "bdp.credito.evento.version"
+PUBLISHED_VIEWS = {entity: view for entity, view in local.VIEWS.items() if entity != "tipo_garantia"}
 
 
 def build_plan():
@@ -19,8 +20,8 @@ def build_plan():
     data = local.preparar(payloads, credito.DATABASE)
     data.update({view: data[f"silver_{entity}"] for entity, view in local.VIEWS.items()})
     publisher.verify_snapshot(data, local.DATABASE, local.DDL, local.APP_ID)
-    tables, views = publisher.layout(local.FIELDS, local.VIEWS, raw=RAW, raw_local="raw_credito_evento")
-    plan = publisher.plan_objects(data, tables, views, local.VIEWS, MARKER)
+    tables, views = publisher.layout(local.FIELDS, PUBLISHED_VIEWS, raw=RAW, raw_local="raw_credito_evento")
+    plan = publisher.plan_objects(data, tables, views, PUBLISHED_VIEWS, MARKER)
     base = publisher.build_plan()
     refs = ("gold.credito.ft_contrato", "gold.credito.ft_parcela")
     warranties = Counter(row[1] for row in data["ft_garantia"])
