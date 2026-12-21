@@ -1,6 +1,7 @@
 """Confere o catálogo e o kit Gold nos snapshots SQLite locais."""
 
 import argparse
+from collections import Counter
 from contextlib import closing
 import json
 from pathlib import Path
@@ -53,6 +54,7 @@ QUERY_CHECKS = (
     ("series", ("dt_referencia", "cd_serie"), ("gold.mercado.ft_cambio", "gold.mercado.ft_juros"), {}),
     ("posicoes", ("dt_posicao", "id_carteira", "id_instrumento"), ("gold.mercado.ft_posicao",), {}),
 )
+PARCEL_COUNTS = {"qt_pagamentos", "qt_cobrancas"}
 SILVER_REFERENCES = {
     "silver.credito.tipo_garantia": "eventos.silver_tipo_garantia",
     "silver.mercado.operacao": "tesouraria.silver_operacao",
@@ -153,22 +155,57 @@ def check_relationships(db):
     return results
 
 
+def check_counts(db, label, rows, key, counts):
+    for column, source in counts.items():
+        route = f"SELECT {key} FROM {OBJECTS[source]}"
+        if column in PARCEL_COUNTS:
+            route = f"""
+                SELECT p.id_contrato FROM {OBJECTS[source]} AS e
+                JOIN {OBJECTS["gold.credito.ft_parcela"]} AS p USING (id_parcela)
+            """
+        expected = Counter(value for value, in db.execute(route))
+        for row in rows:
+            identifier = row[key]
+            if row[column] != expected.pop(identifier, 0):
+                raise ValueError(f"{label}: {column} diverge para {identifier}")
+        if expected:
+            raise ValueError(f"{label}: {column} tem registros fora do resultado")
+
+
+def check_quotes(db, rows):
+    rates = {(day, series): value for day, series, value in db.execute(
+        "SELECT dt_referencia, cd_serie, vl_observado FROM mercado.ft_cambio WHERE cd_serie IN (10813, 1)"
+    )}
+    for row in rows:
+        day = row["dt_posicao"]
+        for column, series in (("vl_cambio_compra", 10813), ("vl_cambio_venda", 1)):
+            expected = rates.get((day, series))
+            if expected is None or row[column] != expected:
+                raise ValueError(f"posicoes: {column} ausente ou divergente em {day}")
+
+
 def check_queries(db, volumes, sql):
     results = {}
     statements = [s.strip() for s in re.sub(r"(?m)^--.*$", "", sql).split(";") if s.strip()]
-    for statement, (label, keys, bases, sums) in zip(statements, QUERY_CHECKS, strict=True):
+    for statement, (label, keys, bases, counts) in zip(statements, QUERY_CHECKS, strict=True):
         adapted = re.sub(r"\bgold\.[\w.]+", lambda match: OBJECTS[match[0]], statement)
         rows = db.execute(adapted).fetchall()
         check_grain(label, rows, keys, sum(volumes[name] for name in bases))
-        for column, source in sums.items():
-            if sum(row[column] for row in rows) != volumes[source]:
-                raise ValueError(f"{label}: soma de {column} diverge de {source}")
+        expected_keys = {
+            tuple(row)
+            for name in bases
+            for row in db.execute(f"SELECT {', '.join(keys)} FROM {OBJECTS[name]}")
+        }
+        if {tuple(row[key] for key in keys) for row in rows} != expected_keys:
+            raise ValueError(f"{label}: chaves do resultado divergem das bases")
+        if counts:
+            check_counts(db, label, rows, keys[0], counts)
         if label == "series":
             units = dict(db.execute("SELECT cd_serie, cd_unidade FROM mercado.dm_serie"))
             if any(row["cd_unidade"] != units.get(row["cd_serie"]) for row in rows):
                 raise ValueError("series: unidade divergente do catálogo de séries")
-        if label == "posicoes" and any(None in (row["vl_cambio_compra"], row["vl_cambio_venda"]) for row in rows):
-            raise ValueError("posicoes: cotação ausente no lote de referência")
+        if label == "posicoes":
+            check_quotes(db, rows)
         results[label] = len(rows)
     return results
 

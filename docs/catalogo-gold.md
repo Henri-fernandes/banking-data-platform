@@ -60,6 +60,8 @@ Com os oito snapshots dos lotes disponíveis em `artifacts`, execute na raiz:
 
 O comando abre os snapshots em leitura e retorna JSON com os volumes dos 19 objetos, as contagens de linhas conferidas em 29 vínculos, os resultados das quatro consultas e o SHA-256 do kit. Confere chaves, calendário, referências de cliente e publicação, moeda nos vínculos previstos, unidades das séries e cotações das posições. A verificação inclui os caminhos Silver de tipos de garantia e operações. `--artifacts` permite usar outro diretório de snapshots. O vínculo com cada origem está na evidência da publicação do lote correspondente.
 
+O verificador compara as chaves das quatro consultas com as bases de origem. Confere titulares e movimentos por conta, parcelas e demais registros por contrato e as cotações de compra e venda de cada posição pela data e pela série SGS.
+
 Para reconstruir os snapshots da versão publicada, disponibilize `ibge_states_capture.json` e `sgs_2026_s1.json` em `artifacts` e execute:
 
 ```powershell
