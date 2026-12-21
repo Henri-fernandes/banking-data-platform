@@ -27,4 +27,19 @@ Em 21/12/2026, na base `fdbf7cd`, a busca com `rg` e a comparação dos nomes co
 
 O [SQL de dependências](../sql/databricks/017_gold_dependencias.sql) prepara duas leituras. A primeira conta menções aos nomes qualificados e indica quantas definições estão legíveis. Uma menção é um indício textual. A segunda resume registros de linhagem dos últimos 30 dias por view, incluindo possíveis execuções de validação. O Databricks limita a visibilidade das definições e a cobertura dos eventos de linhagem. Uma contagem zero precisa ser interpretada com esses limites e com o inventário de consumidores. [Metadados de views](https://docs.databricks.com/aws/en/sql/language-manual/information-schema/views) · [Linhagem do Databricks](https://docs.databricks.com/aws/en/admin/system-tables/lineage)
 
-As duas consultas foram simuladas em SQLite com dados de exemplo e funções equivalentes. `.\.venv\Scripts\python.exe -B -` retornou 0 e confirmou a procura por nome qualificado, a contagem de definições disponíveis e a janela de datas. A execução no workspace depende de autorização para o OAuth e da disponibilidade de `system.access.table_lineage` na conta Free.
+As duas consultas foram simuladas em SQLite com dados de exemplo e funções equivalentes. `.\.venv\Scripts\python.exe -B -` retornou 0 e confirmou a procura por nome qualificado, a contagem de definições disponíveis e a janela de datas.
+
+## Conferência no workspace
+
+Em 21/12/2026, na base `dd8cfa2`, o responsável autorizou o acesso ao OAuth e ao warehouse Free para conferência em leitura. O executor local `.\.venv\Scripts\python.exe -B artifacts/data035_dependencies.py --execute` recebeu uma recusa do warehouse antes de obter ID de declaração e retornou 1. O estado inicial e o final foram `STOPPED`. Essa tentativa deixou `system.access.table_lineage` sem resultado.
+
+O executor `.\.venv\Scripts\python.exe -B artifacts/data035_metadata.py`, com os argumentos locais autorizados, usou apenas GET nas APIs do Unity Catalog e de histórico SQL e retornou 0. Confirmou as 20 views do projeto entre 24 views visíveis em `workspace`, `raw`, `bronze`, `silver` e `gold`. As 24 tinham definição legível e lista de dependências disponível. Nessas definições e listas, a busca apontou zero referências às 20 views Gold. O histórico visível de 30 dias trouxe 1.279 registros com SQL disponível. Foram conservadas apenas as contagens e a cobertura em `artifacts/data035-metadata.json`, ignorado pelo Git. [Unity Catalog API](https://docs.databricks.com/api/workspace/tables/list) · [API de histórico SQL](https://docs.databricks.com/api/workspace/queryhistory/list)
+
+| View candidata | Referências nas definições e listas | Menções em SQL concluído | Menções que coincidem com o SQL do publicador |
+| --- | ---: | ---: | ---: |
+| `gold.credito.dm_tipo_garantia` | 0 | 3 | 3 |
+| `gold.mercado.ft_operacao` | 0 | 3 | 3 |
+
+Cada conjunto de três menções coincide com a criação da view e com duas leituras de conferência do lote. Nenhuma dessas menções trouxe metadados de painel, job, notebook ou consulta salva no histórico retornado. A revisão cobre definições visíveis e menções literais na janela consultada. Referências dinâmicas, consultas antigas e acessos fora desse histórico continuam em aberto.
+
+As duas candidatas podem entrar em uma única entrega de simplificação após autorização para retirada. O escopo proposto inclui ajustar os planos de publicação que hoje recriam as duas views, atualizar o catálogo da Gold, confirmar os caminhos Silver `silver.credito.tipo_garantia` e `silver.mercado.operacao` e conferir o kit SQL depois da retirada.
