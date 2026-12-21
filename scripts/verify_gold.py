@@ -53,6 +53,43 @@ QUERY_CHECKS = (
     ("series", ("dt_referencia", "cd_serie"), ("gold.mercado.ft_cambio", "gold.mercado.ft_juros"), {}),
     ("posicoes", ("dt_posicao", "id_carteira", "id_instrumento"), ("gold.mercado.ft_posicao",), {}),
 )
+SILVER_REFERENCES = {
+    "silver.credito.tipo_garantia": "eventos.silver_tipo_garantia",
+    "silver.mercado.operacao": "tesouraria.silver_operacao",
+}
+RELATIONSHIPS = (
+    ("gold.contas.dm_conta", "gold.cadastro.dm_produto", ("cd_produto", "id_artefato_produto"), ("cd_produto", "id_artefato")),
+    ("gold.contas.conta_titular", "gold.contas.dm_conta", ("id_conta",), ("id_conta",)),
+    ("gold.contas.conta_titular", "gold.cadastro.dm_cliente", ("id_cliente", "id_publicacao_cliente"), ("id_cliente", "id_publicacao")),
+    ("gold.contas.ft_movimento", "gold.contas.dm_conta", ("id_conta",), ("id_conta",)),
+    ("gold.credito.ft_contrato", "gold.cadastro.dm_cliente", ("id_cliente", "id_publicacao_cliente"), ("id_cliente", "id_publicacao")),
+    ("gold.credito.ft_contrato", "gold.credito.dm_modalidade", ("cd_modalidade",), ("cd_modalidade",)),
+    ("gold.credito.ft_parcela", "gold.credito.ft_contrato", ("id_contrato", "cd_moeda"), ("id_contrato", "cd_moeda")),
+    ("gold.credito.ft_pagamento", "gold.credito.ft_parcela", ("id_parcela", "cd_moeda"), ("id_parcela", "cd_moeda")),
+    ("gold.credito.ft_garantia", "gold.credito.ft_contrato", ("id_contrato", "cd_moeda"), ("id_contrato", "cd_moeda")),
+    ("gold.credito.ft_garantia", "silver.credito.tipo_garantia", ("cd_tipo_garantia",), ("cd_tipo_garantia",)),
+    ("gold.credito.ft_renegociacao", "gold.credito.ft_contrato", ("id_contrato",), ("id_contrato",)),
+    ("gold.credito.ft_cobranca", "gold.credito.ft_parcela", ("id_parcela",), ("id_parcela",)),
+    ("gold.mercado.ft_cambio", "gold.mercado.dm_serie", ("cd_serie",), ("cd_serie",)),
+    ("gold.mercado.ft_juros", "gold.mercado.dm_serie", ("cd_serie",), ("cd_serie",)),
+    ("silver.mercado.operacao", "gold.mercado.dm_carteira", ("id_carteira",), ("id_carteira",)),
+    ("silver.mercado.operacao", "gold.mercado.dm_instrumento", ("id_instrumento", "cd_moeda"), ("id_instrumento", "cd_moeda")),
+    ("gold.mercado.ft_posicao", "gold.mercado.dm_carteira", ("id_carteira",), ("id_carteira",)),
+    ("gold.mercado.ft_posicao", "gold.mercado.dm_instrumento", ("id_instrumento",), ("id_instrumento",)),
+)
+CALENDAR_REFERENCES = (
+    ("gold.contas.ft_movimento", "dt_movimento"),
+    ("gold.credito.ft_contrato", "dt_contrato"),
+    ("gold.credito.ft_parcela", "dt_vencimento"),
+    ("gold.credito.ft_pagamento", "dt_pagamento"),
+    ("gold.credito.ft_garantia", "dt_registro"),
+    ("gold.credito.ft_renegociacao", "dt_renegociacao"),
+    ("gold.credito.ft_cobranca", "dt_cobranca"),
+    ("gold.mercado.ft_cambio", "dt_referencia"),
+    ("gold.mercado.ft_juros", "dt_referencia"),
+    ("silver.mercado.operacao", "dt_operacao"),
+    ("gold.mercado.ft_posicao", "dt_posicao"),
+)
 ALLOWED_SQL = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
 
 
@@ -80,7 +117,7 @@ def attach(db, artifacts):
     """)
     db.execute("""
         CREATE TEMP VIEW dm_conta AS
-        SELECT c.id_conta, c.cd_produto, p.nm_produto
+        SELECT c.id_conta, c.cd_produto, c.id_artefato_produto, p.nm_produto
         FROM contas.silver_conta AS c
         LEFT JOIN produtos.silver_produto AS p
             ON p.cd_produto = c.cd_produto AND p.id_artefato = c.id_artefato_produto
@@ -94,6 +131,26 @@ def check_grain(label, rows, keys, volume):
         raise ValueError(f"{label}: esperadas {volume} linhas, encontradas {len(rows)}")
     if len(identifiers) != volume or any(None in key for key in identifiers):
         raise ValueError(f"{label}: chave nula ou duplicada")
+
+
+def check_relationships(db):
+    sources = {**OBJECTS, **SILVER_REFERENCES}
+    dates = tuple((name, "gold.auxiliar.dm_data", (field,), ("dt_data",))
+                  for name, field in CALENDAR_REFERENCES)
+    results = {}
+    for child, parent, child_keys, parent_keys in RELATIONSHIPS + dates:
+        match = " AND ".join(f"p.{pk} = c.{ck}" for ck, pk in zip(child_keys, parent_keys, strict=True))
+        count, missing = db.execute(f"""
+            SELECT COUNT(*), COUNT(*) FILTER (
+                WHERE NOT EXISTS (SELECT 1 FROM {sources[parent]} AS p WHERE {match})
+            )
+            FROM {sources[child]} AS c
+        """).fetchone()
+        label = f"{child} -> {parent}"
+        if missing:
+            raise ValueError(f"{label}: {missing} registro(s) sem referência em {', '.join(child_keys)}")
+        results[label] = count
+    return results
 
 
 def check_queries(db, volumes, sql):
@@ -127,8 +184,9 @@ def run(artifacts):
             rows = db.execute(f"SELECT {', '.join(keys)} FROM {OBJECTS[name]}").fetchall()
             check_grain(name, rows, keys, volume)
             volumes[name] = len(rows)
+        relationships = check_relationships(db)
         queries = check_queries(db, volumes, kit.decode("utf-8"))
-    return {"objetos": volumes, "consultas": queries, "sql_sha256": digest(kit)}
+    return {"objetos": volumes, "relacionamentos": relationships, "consultas": queries, "sql_sha256": digest(kit)}
 
 
 def main(argv=None):
