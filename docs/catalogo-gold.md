@@ -58,7 +58,7 @@ Com os oito snapshots dos lotes disponíveis em `artifacts`, execute na raiz:
 .\.venv\Scripts\python.exe -B scripts/verify_gold.py
 ```
 
-O comando abre os snapshots em leitura e retorna JSON com os volumes dos 19 objetos, os resultados das quatro consultas e o SHA-256 do kit. Confere chaves, totais de registros vinculados, unidades das séries e cotações das posições. `--artifacts` permite usar outro diretório de snapshots. O vínculo com cada origem está na evidência da publicação do lote correspondente.
+O comando abre os snapshots em leitura e retorna JSON com os volumes dos 19 objetos, as contagens de linhas conferidas em 29 vínculos, os resultados das quatro consultas e o SHA-256 do kit. Confere chaves, calendário, referências de cliente e publicação, moeda nos vínculos previstos, unidades das séries e cotações das posições. A verificação inclui os caminhos Silver de tipos de garantia e operações. `--artifacts` permite usar outro diretório de snapshots. O vínculo com cada origem está na evidência da publicação do lote correspondente.
 
 Para reconstruir os snapshots da versão publicada, disponibilize `ibge_states_capture.json` e `sgs_2026_s1.json` em `artifacts` e execute:
 
