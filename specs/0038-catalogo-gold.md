@@ -38,3 +38,11 @@ A conferência com `.\.venv\Scripts\python.exe -B -` comparou os oito esquemas S
 Em 21/12/2026, na base Git `b9fb6da`, `.\.venv\Scripts\python.exe -B scripts/verify_gold.py` retornou 0 nos snapshots originais e nos reconstruídos. Os relatórios coincidiram nos 19 objetos, nas quatro consultas e nos 29 vínculos. A saída `relacionamentos` registra as linhas conferidas em cada relação. São 18 verificações entre bases cadastrais, de contas, crédito e mercado e 11 verificações de datas no calendário. Tipos de garantia e operações foram conferidos pelos caminhos da Silver.
 
 Um ensaio com `.\.venv\Scripts\python.exe -B -` alterou cópias locais de teste com cinco problemas que preservavam a contagem de linhas. O verificador detectou publicação cadastral divergente, pagamento sem parcela, garantia com tipo inexistente, moeda de operação incompatível e data de operação fora do calendário. O ensaio retornou 0 e os hashes dos oito snapshots usados como referência permaneceram iguais. Autoavaliação do executor, com evidência local.
+
+## Reconciliação por registro
+
+Em 21/12/2026, na base Git `f0cff6c`, a validação das quatro consultas passou a comparar as chaves retornadas com as chaves de origem. As sete contagens de registros associados são conferidas por conta ou contrato. As cotações de cada posição são comparadas pelas séries SGS 10813 (compra) e 1 (venda) na data da posição.
+
+`.\.venv\Scripts\python.exe -B scripts/verify_gold.py` retornou 0 em `artifacts` e com `--artifacts artifacts/gold-local`. Os relatórios foram idênticos. Um ensaio com `.\.venv\Scripts\python.exe -B -` alterou apenas o SQL em memória e confirmou a rejeição de quatro desvios: titulares redistribuídos entre contas, pagamentos redistribuídos entre contratos, cotação de venda na coluna de compra e chaves de conta substituídas. Os dois primeiros desvios preservaram as somas originais. `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 testes aprovados e um skip de symlink no Windows, incluindo testes de transporte remoto simulado.
+
+Evidência local do executor. A [conferência dos resultados no Databricks após a retirada das views](0039-views-analiticas-gold.md#retirada-aprovada) continua pendente de recuperação do warehouse Free.
