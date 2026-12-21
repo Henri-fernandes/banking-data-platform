@@ -1,5 +1,7 @@
 # DATA-031 — garantias, renegociações e cobrança
 
+A publicação inicial está registrada abaixo. Os tipos de garantia seguem disponíveis em `silver.credito.tipo_garantia` após a [simplificação da Gold](0039-views-analiticas-gold.md#retirada-aprovada).
+
 O próximo lote amplia a [base de crédito publicada](0034-base-credito.md) com quatro novas bases. O recorte registra dados de origem ligados aos contratos e às parcelas já existentes. A proposta mantém os nomes curtos e os grãos por registro ou evento.
 
 | View Gold proposta | Grão e chave | Volume e campos de origem |

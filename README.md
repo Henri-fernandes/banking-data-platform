@@ -6,7 +6,7 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
-O [catálogo da Gold](docs/catalogo-gold.md) reúne os 21 objetos publicados, com grãos, chaves, volumes e um kit SQL para consulta de contas, crédito, mercado e tesouraria.
+O [catálogo da Gold](docs/catalogo-gold.md) reúne os 19 objetos publicados, com grãos, chaves, volumes e um kit SQL para consulta de contas, crédito, mercado e tesouraria.
 
 O modelo de contas usa dois grãos, conta e vínculo entre conta e cliente. Os objetos mensais do piloto foram retirados do Databricks. [Evidência da retirada](specs/0030-retirada-piloto-mensal.md)
 
@@ -20,11 +20,11 @@ A view `gold.contas.ft_movimento` está publicada no Databricks Free com 12 movi
 
 O lote de crédito está publicado no Databricks Free em `gold.credito`, com duas modalidades, seis contratos, 18 parcelas e 12 pagamentos sintéticos. As nove tabelas de origem e as quatro views foram reconciliadas com o SQLite. [Evidência da publicação de crédito](specs/0034-base-credito.md)
 
-O segundo lote em `gold.credito` publicou três tipos de garantia, seis garantias, quatro renegociações e 12 ações de cobrança sintéticas. Nove tabelas de origem e quatro views foram reconciliadas com o SQLite. [Evidência do segundo lote de crédito](specs/0035-eventos-credito.md)
+O segundo lote em `gold.credito` disponibiliza seis garantias, quatro renegociações e 12 ações de cobrança sintéticas. Os três tipos de garantia estão em `silver.credito.tipo_garantia`. [Evidência do segundo lote de crédito](specs/0035-eventos-credito.md)
 
 `gold.mercado` está publicado no Databricks Free com quatro séries públicas do Banco Central, 244 cotações de câmbio e 303 observações de juros de janeiro a junho de 2026. [Evidência da publicação de mercado](specs/0036-referencias-mercado.md)
 
-O lote de tesouraria está publicado em `gold.mercado`, com quatro instrumentos, duas carteiras, 16 operações e dez posições sintéticas. Nove tabelas de origem e quatro views foram reconciliadas com o SQLite. [Evidência de tesouraria](specs/0037-tesouraria.md)
+O lote de tesouraria disponibiliza quatro instrumentos, duas carteiras e dez posições sintéticas em `gold.mercado`. As 16 operações estão em `silver.mercado.operacao`. [Evidência de tesouraria](specs/0037-tesouraria.md)
 
 O cadastro de produtos e a primeira dimensão da Gold estão publicados no Databricks Free. `silver.cadastro.produto` contém conta corrente e poupança sintéticas. `gold.auxiliar.dm_data` foi publicado inicialmente com 90 dias e passou a cobrir os 181 dias de janeiro a junho de 2026 no lote de crédito. [Publicação inicial](specs/0023-produtos-databricks.md) · [Extensão do calendário](specs/0034-base-credito.md)
 

@@ -15,7 +15,7 @@ Registrar o consumidor, a consulta recorrente ou o limite de acesso que a view p
 
 ## Revisão do inventário existente
 
-A Gold tem uma tabela Delta de calendário e 20 views. A leitura do DDL e dos planos locais classificou 16 como projeções diretas da Silver. As outras quatro contêm junção ou filtro: `gold.contas.dm_conta`, `gold.cadastro.dm_cliente`, `gold.mercado.ft_cambio` e `gold.mercado.ft_juros`. As 16 projeções são candidatas à revisão de consumo. Sua necessidade depende dos caminhos usados por consultas, aplicações e contratos de acesso.
+Antes da retirada, a Gold tinha uma tabela Delta de calendário e 20 views. A leitura do DDL e dos planos locais classificou 16 como projeções diretas da Silver. As outras quatro contêm junção ou filtro: `gold.contas.dm_conta`, `gold.cadastro.dm_cliente`, `gold.mercado.ft_cambio` e `gold.mercado.ft_juros`. A necessidade de cada projeção depende dos caminhos usados por consultas, aplicações e contratos de acesso.
 
 ## Evidência da proposta
 
@@ -42,4 +42,10 @@ O executor `.\.venv\Scripts\python.exe -B artifacts/data035_metadata.py`, com os
 
 Cada conjunto de três menções coincide com a criação da view e com duas leituras de conferência do lote. Nenhuma dessas menções trouxe metadados de painel, job, notebook ou consulta salva no histórico retornado. A revisão cobre definições visíveis e menções literais na janela consultada. Referências dinâmicas, consultas antigas e acessos fora desse histórico continuam em aberto.
 
-As duas candidatas podem entrar em uma única entrega de simplificação após autorização para retirada. O escopo proposto inclui ajustar os planos de publicação que hoje recriam as duas views, atualizar o catálogo da Gold, confirmar os caminhos Silver `silver.credito.tipo_garantia` e `silver.mercado.operacao` e conferir o kit SQL depois da retirada.
+## Retirada aprovada
+
+Em 21/12/2026, na base Git `fb30c5a`, o responsável autorizou a retirada das duas views e o ajuste dos publicadores. A comparação local dos planos com `.\.venv\Scripts\python.exe -B -` retornou 0. A única diferença de conteúdo foi a remoção de cada view de seus destinos, DDL e resultados esperados. As fontes Silver continuam nos planos com três tipos de garantia e 16 operações. Os novos hashes são `b964be27c1ce9417b35a7fb969850d462e7e1dc30e6cccc5a786211c6466706a` para os eventos de crédito e `1a7b85f3002677b7cfe7c0f35f66b4f9d986e1120c73174670858a800cf1dd3b` para tesouraria.
+
+`.\.venv\Scripts\python.exe -B artifacts/data036_retire.py`, com os argumentos autorizados, retornou 0. Conferiu as 22 outras views visíveis, a identidade e definição das duas candidatas e suas tabelas Silver. O comando usou DELETE no Unity Catalog apenas para os dois nomes aprovados. A leitura posterior confirmou a ausência das duas views, 18 views restantes na Gold e os mesmos metadados de `silver.credito.tipo_garantia` e `silver.mercado.operacao`. O warehouse ficou `STOPPED`. [Endpoint do Unity Catalog](https://docs.databricks.com/api/workspace/tables/delete)
+
+O kit retornou os mesmos quatro volumes no SQLite. A reexecução remota do SQL foi recusada pelo warehouse antes de criar uma declaração. A conferência alternativa `.\.venv\Scripts\python.exe -B artifacts/data036_kit_metadata.py` retornou 0 e confirmou a existência e as definições das 17 views referenciadas pelo kit no Databricks. O verificador local retornou 0 com 118 testes aprovados e um skip de symlink no Windows. Evidências sanitizadas ficaram em `artifacts/data036-retirement.json`, `artifacts/data036-kit.json` e `artifacts/data036-kit-metadata.json`. A próxima conferência remota de resultados depende de o warehouse voltar a aceitar SQL.

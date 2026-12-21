@@ -1,5 +1,7 @@
 # DATA-033 — bases de tesouraria
 
+A publicação inicial está registrada abaixo. As operações seguem disponíveis em `silver.mercado.operacao` após a [simplificação da Gold](0039-views-analiticas-gold.md#retirada-aprovada).
+
 O próximo lote propõe quatro bases em `gold.mercado`: instrumentos, carteiras, operações e posições informadas. O domínio já conta com [câmbio e juros públicos do Banco Central](0036-referencias-mercado.md) e com datas até junho de 2026. As novas fontes são quatro CSVs sintéticos de tesouraria, com eventos e posições de abril a junho.
 
 | View proposta | Grão e chave | Volume e principais campos |

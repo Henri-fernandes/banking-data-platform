@@ -1,6 +1,6 @@
 # Catálogo da Gold
 
-O catálogo reúne os 21 objetos Gold publicados e conferidos no Databricks Free. Os volumes abaixo correspondem aos lotes registrados nas evidências. O [kit SQL de consulta](../sql/databricks/016_gold_consultas.sql) contém quatro SELECTs para conferir contas, contratos, séries de mercado e posições de tesouraria.
+O catálogo reúne os 19 objetos Gold publicados no Databricks Free, uma tabela Delta e 18 views. Os volumes abaixo correspondem aos lotes registrados nas evidências. O [kit SQL de consulta](../sql/databricks/016_gold_consultas.sql) contém quatro SELECTs para conferir contas, contratos, séries de mercado e posições de tesouraria.
 
 As quatro consultas do kit ficam versionadas em SQL. A criação de novas views depende de um uso recorrente ou de um contrato de acesso definido. [Decisão sobre o kit e a revisão das views](../specs/0039-views-analiticas-gold.md)
 
@@ -25,7 +25,6 @@ O calendário vai de 01/01 a 30/06/2026. Contas, produtos e clientes são sinté
 | `gold.credito.ft_contrato` | Um contrato | `id_contrato` | 6 |
 | `gold.credito.ft_parcela` | Uma parcela prevista | `id_parcela` | 18 |
 | `gold.credito.ft_pagamento` | Um pagamento informado | `id_pagamento` | 12 |
-| `gold.credito.dm_tipo_garantia` | Um tipo de garantia | `cd_tipo_garantia` | 3 |
 | `gold.credito.ft_garantia` | Uma garantia registrada | `id_garantia` | 6 |
 | `gold.credito.ft_renegociacao` | Uma renegociação informada | `id_renegociacao` | 4 |
 | `gold.credito.ft_cobranca` | Uma ação de cobrança | `id_cobranca` | 12 |
@@ -41,11 +40,12 @@ Os dois lotes são sintéticos. Modalidade, cadastro do cliente e publicação i
 | `gold.mercado.ft_juros` | Uma observação de juros por série e data | `cd_serie`, `dt_referencia` | 303 |
 | `gold.mercado.dm_instrumento` | Um instrumento | `id_instrumento` | 4 |
 | `gold.mercado.dm_carteira` | Uma carteira | `id_carteira` | 2 |
-| `gold.mercado.ft_operacao` | Uma operação de tesouraria | `id_operacao` | 16 |
 | `gold.mercado.ft_posicao` | Uma posição informada por carteira, instrumento e data | `id_carteira`, `id_instrumento`, `dt_posicao` | 10 |
 
 As séries do BCB preservam a unidade em `dm_serie`: BRL por USD, percentual ao dia e percentual ao ano. Cada observação referencia uma série pelo código SGS. Operações e posições são sintéticas e referenciam as dimensões de carteira e instrumento. A consulta de posições mostra as cotações públicas de compra e venda em colunas separadas, pela data da posição. [Séries públicas](../specs/0036-referencias-mercado.md) · [Tesouraria](../specs/0037-tesouraria.md)
 
 ## Acesso e conferência
+
+As três linhas de tipos de garantia e as 16 operações de tesouraria estão disponíveis em `silver.credito.tipo_garantia` e `silver.mercado.operacao` para identidades autorizadas nessa camada. [Retirada das projeções Gold](../specs/0039-views-analiticas-gold.md#retirada-aprovada)
 
 As evidências registram o acesso do responsável no Databricks Free. O kit usa a identidade e as permissões já disponíveis no workspace. O acesso do Friedman e de outros consumidores depende do contrato de consumo e das permissões aprovadas para cada identidade. Os quatro SELECTs foram conferidos no Databricks Free e os resultados corresponderam aos lotes locais em SQLite. [Escopo e verificação das consultas](../specs/0038-catalogo-gold.md)
