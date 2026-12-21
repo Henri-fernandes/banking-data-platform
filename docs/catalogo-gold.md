@@ -49,3 +49,13 @@ As séries do BCB preservam a unidade em `dm_serie`: BRL por USD, percentual ao 
 As três linhas de tipos de garantia e as 16 operações de tesouraria estão disponíveis em `silver.credito.tipo_garantia` e `silver.mercado.operacao` para identidades autorizadas nessa camada. [Retirada das projeções Gold](../specs/0039-views-analiticas-gold.md#retirada-aprovada)
 
 As evidências registram o acesso do responsável no Databricks Free. O kit usa a identidade e as permissões já disponíveis no workspace. O acesso do Friedman e de outros consumidores depende do contrato de consumo e das permissões aprovadas para cada identidade. Os quatro SELECTs foram conferidos no Databricks Free e os resultados corresponderam aos lotes locais em SQLite. [Escopo e verificação das consultas](../specs/0038-catalogo-gold.md)
+
+## Verificação local
+
+Com os oito snapshots dos lotes disponíveis em `artifacts`, execute na raiz:
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/verify_gold.py
+```
+
+O comando abre os snapshots em leitura e retorna JSON com os volumes dos 19 objetos, os resultados das quatro consultas e o SHA-256 do kit. Confere chaves, totais de registros vinculados, unidades das séries e cotações das posições. `--artifacts` permite usar outro diretório de snapshots. O vínculo com cada origem está na evidência da publicação do lote correspondente.
