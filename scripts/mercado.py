@@ -53,7 +53,7 @@ def download(code):
     return body.hex()
 
 
-def preparar(snapshot):
+def preparar(snapshot, calendario_db=credito.DATABASE):
     processed = {key: [] for key in ("raw_sgs", "bronze_serie", "bronze_observacao", "silver_serie", "silver_observacao")}
     stamp = snapshot["dt_captura"]
     if date.fromisoformat(stamp).isoformat() != stamp or set(snapshot["payloads"]) != SERIES.keys():
@@ -103,7 +103,7 @@ def preparar(snapshot):
     if date_sets["1"] != date_sets["10813"]:
         raise ValueError("datas de compra e venda divergentes")
     calendar = list(calendario(*PERIODO))
-    with closing(sqlite3.connect(credito.DATABASE.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+    with closing(sqlite3.connect(calendario_db.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         if db.execute("SELECT * FROM dm_data ORDER BY dt_data").fetchall() != calendar:
             raise ValueError("calendário SQLite difere da referência publicada")
     views = {"dm_serie": processed["silver_serie"]}
