@@ -22,6 +22,8 @@ O lote de crédito está publicado no Databricks Free em `gold.credito`, com dua
 
 O segundo lote em `gold.credito` disponibiliza seis garantias, quatro renegociações e 12 ações de cobrança sintéticas. Os três tipos de garantia estão em `silver.credito.tipo_garantia`. [Evidência do segundo lote de crédito](specs/0035-eventos-credito.md)
 
+A originação de crédito está disponível em SQLite local, com 12 propostas sintéticas, 13 decisões registradas e seis vínculos com contratos. [Carga e verificação](specs/0040-originacao-credito.md#carga-local)
+
 `gold.mercado` está publicado no Databricks Free com quatro séries públicas do Banco Central, 244 cotações de câmbio e 303 observações de juros de janeiro a junho de 2026. [Evidência da publicação de mercado](specs/0036-referencias-mercado.md)
 
 O lote de tesouraria disponibiliza quatro instrumentos, duas carteiras e dez posições sintéticas em `gold.mercado`. As 16 operações estão em `silver.mercado.operacao`. [Evidência de tesouraria](specs/0037-tesouraria.md)

@@ -1,6 +1,6 @@
 # DATA-036 — originação de crédito
 
-Proposta para revisão do responsável, em 21/12/2026. Os lotes de crédito começam no contrato e permitem acompanhar parcelas, pagamentos, garantias, renegociações e cobranças. Este lote acrescentaria a etapa anterior, com propostas, decisões registradas e os vínculos com os contratos já publicados. [Base de crédito](0034-base-credito.md) · [Eventos de crédito](0035-eventos-credito.md)
+Proposta de 21/12/2026, aprovada para implementação local em 22/12/2026. Os lotes de crédito começam no contrato e permitem acompanhar parcelas, pagamentos, garantias, renegociações e cobranças. Este lote acrescenta a etapa anterior, com propostas, decisões registradas e os vínculos com os contratos já publicados. [Base de crédito](0034-base-credito.md) · [Eventos de crédito](0035-eventos-credito.md)
 
 ## Recorte e fontes
 
@@ -25,10 +25,22 @@ O valor solicitado vem do CSV e tem significado próprio. O valor contratado con
 
 O desenho usa `raw.ingestao.credito_originacao` para os três originais e replica os três nomes de negócio nos schemas `bronze.credito` e `silver.credito`. RAW preserva bytes e hash. Bronze registra os dados de origem com artefato e número do registro. Silver mantém essa linhagem nos registros tipados e validados. [Convenção de nomes](../docs/decisions/0001-layer-catalog-naming.md)
 
-A primeira etapa após aprovação é preparar os CSVs, o DDL SQLite e o carregador em `fixtures/credito_originacao/`, `sql/local/` e `scripts/`. A prova local deve comparar o conteúdo, executar replay e induzir falhas de chave, cronologia e referência. As consultas de exploração podem usar as bases Silver. A decisão sobre novos objetos Gold depende de um consumidor ou contrato de acesso identificado.
+A etapa local usa [CSVs](../fixtures/credito_originacao/), [DDL SQLite](../sql/local/011_credito_originacao.sql) e [carregador](../scripts/credito_originacao.py). As consultas de exploração podem usar as bases Silver. A decisão sobre novos objetos Gold depende de um consumidor ou contrato de acesso identificado.
 
 Uma publicação futura no Databricks depende de autorização própria e do warehouse Free disponível. O plano deve listar os destinos RAW, Bronze e Silver e verificar as permissões existentes antes de executar. Grants de consumo e integração com o Friedman são decisões de escopo próprio. [Responsabilidades e acesso](../docs/architecture.md#responsabilidades-e-integração)
 
 ## Conferência da proposta
 
-Em 21/12/2026, na base Git `b79c239`, `.\.venv\Scripts\python.exe -B -` retornou 0 ao ler os snapshots existentes. Os seis contratos encontram cliente na mesma publicação e modalidade cadastrada. Para cada contrato, a simulação encontrou no calendário uma data dois dias antes e outra um dia antes da contratação, demonstrando espaço para os eventos de origem. O ensaio cobre PF e PJ e comprova a viabilidade dos vínculos locais. As datas da simulação não foram gravadas. A implementação do lote aguarda a revisão da proposta.
+Em 21/12/2026, na base Git `b79c239`, `.\.venv\Scripts\python.exe -B -` retornou 0 ao ler os snapshots existentes. Os seis contratos encontram cliente na mesma publicação e modalidade cadastrada. Para cada contrato, a simulação encontrou no calendário uma data dois dias antes e outra um dia antes da contratação, demonstrando espaço para os eventos de origem. O ensaio cobre PF e PJ e comprova a viabilidade dos vínculos locais.
+
+## Carga local
+
+Em 22/12/2026, na base Git `80b7050`, o comando abaixo retornou 0 na carga e no replay. Ele usa os snapshots de crédito e de clientes em leitura e gera `artifacts/credito_originacao.sqlite3` com sete tabelas e três arquivos de origem preservados. As três tabelas tipadas usam os nomes locais `silver_proposta`, `silver_decisao` e `silver_proposta_contrato`.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/credito_originacao.py
+```
+
+`--credito-db`, `--clientes-db` e `--database` selecionam os arquivos de referência e o destino. No exemplo sintético, `PROP-001` foi recusada em 10/03 e aprovada em 11/03. A decisão de 11/03 é a ligada a `CTR-001`. Cada decisão permanece consultável separadamente.
+
+`.\.venv\Scripts\python.exe -B -` retornou 0 em banco temporário. Conferiu conteúdo RAW, 12 propostas, 13 decisões, seis vínculos, duas propostas com mais de uma decisão, uma sem decisão e seis sem contrato. Recusou nove entradas inválidas, incluindo duplicidade, precisão excessiva, cronologia, publicação, decisão de outra proposta e divergência com o contrato. O replay deixou os bytes do destino estáveis e recusou um destino alterado. Os hashes das duas referências foram preservados. A suíte `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip de symlink no Windows. Autoavaliação do executor. A publicação no Databricks aguarda autorização e execução própria.
