@@ -1,6 +1,7 @@
 """Reconstrói e confere os oito snapshots locais da Gold em um diretório novo."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import csv
 import json
@@ -26,19 +27,40 @@ CAPTURES = {
     "ibge_states_capture.json": "e6824f43d8865ca961513a8e453c00b4aea9d248f985bc05360561e825a03b42",
     "sgs_2026_s1.json": "b7a190c5e16c4717e4ad778eebf5816690e7cea69e1c301bd6d7f93d629230d7",
 }
+IBGE_CAPTURED_AT = "2026-12-10T20:20:22.421356+00:00"
+SGS_CAPTURE_DATE = "2026-12-17"
+
+
+def checked_capture(name, payload):
+    if geography.digest(payload) != CAPTURES[name]:
+        raise ValueError(f"captura difere do recorte publicado: {name}")
+    return mercado.decode(payload)
 
 
 def frozen_captures(directory):
     snapshots = {}
-    for name, expected in CAPTURES.items():
+    for name in CAPTURES:
         path = directory / name
         if not path.is_file():
             raise ValueError(f"captura publicada ausente: {name}")
-        payload = path.read_bytes()
-        if geography.digest(payload) != expected:
-            raise ValueError(f"captura difere do recorte publicado: {name}")
-        snapshots[name] = mercado.decode(payload)
+        snapshots[name] = checked_capture(name, path.read_bytes())
     return snapshots
+
+
+def recover_captures():
+    received = geography.fetch_states()
+    ibge = geography.make_capture(geography.capture_payload(received), IBGE_CAPTURED_AT)
+    with ThreadPoolExecutor(max_workers=len(mercado.SERIES)) as pool:
+        payloads = dict(zip(mercado.SERIES, pool.map(mercado.download, mercado.SERIES), strict=True))
+    envelopes = {
+        "ibge_states_capture.json": ibge,
+        "sgs_2026_s1.json": {"dt_captura": SGS_CAPTURE_DATE, "payloads": payloads},
+    }
+    # As datas históricas só são aceitas quando os envelopes completos têm os hashes publicados.
+    return {
+        name: checked_capture(name, (json.dumps(envelope, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        for name, envelope in envelopes.items()
+    }
 
 
 def fixtures(directory, fields):
@@ -66,11 +88,11 @@ def build(directory, captures):
     tesouraria.carregar(directory / "tesouraria.sqlite3", fixtures(tesouraria.FIXTURES, tesouraria.FIELDS), base_credito)
 
 
-def prepare(output, capture_dir):
+def prepare(output, capture_dir, *, public_sources=False):
     output = output.resolve()
     if output.exists():
         raise ValueError(f"o diretório de saída já existe: {output}")
-    captures = frozen_captures(capture_dir)
+    captures = recover_captures() if public_sources else frozen_captures(capture_dir)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".gold-", dir=output.parent) as tmp:
         staged = Path(tmp) / "snapshots"
@@ -84,10 +106,12 @@ def prepare(output, capture_dir):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ARTIFACTS / "gold-local")
-    parser.add_argument("--capture-dir", type=Path, default=ARTIFACTS)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--capture-dir", type=Path, default=ARTIFACTS, help="diretório das capturas locais")
+    source.add_argument("--public-sources", action="store_true", help="recupera o recorte fixo nas APIs públicas")
     args = parser.parse_args(argv)
     try:
-        report = prepare(args.output_dir, args.capture_dir)
+        report = prepare(args.output_dir, args.capture_dir, public_sources=args.public_sources)
     except (OSError, ValueError, KeyError, IndexError, TypeError, csv.Error, sqlite3.Error) as exc:
         print(f"Preparação Gold: {exc}", file=sys.stderr)
         return 1

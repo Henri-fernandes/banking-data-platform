@@ -73,6 +73,14 @@ Para reconstruir os snapshots da versão publicada, disponibilize `ibge_states_c
 
 O primeiro comando usa as capturas congeladas e os fixtures do repositório. Ele publica `artifacts/gold-local` depois que a conferência passa. `--capture-dir` aponta para outra cópia das capturas e `--output-dir` escolhe um diretório de saída ainda inexistente. Os dois comandos funcionam offline. [Evidência da reconstrução](../specs/0038-catalogo-gold.md#reconstrução-local)
 
+Em um clone novo, use as APIs públicas para recuperar o recorte do lote.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/prepare_gold.py --public-sources
+```
+
+O modo consulta a referência de UFs do IBGE e as séries 1, 10813, 11 e 432 do Banco Central de janeiro a junho de 2026. Ele reconstrói os envelopes em memória com as datas históricas de captura e exige correspondência com os hashes publicados. Uma resposta alterada ou uma fonte indisponível interrompe a preparação antes de publicar os snapshots. O modo padrão continua offline. [API de UFs do IBGE](https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=id) · [Séries SGS do lote](../metadata/sgs.v1.json)
+
 ## Exportação em CSV
 
 Com os snapshots em `artifacts`, execute na raiz do projeto.
