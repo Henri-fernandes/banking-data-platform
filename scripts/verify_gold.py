@@ -114,12 +114,16 @@ def attach(db, artifacts):
         db.execute(f"ATTACH DATABASE ? AS {alias}", (path.resolve().as_uri() + "?mode=ro",))
     db.execute(f"""
         CREATE TEMP VIEW dm_cliente AS
-        SELECT customer_id AS id_cliente, customer_type AS tp_cliente, release_id AS id_publicacao
+        SELECT customer_id AS id_cliente, customer_type AS tp_cliente, state_id AS cd_uf,
+               state_code AS sg_uf, state_name AS nm_uf, region_id AS cd_regiao,
+               region_name AS nm_regiao, release_id AS id_publicacao, reference_date AS dt_referencia,
+               revision AS nr_revisao, customer_artifact_id AS id_artefato_cliente,
+               state_artifact_id AS id_artefato_uf
         FROM clientes.silver_customer_geography WHERE release_id = '{PUBLICACAO}'
     """)
     db.execute("""
         CREATE TEMP VIEW dm_conta AS
-        SELECT c.id_conta, c.cd_produto, c.id_artefato_produto, p.nm_produto
+        SELECT c.id_conta, c.cd_produto, p.nm_produto, p.cd_categoria, c.id_artefato, c.id_artefato_produto
         FROM contas.silver_conta AS c
         LEFT JOIN produtos.silver_produto AS p
             ON p.cd_produto = c.cd_produto AND p.id_artefato = c.id_artefato_produto
@@ -210,20 +214,24 @@ def check_queries(db, volumes, sql):
     return results
 
 
-def run(artifacts):
-    contracts = catalog_contract(CATALOG.read_text(encoding="utf-8"))
+def check_snapshot(db, contracts):
     kit = KIT.read_bytes()
     volumes = {}
+    for name, (keys, volume) in contracts.items():
+        rows = db.execute(f"SELECT {', '.join(keys)} FROM {OBJECTS[name]}").fetchall()
+        check_grain(name, rows, keys, volume)
+        volumes[name] = len(rows)
+    relationships = check_relationships(db)
+    queries = check_queries(db, volumes, kit.decode("utf-8"))
+    return {"objetos": volumes, "relacionamentos": relationships, "consultas": queries, "sql_sha256": digest(kit)}
+
+
+def run(artifacts):
+    contracts = catalog_contract(CATALOG.read_text(encoding="utf-8"))
     with closing(sqlite3.connect(":memory:", uri=True)) as db:
         db.row_factory = sqlite3.Row
         attach(db, artifacts)
-        for name, (keys, volume) in contracts.items():
-            rows = db.execute(f"SELECT {', '.join(keys)} FROM {OBJECTS[name]}").fetchall()
-            check_grain(name, rows, keys, volume)
-            volumes[name] = len(rows)
-        relationships = check_relationships(db)
-        queries = check_queries(db, volumes, kit.decode("utf-8"))
-    return {"objetos": volumes, "relacionamentos": relationships, "consultas": queries, "sql_sha256": digest(kit)}
+        return check_snapshot(db, contracts)
 
 
 def main(argv=None):
