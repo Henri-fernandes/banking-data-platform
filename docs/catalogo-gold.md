@@ -114,3 +114,5 @@ ORDER BY c.id_conta, t.id_cliente;
 ```
 
 O banco aplica as chaves primárias do lote. As datas ISO e os decimais permanecem como texto para preservar os valores dos snapshots, e as colunas inteiras continuam numéricas. Antes de publicar, o comando compara o conteúdo e os resultados das quatro consultas do kit com os snapshots. `--artifacts` e `--output` também funcionam neste formato.
+
+Use `--with-originacao` com `--format sqlite` para gerar um arquivo separado que inclui as três tabelas locais de propostas, decisões e vínculos com contratos. [Pacote local com originação](../specs/0040-originacao-credito.md#consulta-em-um-único-sqlite)
