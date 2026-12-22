@@ -66,3 +66,30 @@ Em 22/12/2026, na base Git `5c8afab`, o responsável autorizou o uso do OAuth pe
 A conferência com `.\.venv\Scripts\python.exe -B -` retornou 1. Consultou os sete destinos no Unity Catalog antes e depois da tentativa de partida. A API do warehouse recusou a partida com `Cannot create the resource, please try again later`. O estado permaneceu `STOPPED`, com zero declarações SQL e zero destinos presentes antes e depois. A causa da recusa permanece indeterminada.
 
 Os relatórios sanitizados ficaram em `artifacts/databricks_credito_originacao_report.json` e `artifacts/databricks_credito_originacao_retry.json`. A publicação continua pendente de o warehouse Free aceitar a partida e o SQL. A próxima execução deve repetir a conferência dos destinos e usar o plano revisado. O lote SQLite está disponível para consulta local.
+
+## Consultas locais
+
+O [kit SQL](../sql/local/012_originacao_consultas.sql) lê dois arquivos SQLite. A primeira consulta mostra o histórico por proposta e decisão, incluindo uma linha com decisão nula para cada proposta sem decisão. A segunda mostra os seis contratos vinculados, a decisão escolhida na origem e os valores solicitados e contratados.
+
+Para executar o kit na raiz do projeto com os snapshots padrão:
+
+```powershell
+@'
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+
+lote = Path("artifacts/credito_originacao.sqlite3").resolve()
+base = Path("artifacts/credito.sqlite3").resolve()
+kit = Path("sql/local/012_originacao_consultas.sql").read_text(encoding="utf-8")
+with closing(sqlite3.connect(lote.as_uri() + "?mode=ro", uri=True)) as db:
+    db.execute("ATTACH DATABASE ? AS credito", (base.as_uri() + "?mode=ro",))
+    for sql in (part for part in kit.split(";") if part.strip()):
+        result = db.execute(sql)
+        print(" | ".join(col[0] for col in result.description))
+        for row in result:
+            print(row)
+'@ | .\.venv\Scripts\python.exe -B -
+```
+
+Em 22/12/2026, na base Git `06ca4ea`, `.\.venv\Scripts\python.exe -B -` retornou 0. Em leitura, conferiu 14 linhas no histórico, incluindo as 13 decisões e a proposta sem decisão. Confirmou seis decisões vinculadas e seis contratos na segunda consulta. A recusa anterior da `PROP-001` ficou no histórico e só a decisão seguinte apareceu vinculada. A proposta `PROP-009` demonstrou aprovação sem vínculo. Os dois snapshots permaneceram idênticos byte a byte. Evidência local do executor.
