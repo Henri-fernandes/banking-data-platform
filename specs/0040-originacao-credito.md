@@ -58,3 +58,11 @@ O comando retornou 0 e gravou `artifacts/databricks_credito_originacao_plan.json
 `.\.venv\Scripts\python.exe -B -` retornou 0 com cliente simulado. Conferiu as sete criações, as sete cargas, a retomada após a primeira criação e o replay sem escritas. Cinco situações bloquearam a carga antes de escrever: cliente ausente, calendário apenas até março, contrato divergente, schema ausente e conteúdo divergente em destino existente. `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 aprovações e um skip de symlink no Windows.
 
 O ensaio cobre o fluxo local e o protocolo simulado. A execução das declarações no Databricks, a disponibilidade do warehouse Free e as permissões reais ficam para a publicação autorizada. A retomada pressupõe um escritor e reconciliação dos destinos já gravados.
+
+## Tentativa autorizada de publicação
+
+Em 22/12/2026, na base Git `5c8afab`, o responsável autorizou o uso do OAuth pessoal e do warehouse Free existentes para publicar as sete tabelas. `.\.venv\Scripts\python.exe -B scripts/databricks_credito_originacao.py --execute`, com os argumentos locais autorizados e o hash revisado, retornou 1. O warehouse começou e terminou em `STOPPED`. A tentativa terminou antes de obter um ID de declaração SQL e registrou zero escritas.
+
+A conferência com `.\.venv\Scripts\python.exe -B -` retornou 1. Consultou os sete destinos no Unity Catalog antes e depois da tentativa de partida. A API do warehouse recusou a partida com `Cannot create the resource, please try again later`. O estado permaneceu `STOPPED`, com zero declarações SQL e zero destinos presentes antes e depois. A causa da recusa permanece indeterminada.
+
+Os relatórios sanitizados ficaram em `artifacts/databricks_credito_originacao_report.json` e `artifacts/databricks_credito_originacao_retry.json`. A publicação continua pendente de o warehouse Free aceitar a partida e o SQL. A próxima execução deve repetir a conferência dos destinos e usar o plano revisado. O lote SQLite está disponível para consulta local.
