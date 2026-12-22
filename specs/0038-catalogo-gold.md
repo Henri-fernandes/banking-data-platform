@@ -52,3 +52,9 @@ Evidência local do executor. A [conferência dos resultados no Databricks após
 Em 21/12/2026, na base Git `169a2a7`, a documentação passou a incluir o [dicionário](../docs/dicionario-gold.md) dos 19 objetos da Gold e das duas referências na Silver. Ele registra colunas em ordem de projeção, tipos SQL, significado e origem direta das views. Os grãos, as chaves e os volumes estão no [catálogo](../docs/catalogo-gold.md).
 
 A conferência local com `.\.venv\Scripts\python.exe -B -` retornou 0. Comparou nome, ordem e tipo das 136 colunas com os SQLs versionados e os planos de publicação de crédito, eventos de crédito, mercado e tesouraria. Também conferiu a cobertura do inventário e os destinos dos links relativos. Essa verificação do executor cobre a documentação e o esquema versionado. A conferência do metadado atual no workspace permanece sujeita às condições operacionais do Databricks.
+
+## Exportação dos snapshots
+
+Em 21/12/2026, na base Git `b100d6e`, `.\.venv\Scripts\python.exe -B scripts/export_gold.py` retornou 0 e gravou `artifacts/gold-csv.zip`, ignorado pelo Git. O ZIP contém 21 CSVs e 1.148 linhas de dados. As bases Gold e as duas referências Silver são exportadas pela mesma conexão SQLite usada para validar a origem. O manifesto vincula os arquivos aos objetos e registra volumes, hashes e o relatório de validação.
+
+O ensaio com `.\.venv\Scripts\python.exe -B -` retornou 0. Os ZIPs obtidos dos snapshots originais e reconstruídos coincidiram byte a byte neste ambiente. Cabeçalhos, volumes e hashes dos 21 CSVs foram conferidos e os 16 snapshots de entrada permaneceram intactos. Destino existente, snapshot ausente, falha após escrita parcial e colisão na publicação foram recusados. A suíte local `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 testes aprovados e um skip de symlink no Windows. A evidência do executor cobre a exportação local e preserva a pendência de nova conferência SQL no Databricks Free.

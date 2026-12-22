@@ -72,3 +72,15 @@ Para reconstruir os snapshots da versão publicada, disponibilize `ibge_states_c
 ```
 
 O primeiro comando usa as capturas congeladas e os fixtures do repositório. Ele publica `artifacts/gold-local` depois que a conferência passa. `--capture-dir` aponta para outra cópia das capturas e `--output-dir` escolhe um diretório de saída ainda inexistente. Os dois comandos funcionam offline. [Evidência da reconstrução](../specs/0038-catalogo-gold.md#reconstrução-local)
+
+## Exportação em CSV
+
+Com os snapshots em `artifacts`, execute na raiz do projeto.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/export_gold.py
+```
+
+O comando gera `artifacts/gold-csv.zip` com os 19 objetos Gold e as duas referências Silver. Os caminhos no ZIP seguem `catalogo/schema/objeto.csv`. Cada CSV tem cabeçalho, codificação UTF-8, separador vírgula e linhas ordenadas pela chave do lote. As datas e os decimais preservam a representação dos snapshots. Campos nulos são gravados como células vazias. Ao importar em uma planilha, use o [dicionário](dicionario-gold.md) para escolher os tipos, especialmente para códigos e valores decimais.
+
+O `manifesto.json` registra o objeto, o caminho, o volume e o SHA-256 de cada CSV, além do relatório de validação dos snapshots. `--artifacts` permite exportar os snapshots de outro diretório. `--output` indica outro arquivo novo. A publicação requer um sistema de arquivos com suporte a hard links, como NTFS. A exportação funciona offline e fica em `artifacts` por padrão.
