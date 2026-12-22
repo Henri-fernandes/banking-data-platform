@@ -95,3 +95,13 @@ with closing(sqlite3.connect(lote.as_uri() + "?mode=ro", uri=True)) as db:
 ```
 
 Em 22/12/2026, na base Git `06ca4ea`, `.\.venv\Scripts\python.exe -B -` retornou 0. Em leitura, conferiu 14 linhas no histórico, incluindo as 13 decisões e a proposta sem decisão. Confirmou seis decisões vinculadas e seis contratos na segunda consulta. A recusa anterior da `PROP-001` ficou no histórico e só a decisão seguinte apareceu vinculada. A proposta `PROP-009` demonstrou aprovação sem vínculo. Os dois snapshots permaneceram idênticos byte a byte. Evidência local do executor.
+
+## Consulta em um único SQLite
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/export_gold.py --format sqlite --with-originacao
+```
+
+O comando produz `artifacts/gold-originacao.sqlite3` com as 21 bases do pacote padrão e as três tabelas locais de originação. Ele reconstrói a originação a partir dos CSVs versionados e do cadastro e crédito do mesmo diretório de snapshots. `--artifacts` indica outro diretório de entrada. As três tabelas usam os nomes completos entre aspas duplas, por exemplo `"silver.credito.decisao"`. O arquivo é destinado a consultas locais.
+
+Em 22/12/2026, na base Git `43a2927`, o comando retornou 0 com 24 tabelas e 1.179 linhas. Conferiu o conteúdo de cada tabela e as seis consultas dos kits Gold e originação antes da publicação. `.\.venv\Scripts\python.exe -B -` retornou 0 ao reproduzir o pacote em `artifacts/gold-local`, que não tem um SQLite de originação. Também comparou os formatos padrão byte a byte, conferiu a junção com `CTR-001` e recusou entrada ausente e combinação com CSV. `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 testes aprovados e um skip de symlink no Windows. Evidência do executor.
