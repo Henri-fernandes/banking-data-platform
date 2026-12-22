@@ -24,6 +24,8 @@ O segundo lote em `gold.credito` disponibiliza seis garantias, quatro renegocia�
 
 A originação de crédito está disponível em SQLite local, com 12 propostas sintéticas, 13 decisões registradas e seis vínculos com contratos. [Carga e verificação](specs/0040-originacao-credito.md#carga-local)
 
+O lote local de recebimentos concilia 10 recebimentos sintéticos e 12 alocações com os pagamentos por parcela. [Carga e verificação](specs/0041-recebimentos-credito.md#carga-local)
+
 `gold.mercado` está publicado no Databricks Free com quatro séries públicas do Banco Central, 244 cotações de câmbio e 303 observações de juros de janeiro a junho de 2026. [Evidência da publicação de mercado](specs/0036-referencias-mercado.md)
 
 O lote de tesouraria disponibiliza quatro instrumentos, duas carteiras e dez posições sintéticas em `gold.mercado`. As 16 operações estão em `silver.mercado.operacao`. [Evidência de tesouraria](specs/0037-tesouraria.md)

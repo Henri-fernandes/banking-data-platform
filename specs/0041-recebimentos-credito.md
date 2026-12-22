@@ -1,6 +1,6 @@
 # DATA-037 — recebimentos e alocações de crédito
 
-Proposta de 22/12/2026 para revisão. A [base de crédito](0034-base-credito.md) registra pagamentos por parcela. O lote proposto acrescenta a identificação do recebimento original e o vínculo com os pagamentos registrados. Isso permite consultar um único recebimento associado a mais de uma parcela ou a mais de um lançamento da mesma parcela.
+Proposta de 22/12/2026, aprovada para implementação local. A [base de crédito](0034-base-credito.md) registra pagamentos por parcela. O lote acrescenta a identificação do recebimento original e o vínculo com os pagamentos registrados. Isso permite consultar um único recebimento associado a mais de uma parcela ou a mais de um lançamento da mesma parcela.
 
 ## Fonte e recorte
 
@@ -23,8 +23,18 @@ Distribuição automática, recebimentos ainda sem alocação, estornos, saldos 
 
 ## Etapas e acesso
 
-Após aprovação, a primeira entrega prepara os CSVs em `fixtures/credito_recebimento/`, um DDL SQLite e um carregador local. A prova compara valores e referências, executa replay e confere a preservação do lote existente. O desenho reserva `raw.ingestao.credito_recebimento` para os dois originais e os nomes `recebimento` e `alocacao` em Bronze e Silver. Publicação no Databricks e suas permissões ficam para escopo autorizado. A consulta pode usar a Silver, com novas projeções Gold condicionadas a um consumo definido. [Arquitetura](../docs/architecture.md#responsabilidades-e-integração)
+A entrega usa [CSVs](../fixtures/credito_recebimento/), [DDL SQLite](../sql/local/013_credito_recebimento.sql) e [carregador](../scripts/credito_recebimento.py). O desenho reserva `raw.ingestao.credito_recebimento` para os dois originais e os nomes `recebimento` e `alocacao` em Bronze e Silver. Publicação no Databricks e suas permissões ficam para escopo autorizado. A consulta pode usar a Silver, com novas projeções Gold condicionadas a um consumo definido. [Arquitetura](../docs/architecture.md#responsabilidades-e-integração)
 
 ## Evidência da proposta
 
 Em 22/12/2026, na base Git `1e467c4`, `.\.venv\Scripts\python.exe -B -` retornou 0 ao consultar o SQLite de crédito em leitura. Os 12 pagamentos encontraram parcela, contrato com a mesma moeda e calendário. A simulação dos dois agrupamentos e dos oito recebimentos individuais conciliou 10 recebimentos, 12 alocações e R$ 9.500,00 em ambos os grãos. A simulação verificou a viabilidade da proposta, com dados permanentes ainda sujeitos à aprovação do lote.
+
+## Carga local
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/credito_recebimento.py
+```
+
+Em 22/12/2026, na base Git `9fccf65`, o comando retornou 0 na carga e no replay. Gerou `artifacts/credito_recebimento.sqlite3` com cinco tabelas, incluindo `silver_recebimento` e `silver_alocacao`. Os pagamentos de referência vêm de `artifacts/credito.sqlite3`, aberto em leitura. `--credito-db` e `--database` selecionam a referência e o destino.
+
+`.\.venv\Scripts\python.exe -B -` retornou 0 em banco temporário. Conferiu os dois originais em RAW, R$ 9.500,00 em 10 recebimentos, os 12 vínculos e os dois casos com múltiplas alocações. Recusou nove entradas inválidas, incluindo diferença de um centavo, vínculo ausente, duplicidade, moeda e data incompatíveis. A reexecução reproduziu os bytes do banco e recusou um replay divergente. A base de crédito permaneceu idêntica byte a byte. `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 testes aprovados e um skip de symlink no Windows. Evidência local do executor. O plano Databricks fica para uma etapa própria.
