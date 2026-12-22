@@ -46,3 +46,9 @@ Em 21/12/2026, na base Git `f0cff6c`, a validação das quatro consultas passou 
 `.\.venv\Scripts\python.exe -B scripts/verify_gold.py` retornou 0 em `artifacts` e com `--artifacts artifacts/gold-local`. Os relatórios foram idênticos. Um ensaio com `.\.venv\Scripts\python.exe -B -` alterou apenas o SQL em memória e confirmou a rejeição de quatro desvios: titulares redistribuídos entre contas, pagamentos redistribuídos entre contratos, cotação de venda na coluna de compra e chaves de conta substituídas. Os dois primeiros desvios preservaram as somas originais. `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 testes aprovados e um skip de symlink no Windows, incluindo testes de transporte remoto simulado.
 
 Evidência local do executor. A [conferência dos resultados no Databricks após a retirada das views](0039-views-analiticas-gold.md#retirada-aprovada) continua pendente de recuperação do warehouse Free.
+
+## Dicionário de colunas
+
+Em 21/12/2026, na base Git `169a2a7`, a documentação passou a incluir o [dicionário](../docs/dicionario-gold.md) dos 19 objetos da Gold e das duas referências na Silver. Ele registra colunas em ordem de projeção, tipos SQL, significado e origem direta das views. Os grãos, as chaves e os volumes estão no [catálogo](../docs/catalogo-gold.md).
+
+A conferência local com `.\.venv\Scripts\python.exe -B -` retornou 0. Comparou nome, ordem e tipo das 136 colunas com os SQLs versionados e os planos de publicação de crédito, eventos de crédito, mercado e tesouraria. Também conferiu a cobertura do inventário e os destinos dos links relativos. Essa verificação do executor cobre a documentação e o esquema versionado. A conferência do metadado atual no workspace permanece sujeita às condições operacionais do Databricks.
