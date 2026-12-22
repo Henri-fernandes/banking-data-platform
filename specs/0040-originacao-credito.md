@@ -44,3 +44,17 @@ Em 22/12/2026, na base Git `80b7050`, o comando abaixo retornou 0 na carga e no 
 `--credito-db`, `--clientes-db` e `--database` selecionam os arquivos de referência e o destino. No exemplo sintético, `PROP-001` foi recusada em 10/03 e aprovada em 11/03. A decisão de 11/03 é a ligada a `CTR-001`. Cada decisão permanece consultável separadamente.
 
 `.\.venv\Scripts\python.exe -B -` retornou 0 em banco temporário. Conferiu conteúdo RAW, 12 propostas, 13 decisões, seis vínculos, duas propostas com mais de uma decisão, uma sem decisão e seis sem contrato. Recusou nove entradas inválidas, incluindo duplicidade, precisão excessiva, cronologia, publicação, decisão de outra proposta e divergência com o contrato. O replay deixou os bytes do destino estáveis e recusou um destino alterado. Os hashes das duas referências foram preservados. A suíte `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0, com 118 testes aprovados e um skip de symlink no Windows. Autoavaliação do executor. A publicação no Databricks aguarda autorização e execução própria.
+
+## Plano Databricks
+
+Em 22/12/2026, na base Git `771d607`, o [publicador](../scripts/databricks_credito_originacao.py) preparou os sete destinos. `raw.ingestao.credito_originacao` recebe os três originais. `bronze.credito` e `silver.credito` recebem `proposta`, `decisao` e `proposta_contrato`. O plano usa tabelas Delta, parâmetro para cada valor carregado e inserção somente de chaves ausentes. A execução exige os schemas e o calendário existentes. Antes de escrever, confere as modalidades e os contratos da Gold, os clientes da publicação cadastral e os metadados e conteúdos dos destinos presentes. O replay confere as sete tabelas em leitura.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/databricks_credito_originacao.py
+```
+
+O comando retornou 0 e gravou `artifacts/databricks_credito_originacao_plan.json`, ignorado pelo Git, com SHA-256 `1cd7bd4e535852cec4d3f27812c36698a088acf23fbeed5cf94801b2127b8426`. `--execute`, perfil, host, warehouse e o hash revisado são necessários somente na execução autorizada. Um hash incorreto foi rejeitado com retorno 1 antes da criação do cliente.
+
+`.\.venv\Scripts\python.exe -B -` retornou 0 com cliente simulado. Conferiu as sete criações, as sete cargas, a retomada após a primeira criação e o replay sem escritas. Cinco situações bloquearam a carga antes de escrever: cliente ausente, calendário apenas até março, contrato divergente, schema ausente e conteúdo divergente em destino existente. `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 aprovações e um skip de symlink no Windows.
+
+O ensaio cobre o fluxo local e o protocolo simulado. A execução das declarações no Databricks, a disponibilidade do warehouse Free e as permissões reais ficam para a publicação autorizada. A retomada pressupõe um escritor e reconciliação dos destinos já gravados.
