@@ -84,3 +84,25 @@ Com os snapshots em `artifacts`, execute na raiz do projeto.
 O comando gera `artifacts/gold-csv.zip` com os 19 objetos Gold e as duas referências Silver. Os caminhos no ZIP seguem `catalogo/schema/objeto.csv`. Cada CSV tem cabeçalho, codificação UTF-8, separador vírgula e linhas ordenadas pela chave do lote. As datas e os decimais preservam a representação dos snapshots. Campos nulos são gravados como células vazias. Ao importar em uma planilha, use o [dicionário](dicionario-gold.md) para escolher os tipos, especialmente para códigos e valores decimais.
 
 O `manifesto.json` registra o objeto, o caminho, o volume e o SHA-256 de cada CSV, além do relatório de validação dos snapshots. `--artifacts` permite exportar os snapshots de outro diretório. `--output` indica outro arquivo novo. A publicação requer um sistema de arquivos com suporte a hard links, como NTFS. A exportação funciona offline e fica em `artifacts` por padrão.
+
+## Banco SQLite para consulta
+
+Para explorar as mesmas 21 bases em um único arquivo, execute na raiz.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/export_gold.py --format sqlite
+```
+
+Abra `artifacts/gold.sqlite3` no seu cliente SQLite. Os nomes mantêm o caminho do Databricks como um identificador único. Use aspas duplas ao redor do nome completo.
+
+```sql
+SELECT c.id_conta, p.nm_produto, t.id_cliente
+FROM "gold.contas.dm_conta" AS c
+JOIN "gold.cadastro.dm_produto" AS p
+    ON p.cd_produto = c.cd_produto AND p.id_artefato = c.id_artefato_produto
+JOIN "gold.contas.conta_titular" AS t
+    ON t.id_conta = c.id_conta
+ORDER BY c.id_conta, t.id_cliente;
+```
+
+O banco aplica as chaves primárias do lote. As datas ISO e os decimais permanecem como texto para preservar os valores dos snapshots, e as colunas inteiras continuam numéricas. Antes de publicar, o comando compara o conteúdo e os resultados das quatro consultas do kit com os snapshots. `--artifacts` e `--output` também funcionam neste formato.
