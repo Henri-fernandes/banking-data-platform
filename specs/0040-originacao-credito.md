@@ -67,6 +67,8 @@ A conferência com `.\.venv\Scripts\python.exe -B -` retornou 1. Consultou os se
 
 Os relatórios sanitizados ficaram em `artifacts/databricks_credito_originacao_report.json` e `artifacts/databricks_credito_originacao_retry.json`. A publicação continua pendente de o warehouse Free aceitar a partida e o SQL. A próxima execução deve repetir a conferência dos destinos e usar o plano revisado. O lote SQLite está disponível para consulta local.
 
+Em 22/12/2026 às 11h05 BRT, na base Git `c1a0e48`, `.\.venv\Scripts\python.exe -B -` reconstruiu o mesmo plano e retornou 1 na nova tentativa autorizada. A API de partida devolveu novamente `Cannot create the resource, please try again later`. A conferência no Unity Catalog retornou zero destinos antes e depois. Nenhuma declaração SQL foi aceita e o warehouse permaneceu `STOPPED`. O relatório sanitizado ficou em `artifacts/databricks_credito_originacao_retry_20261222_manha.json`. A execução depende da recuperação do warehouse.
+
 ## Consultas locais
 
 O [kit SQL](../sql/local/012_originacao_consultas.sql) lê dois arquivos SQLite. A primeira consulta mostra o histórico por proposta e decisão, incluindo uma linha com decisão nula para cada proposta sem decisão. A segunda mostra os seis contratos vinculados, a decisão escolhida na origem e os valores solicitados e contratados.
