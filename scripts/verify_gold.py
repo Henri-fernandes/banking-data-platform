@@ -188,12 +188,16 @@ def check_quotes(db, rows):
                 raise ValueError(f"posicoes: {column} ausente ou divergente em {day}")
 
 
+def kit_statements(sql, sources):
+    statements = [s.strip() for s in re.sub(r"(?m)^--.*$", "", sql).split(";") if s.strip()]
+    for statement in statements:
+        yield re.sub(r"\bgold\.[\w.]+", lambda match: sources[match[0]], statement)
+
+
 def check_queries(db, volumes, sql):
     results = {}
-    statements = [s.strip() for s in re.sub(r"(?m)^--.*$", "", sql).split(";") if s.strip()]
-    for statement, (label, keys, bases, counts) in zip(statements, QUERY_CHECKS, strict=True):
-        adapted = re.sub(r"\bgold\.[\w.]+", lambda match: OBJECTS[match[0]], statement)
-        rows = db.execute(adapted).fetchall()
+    for statement, (label, keys, bases, counts) in zip(kit_statements(sql, OBJECTS), QUERY_CHECKS, strict=True):
+        rows = db.execute(statement).fetchall()
         check_grain(label, rows, keys, sum(volumes[name] for name in bases))
         expected_keys = {
             tuple(row)
