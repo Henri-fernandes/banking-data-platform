@@ -38,3 +38,15 @@ Em 22/12/2026, na base Git `1e467c4`, `.\.venv\Scripts\python.exe -B -` retornou
 Em 22/12/2026, na base Git `9fccf65`, o comando retornou 0 na carga e no replay. Gerou `artifacts/credito_recebimento.sqlite3` com cinco tabelas, incluindo `silver_recebimento` e `silver_alocacao`. Os pagamentos de referência vêm de `artifacts/credito.sqlite3`, aberto em leitura. `--credito-db` e `--database` selecionam a referência e o destino.
 
 `.\.venv\Scripts\python.exe -B -` retornou 0 em banco temporário. Conferiu os dois originais em RAW, R$ 9.500,00 em 10 recebimentos, os 12 vínculos e os dois casos com múltiplas alocações. Recusou nove entradas inválidas, incluindo diferença de um centavo, vínculo ausente, duplicidade, moeda e data incompatíveis. A reexecução reproduziu os bytes do banco e recusou um replay divergente. A base de crédito permaneceu idêntica byte a byte. `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 testes aprovados e um skip de symlink no Windows. Evidência local do executor. O plano Databricks fica para uma etapa própria.
+
+## Plano Databricks
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/databricks_credito_recebimento.py
+```
+
+Em 22/12/2026, na base Git `874badf`, o comando retornou 0 e gerou `artifacts/databricks_credito_recebimento_plan.json`. O SHA-256 do plano é `e6422a9163a16b7125415a01d75f44850725db98a2f56dd43533f27666a41cd1`. Ele prepara criação e carga parametrizada em cinco destinos Delta: `raw.ingestao.credito_recebimento` e as tabelas `recebimento` e `alocacao` em Bronze e Silver.
+
+O [publicador](../scripts/databricks_credito_recebimento.py) exige os schemas existentes, o calendário até junho e conteúdo e metadados dos contratos, parcelas e pagamentos publicados. A chave de `alocacao` é `id_pagamento`. O plano concilia o conteúdo completo, insere quando a chave está ausente e faz o replay em leitura. `--execute` exige autorização específica, perfil, host, warehouse e o hash revisado.
+
+`.\.venv\Scripts\python.exe -B -` retornou 0 com cliente simulado. Confirmou cinco criações, cinco cargas, retomada após a primeira criação e replay sem escritas. Pagamento divergente, parcela divergente, calendário incompleto, schema ausente ou conteúdo incompatível no destino bloquearam as escritas. O ensaio com hash incorreto retornou 1 antes da criação do cliente. A suíte `.\.venv\Scripts\python.exe -B scripts/verify.py` teve 118 testes aprovados e um skip de symlink no Windows. Evidência local e simulada do executor. A publicação depende da autorização e da disponibilidade do Databricks Free.
