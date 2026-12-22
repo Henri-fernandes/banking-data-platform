@@ -1,0 +1,34 @@
+# DATA-036 — originação de crédito
+
+Proposta para revisão do responsável, em 21/12/2026. Os lotes de crédito começam no contrato e permitem acompanhar parcelas, pagamentos, garantias, renegociações e cobranças. Este lote acrescentaria a etapa anterior, com propostas, decisões registradas e os vínculos com os contratos já publicados. [Base de crédito](0034-base-credito.md) · [Eventos de crédito](0035-eventos-credito.md)
+
+## Recorte e fontes
+
+Usar três CSVs sintéticos versionados, com datas de março de 2026 e clientes PF e PJ da publicação cadastral de 31/03/2026. A proposta reaproveita o calendário existente, as duas modalidades publicadas e os seis contratos. A referência de 31/03 identifica o lote cadastral usado na junção. As informações cadastrais servem para identificar o cliente no fixture, sem inferir o cadastro que estava disponível no dia de cada evento.
+
+| Tabela Silver proposta | Grão e chave | Campos de origem e volume |
+| --- | --- | --- |
+| `silver.credito.proposta` | Uma solicitação, chave `id_proposta`. | 12 propostas. Cliente e publicação, modalidade, data, valor solicitado em `DECIMAL(18,2)` e moeda. |
+| `silver.credito.decisao` | Uma decisão registrada, chave `id_decisao`. | 13 eventos. Proposta, data e resultado informado. Para demonstrar o histórico, duas propostas teriam mais de uma decisão e uma ficaria sem decisão. |
+| `silver.credito.proposta_contrato` | Um vínculo de origem por contrato, chave `id_contrato`. | 6 vínculos. Proposta, decisão associada e contrato existente. As outras seis propostas ficariam sem contrato no fixture. |
+
+O valor solicitado vem do CSV e tem significado próprio. O valor contratado continua em `ft_contrato`. Os rótulos de decisão são dados sintéticos de entrada. Critérios de aprovação, elegibilidade, precificação, regras de crédito e indicadores dependem de requisitos versionados do responsável.
+
+## Relacionamentos e validação
+
+- A proposta referencia o cliente pelo par `(id_cliente, id_publicacao_cliente)` e a modalidade por `cd_modalidade`. As datas da proposta e da decisão pertencem ao calendário publicado.
+- A decisão referencia a proposta. A cronologia do fixture exige data da proposta menor ou igual à da decisão. O histórico fica completo mesmo quando há mais de uma decisão para a mesma proposta.
+- O vínculo aponta para a decisão específica registrada no fixture e exige que ela pertença à proposta indicada. Cliente, publicação, modalidade e moeda devem coincidir entre a proposta e o contrato. A data da decisão vinculada deve ser anterior ou igual à contratação. A associação é explícita no CSV, sem escolha automática da decisão mais recente.
+- Cabeçalhos, tipos, chaves, datas e vínculos são conferidos antes da publicação local. O recorte deve reconciliar 12 propostas, 13 decisões e seis vínculos, preservando uma proposta sem decisão e seis sem contrato. O replay deve produzir o mesmo conteúdo e preservar as bases de referência.
+
+## Camadas, acesso e etapas
+
+O desenho usa `raw.ingestao.credito_originacao` para os três originais e replica os três nomes de negócio nos schemas `bronze.credito` e `silver.credito`. RAW preserva bytes e hash. Bronze registra os dados de origem com artefato e número do registro. Silver mantém essa linhagem nos registros tipados e validados. [Convenção de nomes](../docs/decisions/0001-layer-catalog-naming.md)
+
+A primeira etapa após aprovação é preparar os CSVs, o DDL SQLite e o carregador em `fixtures/credito_originacao/`, `sql/local/` e `scripts/`. A prova local deve comparar o conteúdo, executar replay e induzir falhas de chave, cronologia e referência. As consultas de exploração podem usar as bases Silver. A decisão sobre novos objetos Gold depende de um consumidor ou contrato de acesso identificado.
+
+Uma publicação futura no Databricks depende de autorização própria e do warehouse Free disponível. O plano deve listar os destinos RAW, Bronze e Silver e verificar as permissões existentes antes de executar. Grants de consumo e integração com o Friedman são decisões de escopo próprio. [Responsabilidades e acesso](../docs/architecture.md#responsabilidades-e-integração)
+
+## Conferência da proposta
+
+Em 21/12/2026, na base Git `b79c239`, `.\.venv\Scripts\python.exe -B -` retornou 0 ao ler os snapshots existentes. Os seis contratos encontram cliente na mesma publicação e modalidade cadastrada. Para cada contrato, a simulação encontrou no calendário uma data dois dias antes e outra um dia antes da contratação, demonstrando espaço para os eventos de origem. O ensaio cobre PF e PJ e comprova a viabilidade dos vínculos locais. As datas da simulação não foram gravadas. A implementação do lote aguarda a revisão da proposta.
