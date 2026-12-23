@@ -42,9 +42,7 @@ def build_plan():
     return plan
 
 
-def check_references(client, plan):
-    publisher.check_references(client, plan)
-    publisher.check_references(client, {key: plan[key] for key in ("clients", "publication")})
+check_references = publisher.check_references_with_clients
 
 
 if __name__ == "__main__":
