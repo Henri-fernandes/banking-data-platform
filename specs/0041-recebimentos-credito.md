@@ -69,3 +69,23 @@ Em 23/12/2026, na base Git `8ea8b04`, o responsável autorizou uma prova de leit
 | `gold.credito.ft_pagamento` | 12 |
 
 A célula exibiu `1` e as quatro contagens esperadas. A comparação com `artifacts/credito.sqlite3` em leitura coincidiu, e a API confirmou o warehouse SQL em `STOPPED` antes e depois. O teste criou apenas o notebook de prova, sem instruções de escrita em tabelas. A prova confirma a leitura via notebook com a identidade do responsável. A adaptação do publicador e a execução das cargas por esse caminho seguem em escopo próprio.
+
+## Publicação por notebook Serverless
+
+Em 23/12/2026, na base Git `4f65f6b`, o responsável autorizou publicar as cinco tabelas por notebook no workspace Free atual. O [gerador](../scripts/notebook_credito_recebimento.py) reutiliza o plano revisado e as verificações do publicador. O adaptador usa `spark.sql` com parâmetros e lê os metadados por SQL. [Parâmetros do Spark SQL](https://docs.databricks.com/aws/en/pyspark/reference/classes/sparksession/sql) · [Metadados das tabelas](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-describe-table)
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/notebook_credito_recebimento.py --expected-plan-sha256 e6422a9163a16b7125415a01d75f44850725db98a2f56dd43533f27666a41cd1
+```
+
+O comando retornou 0 e gerou o fonte em `artifacts`. O ensaio local compilou o notebook e recusou um hash divergente. A conferência de metadados pelo CLI confirmou zero destinos antes da carga. O notebook Serverless registrou cinco criações, cinco cargas e uma segunda passagem somente leitura. Confira o resultado observado.
+
+| Tabela publicada | Linhas |
+| --- | ---: |
+| `raw.ingestao.credito_recebimento` | 2 |
+| `bronze.credito.recebimento` | 10 |
+| `bronze.credito.alocacao` | 12 |
+| `silver.credito.recebimento` | 10 |
+| `silver.credito.alocacao` | 12 |
+
+A segunda passagem comparou o conteúdo integral das cinco tabelas com o plano. Uma leitura independente pelo Unity Catalog confirmou os cinco objetos e seus metadados, e o SQL warehouse permaneceu `STOPPED`. A suíte local retornou 0, com 118 testes aprovados e um skip de symlink no Windows. A evidência cobre os recebimentos e as alocações. A originação permanece pendente.
