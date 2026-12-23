@@ -199,6 +199,11 @@ def check_references(client, plan):
         raise ValueError("clientes não conferem com a publicação de referência")
 
 
+def check_references_with_clients(client, plan):
+    check_references(client, plan)
+    check_references(client, {key: plan[key] for key in ("clients", "publication")})
+
+
 def publish(client, plan, report, *, read_only=False, reference_check=check_references):
     for name in ("raw", "bronze", "silver", "gold"):
         if not check_namespace(client, "catalogs", name):

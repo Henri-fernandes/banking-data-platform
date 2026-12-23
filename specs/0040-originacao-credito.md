@@ -105,3 +105,13 @@ Em 22/12/2026, na base Git `06ca4ea`, `.\.venv\Scripts\python.exe -B -` retornou
 O comando produz `artifacts/gold-originacao.sqlite3` com as 21 bases do pacote padrão e as três tabelas locais de originação. Ele reconstrói a originação a partir dos CSVs versionados e do cadastro e crédito do mesmo diretório de snapshots. `--artifacts` indica outro diretório de entrada. As três tabelas usam os nomes completos entre aspas duplas, por exemplo `"silver.credito.decisao"`. O arquivo é destinado a consultas locais.
 
 Em 22/12/2026, na base Git `43a2927`, o comando retornou 0 com 24 tabelas e 1.179 linhas. Conferiu o conteúdo de cada tabela e as seis consultas dos kits Gold e originação antes da publicação. `.\.venv\Scripts\python.exe -B -` retornou 0 ao reproduzir o pacote em `artifacts/gold-local`, que não tem um SQLite de originação. Também comparou os formatos padrão byte a byte, conferiu a junção com `CTR-001` e recusou entrada ausente e combinação com CSV. `.\.venv\Scripts\python.exe -B scripts/verify.py` retornou 0 com 118 testes aprovados e um skip de symlink no Windows. Evidência do executor.
+
+## Preparação do notebook Serverless
+
+Em 23/12/2026, na base Git `db13a32`, o [gerador de originação](../scripts/notebook_credito_originacao.py) reutilizou o adaptador Serverless aplicado aos [recebimentos](0041-recebimentos-credito.md#publicação-por-notebook-serverless). O notebook conserva o hash `1cd7bd4e535852cec4d3f27812c36698a088acf23fbeed5cf94801b2127b8426`, os sete destinos e a conferência dos contratos, modalidades e clientes da publicação de referência.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/notebook_credito_originacao.py
+```
+
+O comando retornou 0 e gerou `artifacts/databricks_credito_originacao_notebook.py` em modo de releitura. Para habilitar a carga no notebook gerado, `--expected-plan-sha256` exige o hash revisado. O ensaio local com sessão Spark simulada executou o fonte gerado. Registrou sete criações, sete cargas e uma segunda passagem sem escritas. Um cliente ausente bloqueou todas as escritas, e o gerador recusou um hash divergente. O notebook de recebimentos com o mesmo hash permaneceu idêntico byte a byte. A suíte local teve 118 testes aprovados e um skip de symlink no Windows. A execução do notebook de originação no workspace aguarda autorização.
