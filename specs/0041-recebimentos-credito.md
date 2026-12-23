@@ -56,3 +56,16 @@ O [publicador](../scripts/databricks_credito_recebimento.py) exige os schemas ex
 Em 22/12/2026 às 12h09 e em 23/12/2026 às 10h58 BRT, na base Git `080f42c`, `.\.venv\Scripts\python.exe -B -` conferiu o hash do plano e consultou os cinco destinos pelo Unity Catalog. Em ambas as tentativas, a partida do warehouse existente foi recusada com `Cannot create the resource, please try again later`. Os comandos retornaram 1 antes de submeter SQL. O warehouse permaneceu `STOPPED` e a releitura confirmou zero destinos nas duas tentativas. Os relatórios sanitizados estão em `artifacts/databricks_credito_recebimento_report.json` e `artifacts/databricks_credito_recebimento_retry_20261223.json`.
 
 O erro não identifica a causa. O notebook serverless é uma opção documentada da Free Edition, com limites de computação da conta. A disponibilidade no workspace permanece sem prova. Um teste por esse caminho exige escopo próprio e deve começar em leitura, conferindo uma chamada SQL e o acesso às referências existentes. [Limites da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) · [Notebook serverless](https://docs.databricks.com/aws/en/compute/serverless/notebooks)
+
+## Leitura por notebook Serverless
+
+Em 23/12/2026, na base Git `8ea8b04`, o responsável autorizou uma prova de leitura. Em um notebook de teste no workspace atual, a célula Python executou um único `spark.sql` com `SELECT 1` e contagens das quatro referências. O notebook indicava compute `Serverless`.
+
+| Referência | Linhas |
+| --- | ---: |
+| `gold.auxiliar.dm_data` | 181 |
+| `gold.credito.ft_contrato` | 6 |
+| `gold.credito.ft_parcela` | 18 |
+| `gold.credito.ft_pagamento` | 12 |
+
+A célula exibiu `1` e as quatro contagens esperadas. A comparação com `artifacts/credito.sqlite3` em leitura coincidiu, e a API confirmou o warehouse SQL em `STOPPED` antes e depois. O teste criou apenas o notebook de prova, sem instruções de escrita em tabelas. A prova confirma a leitura via notebook com a identidade do responsável. A adaptação do publicador e a execução das cargas por esse caminho seguem em escopo próprio.
