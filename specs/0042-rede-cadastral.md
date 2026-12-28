@@ -31,3 +31,9 @@ O [gerador do notebook](../scripts/notebook_rede_cadastral.py) monta o plano com
 ```
 
 O comando gera o notebook em modo de leitura. A carga usa `--expected-plan-sha256` com o hash revisado. O ensaio local compilou o fonte, conferiu as sete tabelas e recusou um hash divergente. Uma divergência simulada na lista de UFs bloqueou a escrita. A suíte local retornou 0 com 118 testes aprovados e um skip de symlink no Windows.
+
+## Publicação por notebook Serverless
+
+Em 28/12/2026, na base Git `f7624ad`, a conferência do Unity Catalog encontrou os schemas e zero destinos deste lote. O notebook foi importado com o hash revisado e o código exportado coincidiu com o fonte gerado. A execução Serverless confirmou as referências, registrou sete criações e sete cargas e comparou o conteúdo integral em segunda passagem somente leitura.
+
+RAW contém três arquivos. Bronze e Silver têm três regionais, quatro filiais e três vínculos conta–filial cada. Uma consulta posterior ao Unity Catalog confirmou identidade e colunas dos sete destinos. O SQL warehouse existente permaneceu `STOPPED`.
