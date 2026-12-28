@@ -26,4 +26,10 @@ Em 28/12/2026, na base Git `14ec9fd`, a carga e a releitura de `artifacts/seguro
 
 O [gerador do notebook](../scripts/notebook_seguros.py) conferiu o SQLite e preparou sete destinos. O plano determinístico `c47783b75d5c90471bf34672f01987926904c95d6c932bc741a44fd3f226f473` verifica os quatro clientes na publicação usada pelo lote. O comando padrão gera a versão de leitura. Para gerar a versão de escrita após autorização, use `--expected-plan-sha256` com o hash revisado e `--output` com um caminho novo.
 
-A inspeção inicial confirmou `raw.ingestao` e a view cadastral. Os schemas `bronze.seguros` e `silver.seguros` e a tabela `raw.ingestao.seguros` estavam ausentes. O warehouse SQL estava em `STOPPED`. A publicação fica pendente de autorização para os novos schemas.
+A inspeção inicial confirmou `raw.ingestao` e a view cadastral. Os schemas `bronze.seguros` e `silver.seguros` e a tabela `raw.ingestao.seguros` estavam ausentes. O warehouse SQL estava em `STOPPED`.
+
+## Publicação no Databricks Free
+
+Em 28/12/2026, após autorização, foram criados `bronze.seguros` e `silver.seguros`. O notebook Serverless `3163814038638382` conferiu os quatro clientes da publicação de referência, criou sete tabelas Delta e reconciliou todos os registros por releitura. Raw recebeu três originais. Bronze e Silver receberam, em cada camada, dois produtos, seis apólices e cinco avisos.
+
+A conferência posterior confirmou os metadados das sete tabelas e o warehouse permaneceu em `STOPPED`. O [catálogo HTML](../docs/catalogo-tabelas.html) inclui os novos objetos. Para consultar os avisos de uma apólice, use `id_apolice` e preserve a relação de uma apólice para vários avisos.

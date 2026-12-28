@@ -1,6 +1,6 @@
 # Catálogo de tabelas e views
 
-Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **130 objetos publicados**, com **108 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
+Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **137 objetos publicados**, com **115 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
 
 [Mapa do Unity Catalog](mapa-unity-catalog.html) · [Dicionário de colunas da Gold](dicionario-gold.md)
 
@@ -20,6 +20,7 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **130 obje
 | `raw.ingestao.movimento` | Tabela gerenciada | Um artefato original — arquivo de movimentos das contas | Permite conferir os lançamentos publicados. |
 | `raw.ingestao.produto` | Tabela gerenciada | Um artefato original — cadastro sintético de conta corrente e poupança | Mantém a versão dos códigos de produto usada pelo cadastro de contas. |
 | `raw.ingestao.rede` | Tabela gerenciada | Um artefato original — regionais, filiais e vínculos conta–filial | Preserva a estrutura organizacional usada para atribuir as contas. |
+| `raw.ingestao.seguros` | Tabela gerenciada | Um artefato original de seguros | Preserva os CSVs de produtos, apólices e avisos de sinistro para conferência e reprocessamento. |
 | `raw.ingestao.sgs` | Tabela gerenciada | Um artefato original — capturas de séries do Banco Central | Permite verificar valores, fontes e recortes das séries públicas. |
 | `raw.ingestao.tesouraria` | Tabela gerenciada | Um artefato original — carteiras, instrumentos, operações e posições | Separa a origem das operações executadas da origem das posições informadas. |
 | `bronze.cadastro.canal` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.cadastro.canal`. |
@@ -63,6 +64,9 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **130 obje
 | `bronze.mercado.posicao` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.mercado.posicao`. |
 | `bronze.mercado.serie` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.mercado.serie`. |
 | `bronze.referencia.uf` | Tabela gerenciada | Uma UF por artefato de referência | Preserva códigos e nomes do IBGE usados na validação das UFs de clientes e filiais. |
+| `bronze.seguros.apolice` | Tabela gerenciada | Um registro de apólice no arquivo de origem | Mantém os campos e as datas de vigência recebidos. |
+| `bronze.seguros.produto` | Tabela gerenciada | Um registro de produto no arquivo de origem | Preserva os códigos e nomes usados na origem das apólices. |
+| `bronze.seguros.sinistro` | Tabela gerenciada | Um registro de aviso no arquivo de origem | Preserva o tipo e as datas de ocorrência e aviso informados. |
 | `silver.cadastro.canal` | Tabela gerenciada | Um canal por código | Padroniza os canais usados nos vínculos, como aplicativo e agência. |
 | `silver.cadastro.cliente_uf` | View | Um cliente por publicação cadastral | Permite identificar PF/PJ e consultar a UF com a referência pública do IBGE. |
 | `silver.cadastro.conta` | Tabela gerenciada | Uma conta por ID | Identifica a conta e seu produto. É o ponto de partida para movimentos, titulares e filiais. |
@@ -104,6 +108,9 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **130 obje
 | `silver.mercado.operacao` | Tabela gerenciada | Uma operação de origem por ID | Registra compra ou venda, quantidade e preço informado por carteira e instrumento. |
 | `silver.mercado.posicao` | Tabela gerenciada | Uma posição por carteira, instrumento e data | Mantém a quantidade da posição informada para conciliação ou análise futura. |
 | `silver.mercado.serie` | Tabela gerenciada | Uma série pública por código SGS | Identifica a série, o indicador e a unidade dos valores publicados. |
+| `silver.seguros.apolice` | Tabela gerenciada | Uma apólice por identificador | Liga a apólice a um produto e ao cliente da publicação cadastral de referência. |
+| `silver.seguros.produto` | Tabela gerenciada | Um produto por código | Identifica os produtos residencial e vida usados no lote. |
+| `silver.seguros.sinistro` | Tabela gerenciada | Um aviso de sinistro por identificador | Permite acompanhar os avisos por apólice e consultar as datas de ocorrência e comunicação. |
 | `gold.auxiliar.dm_data` | Tabela gerenciada | Um dia civil | Fornece um calendário comum de janeiro a junho de 2026, com atributos de data para as consultas. |
 | `gold.cadastro.dm_cliente` | View | Um cliente da publicação de 31/03/2026 | Oferece um cadastro de referência para consultas de conta e crédito. |
 | `gold.cadastro.dm_produto` | View | Um produto por código | Disponibiliza conta corrente e poupança como dimensão de consulta. |
