@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banking Data Platform — mapa do Unity Catalog</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "Segoe UI", sans-serif;
+      color: #14253c;
+      background: #eef2f6;
+      --muted: #4a6074;
+      --line: #cbd6e1;
+      --navy: #14253c;
+      --blue: #174d85;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .sheet { max-width: 1660px; margin: auto; padding: 32px clamp(16px, 3vw, 48px) 44px; }
+    h1, h2, h3, p { margin: 0; }
+    .intro {
+      display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px;
+      padding: 26px 30px; background: var(--navy); color: white; border-radius: 16px;
+    }
+    .intro h1 { font-size: clamp(1.9rem, 4vw, 3.1rem); line-height: 1.04; letter-spacing: -.045em; }
+    .intro p { color: #d7e4f3; margin-top: 10px; }
+    .totals { display: flex; flex-wrap: wrap; gap: 25px; margin: 0; }
+    .totals div { display: grid; gap: 2px; }
+    .totals dt { color: #d7e4f3; font-size: .82rem; }
+    .totals dd { margin: 0; font-size: 1.55rem; line-height: 1; font-weight: 730; grid-row: 1; }
+    .flow {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 10px; align-items: center; margin: 20px 0 10px; color: var(--muted);
+    }
+    .flow-stage { text-align: center; padding: 9px 5px; border: 1px solid var(--line); border-radius: 8px; background: white; font-size: .82rem; font-weight: 700; }
+    .flow-arrow { font-size: 1.15rem; color: var(--blue); }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 16px 0; font-size: .84rem; color: var(--muted); }
+    .legend-label { display: inline-flex; gap: 7px; align-items: center; }
+    .legend-label::before, .objects li::before { content: ""; width: 8px; height: 8px; flex: 0 0 8px; display: inline-block; border-radius: 2px; background: #28737a; border: 1px solid #28737a; }
+    .legend-label.view::before, .objects .view::before { border: 1.5px solid #5b4784; background: transparent; border-radius: 50%; }
+    .layers { display: grid; grid-template-columns: .92fr 1.22fr 1.22fr 1fr; gap: 12px; align-items: start; }
+    .layer { background: #fff; border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+    .raw { --accent: #315472; --tint: #e5eef6; }
+    .bronze { --accent: #874f20; --tint: #f8ecdf; }
+    .silver { --accent: #235c5d; --tint: #e3f2ef; }
+    .gold { --accent: #675013; --tint: #f9f1d7; }
+    .layer-head { padding: 13px; background: var(--tint); color: var(--accent); border-top: 4px solid var(--accent); border-radius: 11px 11px 0 0; }
+    .layer-title { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+    .layer-title h2 { font-size: 1.13rem; }
+    .layer-title span { font-size: .76rem; font-weight: 700; }
+    .layer-head p { font-size: .76rem; margin-top: 4px; }
+    .schemas { padding: 4px 12px 6px; }
+    .schema { padding: 10px 0; }
+    .schema + .schema { border-top: 1px solid #e0e7ee; }
+    .schema h3 { font-size: .8rem; color: var(--accent, var(--blue)); margin-bottom: 5px; overflow-wrap: anywhere; }
+    code { font-family: "Cascadia Code", Consolas, monospace; }
+    .objects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 3px 6px; list-style: none; margin: 0; padding: 0; }
+    .objects li { display: flex; gap: 6px; align-items: baseline; min-width: 0; font-size: .75rem; }
+    .objects li::before { width: 6px; height: 6px; flex-basis: 6px; }
+    .objects code { overflow-wrap: anywhere; }
+    .section-head { margin: 27px 0 10px; }
+    .section-head h2 { font-size: 1.22rem; }
+    .section-head p { margin-top: 3px; font-size: .84rem; color: var(--muted); }
+    .routes, .legacy { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 12px; }
+    .route, .legacy .schema { padding: 13px; background: white; border: 1px solid var(--line); border-radius: 10px; }
+    .route h3 { font-size: .92rem; margin-bottom: 8px; }
+    .route ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+    .route li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .74rem; }
+    .route code { padding: 2px 4px; background: #edf3f8; border-radius: 4px; overflow-wrap: anywhere; }
+    .connector { color: var(--blue); }
+    .legacy .objects { grid-template-columns: 1fr; }
+    footer { margin-top: 20px; color: var(--muted); font-size: .78rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 1050px) {
+      .layers, .routes, .legacy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .layers, .routes, .legacy { grid-template-columns: 1fr; }
+      .intro { padding: 18px; }
+      .flow { gap: 4px; }
+      .flow-stage { font-size: .69rem; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 9mm; }
+      :root { background: white; }
+      .sheet { padding: 0; }
+      .layers { grid-template-columns: .92fr 1.22fr 1.22fr 1fr; }
+      .routes, .legacy { grid-template-columns: 1fr 1.25fr 1fr; }
+      .intro, .layer, .route, .legacy .schema { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .layer-head, .legend, .objects { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .section-head { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="intro">
+      <div>
+        <h1>Banking Data Platform</h1>
+        <p>Mapa de objetos publicados · Databricks Free · 28/12/2026</p>
+      </div>
+      <dl class="totals" aria-label="Inventário dos quatro catálogos principais">
+        <div><dt>objetos</dt><dd>110</dd></div>
+        <div><dt>tabelas gerenciadas</dt><dd>91</dd></div>
+        <div><dt>views</dt><dd>19</dd></div>
+      </dl>
+    </header>
+
+    <div class="flow" aria-label="Fluxo das fontes para consumo">
+      <span class="flow-stage">CSV · IBGE · BCB</span><span class="flow-arrow" aria-hidden="true">→</span>
+      <span class="flow-stage">Ingestão e estruturação</span><span class="flow-arrow" aria-hidden="true">→</span>
+      <span class="flow-stage">Validação e integração</span><span class="flow-arrow" aria-hidden="true">→</span>
+      <span class="flow-stage">Consultas e exportação</span>
+    </div>
+    <div class="legend">
+      <span class="legend-label managed">Tabela gerenciada</span>
+      <span class="legend-label view">View</span>
+      <span>Nome completo = <code>catálogo.schema.objeto</code></span>
+    </div>
+
+    <div class="layers" aria-label="Objetos atuais por catálogo e schema">
+      <article class="layer raw">
+        <header class="layer-head">
+          <div class="layer-title"><h2>Raw</h2><span>15 objetos</span></div>
+          <p>Arquivos originais e metadados de origem</p>
+        </header>
+        <div class="schemas">
+        <section class="schema">
+          <h3><code>raw.ingestao</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="raw.ingestao.artefato" title="raw.ingestao.artefato · tabela gerenciada"><code>artefato</code></li>
+            <li class="managed" data-object="raw.ingestao.canais" title="raw.ingestao.canais · tabela gerenciada"><code>canais</code></li>
+            <li class="managed" data-object="raw.ingestao.cartoes" title="raw.ingestao.cartoes · tabela gerenciada"><code>cartoes</code></li>
+            <li class="managed" data-object="raw.ingestao.conta" title="raw.ingestao.conta · tabela gerenciada"><code>conta</code></li>
+            <li class="managed" data-object="raw.ingestao.credito" title="raw.ingestao.credito · tabela gerenciada"><code>credito</code></li>
+            <li class="managed" data-object="raw.ingestao.credito_evento" title="raw.ingestao.credito_evento · tabela gerenciada"><code>credito_evento</code></li>
+            <li class="managed" data-object="raw.ingestao.credito_originacao" title="raw.ingestao.credito_originacao · tabela gerenciada"><code>credito_originacao</code></li>
+            <li class="managed" data-object="raw.ingestao.credito_recebimento" title="raw.ingestao.credito_recebimento · tabela gerenciada"><code>credito_recebimento</code></li>
+            <li class="managed" data-object="raw.ingestao.estornos" title="raw.ingestao.estornos · tabela gerenciada"><code>estornos</code></li>
+            <li class="managed" data-object="raw.ingestao.meios" title="raw.ingestao.meios · tabela gerenciada"><code>meios</code></li>
+            <li class="managed" data-object="raw.ingestao.movimento" title="raw.ingestao.movimento · tabela gerenciada"><code>movimento</code></li>
+            <li class="managed" data-object="raw.ingestao.produto" title="raw.ingestao.produto · tabela gerenciada"><code>produto</code></li>
+            <li class="managed" data-object="raw.ingestao.rede" title="raw.ingestao.rede · tabela gerenciada"><code>rede</code></li>
+            <li class="managed" data-object="raw.ingestao.sgs" title="raw.ingestao.sgs · tabela gerenciada"><code>sgs</code></li>
+            <li class="managed" data-object="raw.ingestao.tesouraria" title="raw.ingestao.tesouraria · tabela gerenciada"><code>tesouraria</code></li>
+          </ul>
+        </section>
+        </div>
+      </article>
+      <article class="layer bronze">
+        <header class="layer-head">
+          <div class="layer-title"><h2>Bronze</h2><span>38 objetos</span></div>
+          <p>Registros estruturados com linhagem até o original</p>
+        </header>
+        <div class="schemas">
+        <section class="schema">
+          <h3><code>bronze.cadastro</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.cadastro.canal" title="bronze.cadastro.canal · tabela gerenciada"><code>canal</code></li>
+            <li class="managed" data-object="bronze.cadastro.cliente" title="bronze.cadastro.cliente · tabela gerenciada"><code>cliente</code></li>
+            <li class="managed" data-object="bronze.cadastro.conta" title="bronze.cadastro.conta · tabela gerenciada"><code>conta</code></li>
+            <li class="managed" data-object="bronze.cadastro.conta_filial" title="bronze.cadastro.conta_filial · tabela gerenciada"><code>conta_filial</code></li>
+            <li class="managed" data-object="bronze.cadastro.conta_titular" title="bronze.cadastro.conta_titular · tabela gerenciada"><code>conta_titular</code></li>
+            <li class="managed" data-object="bronze.cadastro.filial" title="bronze.cadastro.filial · tabela gerenciada"><code>filial</code></li>
+            <li class="managed" data-object="bronze.cadastro.produto" title="bronze.cadastro.produto · tabela gerenciada"><code>produto</code></li>
+            <li class="managed" data-object="bronze.cadastro.regional" title="bronze.cadastro.regional · tabela gerenciada"><code>regional</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>bronze.cartoes</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.cartoes.cartao" title="bronze.cartoes.cartao · tabela gerenciada"><code>cartao</code></li>
+            <li class="managed" data-object="bronze.cartoes.evento_cartao" title="bronze.cartoes.evento_cartao · tabela gerenciada"><code>evento_cartao</code></li>
+            <li class="managed" data-object="bronze.cartoes.transacao" title="bronze.cartoes.transacao · tabela gerenciada"><code>transacao</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>bronze.contas</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.contas.movimento" title="bronze.contas.movimento · tabela gerenciada"><code>movimento</code></li>
+            <li class="managed" data-object="bronze.contas.movimento_canal" title="bronze.contas.movimento_canal · tabela gerenciada"><code>movimento_canal</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>bronze.credito</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.credito.alocacao" title="bronze.credito.alocacao · tabela gerenciada"><code>alocacao</code></li>
+            <li class="managed" data-object="bronze.credito.cobranca" title="bronze.credito.cobranca · tabela gerenciada"><code>cobranca</code></li>
+            <li class="managed" data-object="bronze.credito.contrato" title="bronze.credito.contrato · tabela gerenciada"><code>contrato</code></li>
+            <li class="managed" data-object="bronze.credito.decisao" title="bronze.credito.decisao · tabela gerenciada"><code>decisao</code></li>
+            <li class="managed" data-object="bronze.credito.estorno" title="bronze.credito.estorno · tabela gerenciada"><code>estorno</code></li>
+            <li class="managed" data-object="bronze.credito.garantia" title="bronze.credito.garantia · tabela gerenciada"><code>garantia</code></li>
+            <li class="managed" data-object="bronze.credito.meio_pagamento" title="bronze.credito.meio_pagamento · tabela gerenciada"><code>meio_pagamento</code></li>
+            <li class="managed" data-object="bronze.credito.modalidade" title="bronze.credito.modalidade · tabela gerenciada"><code>modalidade</code></li>
+            <li class="managed" data-object="bronze.credito.motivo_estorno" title="bronze.credito.motivo_estorno · tabela gerenciada"><code>motivo_estorno</code></li>
+            <li class="managed" data-object="bronze.credito.pagamento" title="bronze.credito.pagamento · tabela gerenciada"><code>pagamento</code></li>
+            <li class="managed" data-object="bronze.credito.parcela" title="bronze.credito.parcela · tabela gerenciada"><code>parcela</code></li>
+            <li class="managed" data-object="bronze.credito.proposta" title="bronze.credito.proposta · tabela gerenciada"><code>proposta</code></li>
+            <li class="managed" data-object="bronze.credito.proposta_canal" title="bronze.credito.proposta_canal · tabela gerenciada"><code>proposta_canal</code></li>
+            <li class="managed" data-object="bronze.credito.proposta_contrato" title="bronze.credito.proposta_contrato · tabela gerenciada"><code>proposta_contrato</code></li>
+            <li class="managed" data-object="bronze.credito.recebimento" title="bronze.credito.recebimento · tabela gerenciada"><code>recebimento</code></li>
+            <li class="managed" data-object="bronze.credito.recebimento_meio" title="bronze.credito.recebimento_meio · tabela gerenciada"><code>recebimento_meio</code></li>
+            <li class="managed" data-object="bronze.credito.renegociacao" title="bronze.credito.renegociacao · tabela gerenciada"><code>renegociacao</code></li>
+            <li class="managed" data-object="bronze.credito.tipo_garantia" title="bronze.credito.tipo_garantia · tabela gerenciada"><code>tipo_garantia</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>bronze.mercado</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.mercado.carteira" title="bronze.mercado.carteira · tabela gerenciada"><code>carteira</code></li>
+            <li class="managed" data-object="bronze.mercado.instrumento" title="bronze.mercado.instrumento · tabela gerenciada"><code>instrumento</code></li>
+            <li class="managed" data-object="bronze.mercado.observacao" title="bronze.mercado.observacao · tabela gerenciada"><code>observacao</code></li>
+            <li class="managed" data-object="bronze.mercado.operacao" title="bronze.mercado.operacao · tabela gerenciada"><code>operacao</code></li>
+            <li class="managed" data-object="bronze.mercado.posicao" title="bronze.mercado.posicao · tabela gerenciada"><code>posicao</code></li>
+            <li class="managed" data-object="bronze.mercado.serie" title="bronze.mercado.serie · tabela gerenciada"><code>serie</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>bronze.referencia</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.referencia.uf" title="bronze.referencia.uf · tabela gerenciada"><code>uf</code></li>
+          </ul>
+        </section>
+        </div>
+      </article>
+      <article class="layer silver">
+        <header class="layer-head">
+          <div class="layer-title"><h2>Silver</h2><span>38 objetos</span></div>
+          <p>Dados tipados e vínculos validados</p>
+        </header>
+        <div class="schemas">
+        <section class="schema">
+          <h3><code>silver.cadastro</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.cadastro.canal" title="silver.cadastro.canal · tabela gerenciada"><code>canal</code></li>
+            <li class="view" data-object="silver.cadastro.cliente_uf" title="silver.cadastro.cliente_uf · view"><code>cliente_uf</code><span class="sr-only"> (view)</span></li>
+            <li class="managed" data-object="silver.cadastro.conta" title="silver.cadastro.conta · tabela gerenciada"><code>conta</code></li>
+            <li class="managed" data-object="silver.cadastro.conta_filial" title="silver.cadastro.conta_filial · tabela gerenciada"><code>conta_filial</code></li>
+            <li class="managed" data-object="silver.cadastro.conta_titular" title="silver.cadastro.conta_titular · tabela gerenciada"><code>conta_titular</code></li>
+            <li class="managed" data-object="silver.cadastro.filial" title="silver.cadastro.filial · tabela gerenciada"><code>filial</code></li>
+            <li class="managed" data-object="silver.cadastro.produto" title="silver.cadastro.produto · tabela gerenciada"><code>produto</code></li>
+            <li class="managed" data-object="silver.cadastro.regional" title="silver.cadastro.regional · tabela gerenciada"><code>regional</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>silver.cartoes</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.cartoes.cartao" title="silver.cartoes.cartao · tabela gerenciada"><code>cartao</code></li>
+            <li class="managed" data-object="silver.cartoes.evento_cartao" title="silver.cartoes.evento_cartao · tabela gerenciada"><code>evento_cartao</code></li>
+            <li class="managed" data-object="silver.cartoes.transacao" title="silver.cartoes.transacao · tabela gerenciada"><code>transacao</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>silver.contas</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.contas.movimento" title="silver.contas.movimento · tabela gerenciada"><code>movimento</code></li>
+            <li class="managed" data-object="silver.contas.movimento_canal" title="silver.contas.movimento_canal · tabela gerenciada"><code>movimento_canal</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>silver.controle</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.controle.publicacao" title="silver.controle.publicacao · tabela gerenciada"><code>publicacao</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>silver.credito</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.credito.alocacao" title="silver.credito.alocacao · tabela gerenciada"><code>alocacao</code></li>
+            <li class="managed" data-object="silver.credito.cobranca" title="silver.credito.cobranca · tabela gerenciada"><code>cobranca</code></li>
+            <li class="managed" data-object="silver.credito.contrato" title="silver.credito.contrato · tabela gerenciada"><code>contrato</code></li>
+            <li class="managed" data-object="silver.credito.decisao" title="silver.credito.decisao · tabela gerenciada"><code>decisao</code></li>
+            <li class="managed" data-object="silver.credito.estorno" title="silver.credito.estorno · tabela gerenciada"><code>estorno</code></li>
+            <li class="managed" data-object="silver.credito.garantia" title="silver.credito.garantia · tabela gerenciada"><code>garantia</code></li>
+            <li class="managed" data-object="silver.credito.meio_pagamento" title="silver.credito.meio_pagamento · tabela gerenciada"><code>meio_pagamento</code></li>
+            <li class="managed" data-object="silver.credito.modalidade" title="silver.credito.modalidade · tabela gerenciada"><code>modalidade</code></li>
+            <li class="managed" data-object="silver.credito.motivo_estorno" title="silver.credito.motivo_estorno · tabela gerenciada"><code>motivo_estorno</code></li>
+            <li class="managed" data-object="silver.credito.pagamento" title="silver.credito.pagamento · tabela gerenciada"><code>pagamento</code></li>
+            <li class="managed" data-object="silver.credito.parcela" title="silver.credito.parcela · tabela gerenciada"><code>parcela</code></li>
+            <li class="managed" data-object="silver.credito.proposta" title="silver.credito.proposta · tabela gerenciada"><code>proposta</code></li>
+            <li class="managed" data-object="silver.credito.proposta_canal" title="silver.credito.proposta_canal · tabela gerenciada"><code>proposta_canal</code></li>
+            <li class="managed" data-object="silver.credito.proposta_contrato" title="silver.credito.proposta_contrato · tabela gerenciada"><code>proposta_contrato</code></li>
+            <li class="managed" data-object="silver.credito.recebimento" title="silver.credito.recebimento · tabela gerenciada"><code>recebimento</code></li>
+            <li class="managed" data-object="silver.credito.recebimento_meio" title="silver.credito.recebimento_meio · tabela gerenciada"><code>recebimento_meio</code></li>
+            <li class="managed" data-object="silver.credito.renegociacao" title="silver.credito.renegociacao · tabela gerenciada"><code>renegociacao</code></li>
+            <li class="managed" data-object="silver.credito.tipo_garantia" title="silver.credito.tipo_garantia · tabela gerenciada"><code>tipo_garantia</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>silver.mercado</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.mercado.carteira" title="silver.mercado.carteira · tabela gerenciada"><code>carteira</code></li>
+            <li class="managed" data-object="silver.mercado.instrumento" title="silver.mercado.instrumento · tabela gerenciada"><code>instrumento</code></li>
+            <li class="managed" data-object="silver.mercado.observacao" title="silver.mercado.observacao · tabela gerenciada"><code>observacao</code></li>
+            <li class="managed" data-object="silver.mercado.operacao" title="silver.mercado.operacao · tabela gerenciada"><code>operacao</code></li>
+            <li class="managed" data-object="silver.mercado.posicao" title="silver.mercado.posicao · tabela gerenciada"><code>posicao</code></li>
+            <li class="managed" data-object="silver.mercado.serie" title="silver.mercado.serie · tabela gerenciada"><code>serie</code></li>
+          </ul>
+        </section>
+        </div>
+      </article>
+      <article class="layer gold">
+        <header class="layer-head">
+          <div class="layer-title"><h2>Gold</h2><span>19 objetos</span></div>
+          <p>Dimensões, fatos e calendário para consulta</p>
+        </header>
+        <div class="schemas">
+        <section class="schema">
+          <h3><code>gold.auxiliar</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="gold.auxiliar.dm_data" title="gold.auxiliar.dm_data · tabela gerenciada"><code>dm_data</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>gold.cadastro</code></h3>
+          <ul class="objects">
+            <li class="view" data-object="gold.cadastro.dm_cliente" title="gold.cadastro.dm_cliente · view"><code>dm_cliente</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.cadastro.dm_produto" title="gold.cadastro.dm_produto · view"><code>dm_produto</code><span class="sr-only"> (view)</span></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>gold.contas</code></h3>
+          <ul class="objects">
+            <li class="view" data-object="gold.contas.conta_titular" title="gold.contas.conta_titular · view"><code>conta_titular</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.contas.dm_conta" title="gold.contas.dm_conta · view"><code>dm_conta</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.contas.ft_movimento" title="gold.contas.ft_movimento · view"><code>ft_movimento</code><span class="sr-only"> (view)</span></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>gold.credito</code></h3>
+          <ul class="objects">
+            <li class="view" data-object="gold.credito.dm_modalidade" title="gold.credito.dm_modalidade · view"><code>dm_modalidade</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.credito.ft_cobranca" title="gold.credito.ft_cobranca · view"><code>ft_cobranca</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.credito.ft_contrato" title="gold.credito.ft_contrato · view"><code>ft_contrato</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.credito.ft_garantia" title="gold.credito.ft_garantia · view"><code>ft_garantia</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.credito.ft_pagamento" title="gold.credito.ft_pagamento · view"><code>ft_pagamento</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.credito.ft_parcela" title="gold.credito.ft_parcela · view"><code>ft_parcela</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.credito.ft_renegociacao" title="gold.credito.ft_renegociacao · view"><code>ft_renegociacao</code><span class="sr-only"> (view)</span></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>gold.mercado</code></h3>
+          <ul class="objects">
+            <li class="view" data-object="gold.mercado.dm_carteira" title="gold.mercado.dm_carteira · view"><code>dm_carteira</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.mercado.dm_instrumento" title="gold.mercado.dm_instrumento · view"><code>dm_instrumento</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.mercado.dm_serie" title="gold.mercado.dm_serie · view"><code>dm_serie</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.mercado.ft_cambio" title="gold.mercado.ft_cambio · view"><code>ft_cambio</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.mercado.ft_juros" title="gold.mercado.ft_juros · view"><code>ft_juros</code><span class="sr-only"> (view)</span></li>
+            <li class="view" data-object="gold.mercado.ft_posicao" title="gold.mercado.ft_posicao · view"><code>ft_posicao</code><span class="sr-only"> (view)</span></li>
+          </ul>
+        </section>
+        </div>
+      </article>
+    </div>
+
+    <header class="section-head">
+      <h2>Principais vínculos de negócio</h2>
+      <p>Relações lógicas usadas nas consultas e validações. Os vínculos abaixo usam objetos da Silver.</p>
+    </header>
+    <div class="routes">
+      <section class="route">
+        <h3>Cadastro, contas e cartões</h3>
+        <ul>
+          <li><code title="silver.cadastro.conta_titular">conta_titular</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.cartao">cartao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.transacao">transacao</code></li>
+          <li><code title="silver.cartoes.cartao">cartao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.evento_cartao">evento_cartao</code></li>
+          <li><code title="silver.cadastro.produto">produto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.contas.movimento">movimento</code></li>
+          <li><code title="silver.cadastro.cliente_uf">cliente_uf</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta_titular">conta_titular</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code></li>
+          <li><code title="silver.cadastro.regional">regional</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.filial">filial</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta_filial">conta_filial</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code></li>
+        </ul>
+      </section>
+      <section class="route">
+        <h3>Crédito</h3>
+        <ul>
+          <li><code title="silver.credito.proposta">proposta</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.proposta_contrato">proposta_contrato</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.contrato">contrato</code></li>
+          <li><code title="silver.credito.contrato">contrato</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.parcela">parcela</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.pagamento">pagamento</code></li>
+          <li><code title="silver.credito.recebimento">recebimento</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.alocacao">alocacao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.pagamento">pagamento</code></li>
+          <li><code title="silver.credito.recebimento">recebimento</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.estorno">estorno</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.motivo_estorno">motivo_estorno</code></li>
+          <li><code title="silver.credito.recebimento">recebimento</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.recebimento_meio">recebimento_meio</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.credito.meio_pagamento">meio_pagamento</code></li>
+        </ul>
+      </section>
+      <section class="route">
+        <h3>Mercado e tesouraria</h3>
+        <ul>
+          <li><code title="silver.mercado.serie">serie</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.observacao">observacao</code></li>
+          <li><code title="silver.mercado.carteira">carteira</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.operacao">operacao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.instrumento">instrumento</code></li>
+          <li><code title="silver.mercado.carteira">carteira</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.posicao">posicao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.instrumento">instrumento</code></li>
+        </ul>
+      </section>
+    </div>
+
+    <header class="section-head">
+      <h2>Pilotos preservados em <code>workspace</code></h2>
+      <p>13 objetos das primeiras cargas cadastrais, adicionais ao total dos quatro catálogos principais.</p>
+    </header>
+    <div class="legacy">
+        <section class="schema">
+          <h3><code>workspace.bdp_fixture</code></h3>
+          <ul class="objects">
+            <li class="view" data-object="workspace.bdp_fixture.bronze_customer_current" title="workspace.bdp_fixture.bronze_customer_current · view"><code>bronze_customer_current</code><span class="sr-only"> (view)</span></li>
+            <li class="managed" data-object="workspace.bdp_fixture.bronze_customer_reference" title="workspace.bdp_fixture.bronze_customer_reference · tabela gerenciada"><code>bronze_customer_reference</code></li>
+            <li class="managed" data-object="workspace.bdp_fixture.raw_artifact" title="workspace.bdp_fixture.raw_artifact · tabela gerenciada"><code>raw_artifact</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>workspace.bdp_customer_pilot</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="workspace.bdp_customer_pilot.bronze_customer_reference" title="workspace.bdp_customer_pilot.bronze_customer_reference · tabela gerenciada"><code>bronze_customer_reference</code></li>
+            <li class="managed" data-object="workspace.bdp_customer_pilot.bronze_state_reference" title="workspace.bdp_customer_pilot.bronze_state_reference · tabela gerenciada"><code>bronze_state_reference</code></li>
+            <li class="managed" data-object="workspace.bdp_customer_pilot.dataset_release" title="workspace.bdp_customer_pilot.dataset_release · tabela gerenciada"><code>dataset_release</code></li>
+            <li class="managed" data-object="workspace.bdp_customer_pilot.raw_artifact" title="workspace.bdp_customer_pilot.raw_artifact · tabela gerenciada"><code>raw_artifact</code></li>
+            <li class="view" data-object="workspace.bdp_customer_pilot.silver_customer_geography" title="workspace.bdp_customer_pilot.silver_customer_geography · view"><code>silver_customer_geography</code><span class="sr-only"> (view)</span></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>workspace.bdp_customer_scale</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="workspace.bdp_customer_scale.bronze_customer_reference" title="workspace.bdp_customer_scale.bronze_customer_reference · tabela gerenciada"><code>bronze_customer_reference</code></li>
+            <li class="managed" data-object="workspace.bdp_customer_scale.bronze_state_reference" title="workspace.bdp_customer_scale.bronze_state_reference · tabela gerenciada"><code>bronze_state_reference</code></li>
+            <li class="managed" data-object="workspace.bdp_customer_scale.dataset_release" title="workspace.bdp_customer_scale.dataset_release · tabela gerenciada"><code>dataset_release</code></li>
+            <li class="managed" data-object="workspace.bdp_customer_scale.raw_artifact" title="workspace.bdp_customer_scale.raw_artifact · tabela gerenciada"><code>raw_artifact</code></li>
+            <li class="view" data-object="workspace.bdp_customer_scale.silver_customer_geography" title="workspace.bdp_customer_scale.silver_customer_geography · view"><code>silver_customer_geography</code><span class="sr-only"> (view)</span></li>
+          </ul>
+        </section>
+    </div>
+
+    <footer>
+      Inventário de metadados do Unity Catalog conferido em 28/12/2026.
+      <a href="catalogo-tabelas.html">Catálogo com o grão e a finalidade de cada objeto</a>
+    </footer>
+  </main>
+</body>
+</html>
