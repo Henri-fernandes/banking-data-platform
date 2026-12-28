@@ -26,4 +26,10 @@ Em 28/12/2026, sobre a base Git `6023b37`, a carga e a releitura de `artifacts/i
 
 O [gerador do notebook](../scripts/notebook_investimentos.py) reconcilia o SQLite e prepara sete destinos. O plano `e07c113d504397183e53cab3627ae1404adb18c30d181727203a9107b44719d0` inclui a conferência dos quatro clientes em `gold.cadastro.dm_cliente` para a publicação cadastral usada no lote. O gerador usa leitura por padrão. Com autorização, informe o hash revisado em `--expected-plan-sha256` e um caminho novo em `--output` para gerar a versão de escrita.
 
-A inspeção de metadados confirmou `raw.ingestao` e a view de referência. Os schemas `bronze.investimentos` e `silver.investimentos` e a tabela `raw.ingestao.investimentos` estavam ausentes. O warehouse SQL estava em `STOPPED`. A próxima etapa é criar os dois schemas e publicar o lote com o Serverless existente, após autorização.
+A inspeção inicial de metadados confirmou `raw.ingestao` e a view de referência. Os schemas `bronze.investimentos` e `silver.investimentos` e a tabela `raw.ingestao.investimentos` estavam ausentes. O warehouse SQL estava em `STOPPED`.
+
+## Publicação no Databricks Free
+
+Em 28/12/2026, após autorização, foram criados os schemas `bronze.investimentos` e `silver.investimentos`. O notebook Serverless `3163814038638381` conferiu os quatro clientes da publicação de referência, criou e carregou sete tabelas Delta e reconciliou os registros em uma segunda passagem somente leitura. Raw recebeu três originais. Bronze e Silver receberam, em cada camada, dois produtos, seis aplicações e cinco resgates.
+
+A inspeção posterior confirmou os metadados das sete tabelas e o warehouse permaneceu em `STOPPED`. O [catálogo HTML](../docs/catalogo-tabelas.html) inclui os novos objetos. Para consultar aplicações e resgates, use `id_aplicacao` e preserve a relação de uma aplicação para vários eventos.

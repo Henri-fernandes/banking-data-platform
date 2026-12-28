@@ -6,6 +6,8 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
+O lote de investimentos de varejo está publicado no Databricks Free, com dois produtos de CDB, seis aplicações e cinco resgates sintéticos. [Publicação e verificação](specs/0047-investimentos-varejo.md#publicação-no-databricks-free)
+
 O lote de cartões de débito está publicado no Databricks Free, com três cartões, 12 transações e cinco eventos vinculados às contas e aos titulares de origem. [Publicação e verificação](specs/0046-cartoes-debito.md#publicação-no-databricks-free) · [Catálogo de objetos](docs/catalogo-tabelas.html)
 
 O [catálogo da Gold](docs/catalogo-gold.md) reúne os 19 objetos publicados, com grãos, chaves, volumes e um kit SQL para consulta de contas, crédito, mercado e tesouraria.
