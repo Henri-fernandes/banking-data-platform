@@ -10,6 +10,8 @@ O [catálogo da Gold](docs/catalogo-gold.md) reúne os 19 objetos publicados, co
 
 O modelo de contas usa dois grãos, conta e vínculo entre conta e cliente. Os objetos mensais do piloto foram retirados do Databricks. [Evidência da retirada](specs/0030-retirada-piloto-mensal.md)
 
+A rede cadastral local reúne três regionais, quatro filiais e três vínculos com contas, com referência de UFs do IBGE. [Carga e verificação](specs/0042-rede-cadastral.md#carga-local)
+
 O cadastro de contas e titularidade está publicado no Databricks Free. `silver.cadastro.conta` contém três contas sintéticas e `silver.cadastro.conta_titular` contém quatro vínculos, incluindo os dois titulares da conta `CTA-002`. A carga conferiu produtos e clientes da publicação de 31/03/2026. [Evidência da publicação](specs/0025-contas-databricks.md)
 
 A Gold oferece `gold.contas.dm_conta`, com três contas e seus produtos, e `gold.contas.conta_titular`, com quatro vínculos entre conta e cliente. As views foram publicadas no Databricks Free e conferidas com a Silver. [Evidência da publicação](specs/0031-gold-cadastro-contas.md)
@@ -22,7 +24,7 @@ O lote de crédito está publicado no Databricks Free em `gold.credito`, com dua
 
 O segundo lote em `gold.credito` disponibiliza seis garantias, quatro renegociações e 12 ações de cobrança sintéticas. Os três tipos de garantia estão em `silver.credito.tipo_garantia`. [Evidência do segundo lote de crédito](specs/0035-eventos-credito.md)
 
-A originação de crédito está disponível em SQLite local, com 12 propostas sintéticas, 13 decisões registradas e seis vínculos com contratos. [Carga e verificação](specs/0040-originacao-credito.md#carga-local)
+A originação de crédito está publicada no Databricks Free, com 12 propostas sintéticas, 13 decisões registradas e seis vínculos com contratos. [Publicação e verificação](specs/0040-originacao-credito.md#publicação-por-notebook-serverless)
 
 O lote de recebimentos está publicado no Databricks Free, com 10 recebimentos sintéticos e 12 alocações conciliados com os pagamentos por parcela. [Publicação e verificação](specs/0041-recebimentos-credito.md#publicação-por-notebook-serverless)
 

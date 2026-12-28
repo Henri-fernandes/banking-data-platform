@@ -115,3 +115,15 @@ Em 23/12/2026, na base Git `db13a32`, o [gerador de originação](../scripts/not
 ```
 
 O comando retornou 0 e gerou `artifacts/databricks_credito_originacao_notebook.py` em modo de releitura. Para habilitar a carga no notebook gerado, `--expected-plan-sha256` exige o hash revisado. O ensaio local com sessão Spark simulada executou o fonte gerado. Registrou sete criações, sete cargas e uma segunda passagem sem escritas. Um cliente ausente bloqueou todas as escritas, e o gerador recusou um hash divergente. O notebook de recebimentos com o mesmo hash permaneceu idêntico byte a byte. A suíte local teve 118 testes aprovados e um skip de symlink no Windows. A execução do notebook de originação no workspace aguarda autorização.
+
+## Publicação por notebook Serverless
+
+Em 28/12/2026, na base Git `05d6804`, o responsável autorizou a publicação e o OAuth do perfil existente foi renovado. O gerador confirmou o hash revisado e produziu o notebook de carga. A conferência pelo Unity Catalog apontou zero destinos antes da execução. O notebook Serverless executou sete criações e sete cargas.
+
+| Camada | Conteúdo reconciliado |
+| --- | --- |
+| RAW | Três arquivos em `raw.ingestao.credito_originacao`. |
+| Bronze | 12 propostas, 13 decisões e seis vínculos. |
+| Silver | 12 linhas em `silver.credito.proposta`, 13 em `silver.credito.decisao` e seis em `silver.credito.proposta_contrato`. |
+
+O notebook comparou todas as linhas com o plano na segunda passagem, em modo somente leitura. A API confirmou a identidade, os metadados e as colunas das sete tabelas. O SQL warehouse existente permaneceu `STOPPED`.
