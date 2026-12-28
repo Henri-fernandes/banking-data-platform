@@ -248,6 +248,10 @@ def publish(client, plan, report, *, read_only=False, reference_check=check_refe
         change(CALENDAR + " (+91 datas)", plan["calendar_ddl"])
         if not check_calendar(client, plan):
             raise ValueError("extensão do calendário não confirmada")
+    write_targets(plan, present, complete, change, client)
+
+
+def write_targets(plan, present, complete, change, client):
     for name in plan["shapes"]:
         if complete[name]:
             continue
@@ -260,6 +264,29 @@ def publish(client, plan, report, *, read_only=False, reference_check=check_refe
             change(name + " (carga)", merge["statement"], merge["parameters"])
         if not verify_rows(client, plan, name):
             raise ValueError(f"carga não confirmada: {name}")
+
+
+def publish_existing_tables(client, plan, report, *, read_only=False, reference_check):
+    for catalog in sorted({name.split(".")[0] for name in plan["schemas"]}):
+        if not check_namespace(client, "catalogs", catalog):
+            raise ValueError(f"catálogo ausente: {catalog}")
+    for name, comment in plan["schemas"].items():
+        if not check_namespace(client, "schemas", name, comment):
+            raise ValueError(f"schema ausente: {name}")
+    reference_check(client, plan)
+    present = {name: verify_metadata(client, plan, name) for name in plan["shapes"]}
+    complete = {name: found and verify_rows(client, plan, name) for name, found in present.items()}
+    if read_only:
+        if not all(complete.values()):
+            raise ValueError("releitura exige lote publicado integralmente")
+        return
+
+    def change(name, statement, values=None):
+        client.sql(statement, values)
+        report["writes"].append(name)
+        print(name, flush=True)
+
+    write_targets(plan, present, complete, change, client)
 
 
 def run(build, plan_path, report_path, description, argv=None, *, publish_batch=publish):

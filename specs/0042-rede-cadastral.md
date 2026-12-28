@@ -21,3 +21,13 @@ RAW preserva bytes e hash. Bronze mantém os campos e o número do registro de o
 Em 28/12/2026, na base Git `05d6804`, o comando retornou 0 na carga e no replay. `artifacts/rede_cadastral.sqlite3` contém sete tabelas RAW, Bronze e Silver, com três regionais, quatro filiais e três vínculos conta–filial. O carregador aceita `--contas-db` e `--clientes-db` para selecionar as referências.
 
 O ensaio local em banco temporário confirmou as quatro filiais com 2, 0, 1 e 0 contas, os três originais e a estabilidade do arquivo no replay. Recusou UF, regional, conta e filial ausentes, além de conta duplicada. As duas referências ficaram idênticas byte a byte. A suíte `scripts/verify.py` teve 118 testes aprovados e um skip de symlink no Windows. A conferência foi local e a publicação no Databricks permanece pendente.
+
+## Plano Databricks
+
+O [gerador do notebook](../scripts/notebook_rede_cadastral.py) monta o plano com hash `6f4d997e1210506df7ae36b5c8078cba12a911ae1b98b64b1da9825e1223359e`. Ele confere as três contas e seus artefatos, as 27 UFs e o artefato de referência da publicação de 31/03/2026. Também verifica metadados e conteúdo integral dos destinos existentes antes de carregar. O publicador exige os schemas existentes e usa as tabelas exclusivamente do lote.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/notebook_rede_cadastral.py
+```
+
+O comando gera o notebook em modo de leitura. A carga usa `--expected-plan-sha256` com o hash revisado. O ensaio local compilou o fonte, conferiu as sete tabelas e recusou um hash divergente. Uma divergência simulada na lista de UFs bloqueou a escrita. A suíte local retornou 0 com 118 testes aprovados e um skip de symlink no Windows.
