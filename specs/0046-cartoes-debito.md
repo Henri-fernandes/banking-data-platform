@@ -4,13 +4,13 @@
 
 O fluxo publica lotes demonstrativos no Databricks Free. Cadastro, contas, crédito, mercado e tesouraria têm dados publicados. O cadastro combina clientes sintéticos com UFs públicas do IBGE. Mercado usa séries públicas do Banco Central. Contas, crédito e tesouraria usam dados sintéticos. O catálogo de produtos cadastra conta corrente e poupança. [Catálogo da Gold](../docs/catalogo-gold.md)
 
-O [mapa completo do Unity Catalog](../docs/mapa-unity-catalog.html) mostra os nomes físicos, distingue tabelas de views e apresenta os principais vínculos de negócio. São **103 objetos** nos quatro catálogos principais, além de **13 objetos** dos pilotos preservados em `workspace`.
+O [mapa completo do Unity Catalog](../docs/mapa-unity-catalog.html) mostra os nomes físicos, distingue tabelas de views e apresenta os principais vínculos de negócio. Com o lote de cartões, são **110 objetos** nos quatro catálogos principais, além de **13 objetos** dos pilotos preservados em `workspace`.
 
 ```mermaid
 flowchart LR
-    FONTES["Fontes<br/>CSV sintético · IBGE · BCB"] --> RAW["Raw · 14 tabelas<br/>ingestao.artefato · ingestao.sgs"]
-    RAW --> BRONZE["Bronze · 35 tabelas<br/>cadastro.cliente · referencia.uf<br/>credito.contrato · mercado.observacao"]
-    BRONZE --> SILVER["Silver · 35 objetos<br/>cadastro.conta_titular · contas.movimento<br/>credito.recebimento · credito.estorno"]
+    FONTES["Fontes<br/>CSV sintético · IBGE · BCB"] --> RAW["Raw · 15 tabelas<br/>ingestao.artefato · ingestao.sgs · ingestao.cartoes"]
+    RAW --> BRONZE["Bronze · 38 tabelas<br/>cadastro.cliente · referencia.uf<br/>credito.contrato · cartoes.cartao"]
+    BRONZE --> SILVER["Silver · 38 objetos<br/>cadastro.conta_titular · contas.movimento<br/>credito.recebimento · cartoes.transacao"]
     SILVER --> GOLD["Gold · 19 objetos<br/>auxiliar.dm_data · cadastro.dm_cliente<br/>contas.ft_movimento · credito.ft_contrato<br/>mercado.ft_posicao"]
     CARGA["Notebook Serverless<br/>Publicação e reconciliação"] --> RAW
     CARGA --> BRONZE
@@ -27,7 +27,7 @@ flowchart LR
 | Repositório | `main` em `6142db8`, com CI aprovado. A automação do GitHub verifica o ambiente e a suíte local. |
 | Integração | Leitura externa demonstrada com a identidade pessoal. O contrato do Friedman, a identidade de serviço e a restrição por usuário seguem pendentes. |
 
-A conferência remota desta entrega consultou metadados, sem ler as linhas de negócio. O inventário de conteúdo usa as reconciliações registradas nos lotes. [Última carga](0045-estornos-credito.md#publicação-no-databricks-free) · [CI da main](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/52366843957)
+A visão geral usa os metadados do Unity Catalog. Os volumes por lote vêm das reconciliações de publicação. [Carga anterior de estornos](0045-estornos-credito.md#publicação-no-databricks-free) · [CI da base 6142db8](https://github.com/Henri-fernandes/banking-data-platform/actions/runs/52366843957)
 
 ## Primeiro lote proposto
 
@@ -58,4 +58,10 @@ Em 28/12/2026, na base Git `6142db8`, a carga e a releitura conferiram três arq
 
 O [gerador de notebook](../scripts/notebook_cartoes.py) reconcilia o snapshot SQLite, prepara sete destinos e vincula o plano às referências de contas e titularidade. O hash do plano é `c5b968d8c05ecb31e0c9ecb1b7c226bcf18871db807cb8ddadd02bdd9fce5e73`. O notebook gerado por padrão exige destinos já publicados para fazer a conferência em leitura. Para uma publicação autorizada, `--expected-plan-sha256` com o hash revisado e `--output` com um caminho novo produzem o notebook de escrita.
 
-A inspeção de metadados em 28/12/2026 encontrou `raw.ingestao` existente, o destino `raw.ingestao.cartoes` ausente e as duas referências de cadastro como tabelas Delta gerenciadas. Os schemas `bronze.cartoes` e `silver.cartoes` também estavam ausentes e o warehouse SQL estava `STOPPED`. A próxima etapa remota requer autorização para criar os dois schemas e publicar o lote por notebook Serverless. Fatos e dimensões na Gold podem ser especificados quando houver uma consulta de consumo definida.
+A inspeção inicial em 28/12/2026 encontrou `raw.ingestao` existente, o destino `raw.ingestao.cartoes` ausente e as duas referências de cadastro como tabelas Delta gerenciadas. Os schemas `bronze.cartoes` e `silver.cartoes` também estavam ausentes e o warehouse SQL estava `STOPPED`.
+
+## Publicação no Databricks Free
+
+Em 28/12/2026, após a autorização do responsável, foram criados `bronze.cartoes` e `silver.cartoes`. O notebook Serverless `3163814038638380` conferiu as referências de contas e titulares, criou e carregou sete tabelas Delta e reconciliou todo o conteúdo com uma segunda passagem somente leitura. RAW recebeu três originais. Bronze e Silver receberam, em cada camada, três cartões, 12 transações e cinco eventos. A inspeção posterior confirmou o esquema das sete tabelas no Unity Catalog e o warehouse SQL permaneceu `STOPPED`.
+
+As consultas podem partir de `silver.cartoes.cartao` e usar `id_cartao` para juntar transações e eventos. Para preservar o grão de cada fluxo, agregue transações e eventos separadamente ao montar uma linha por cartão. Fatos e dimensões na Gold podem ser especificados quando houver uma consulta de consumo definida.

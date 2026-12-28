@@ -6,6 +6,8 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
+O lote de cartões de débito está publicado no Databricks Free, com três cartões, 12 transações e cinco eventos vinculados às contas e aos titulares de origem. [Publicação e verificação](specs/0046-cartoes-debito.md#publicação-no-databricks-free) · [Catálogo de objetos](docs/catalogo-tabelas.html)
+
 O [catálogo da Gold](docs/catalogo-gold.md) reúne os 19 objetos publicados, com grãos, chaves, volumes e um kit SQL para consulta de contas, crédito, mercado e tesouraria.
 
 O modelo de contas usa dois grãos, conta e vínculo entre conta e cliente. Os objetos mensais do piloto foram retirados do Databricks. [Evidência da retirada](specs/0030-retirada-piloto-mensal.md)
