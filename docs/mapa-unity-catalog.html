@@ -101,8 +101,8 @@
         <p>Mapa de objetos publicados · Databricks Free · 28/12/2026</p>
       </div>
       <dl class="totals" aria-label="Inventário dos quatro catálogos principais">
-        <div><dt>objetos</dt><dd>117</dd></div>
-        <div><dt>tabelas gerenciadas</dt><dd>98</dd></div>
+        <div><dt>objetos</dt><dd>124</dd></div>
+        <div><dt>tabelas gerenciadas</dt><dd>105</dd></div>
         <div><dt>views</dt><dd>19</dd></div>
       </dl>
     </header>
@@ -122,7 +122,7 @@
     <div class="layers" aria-label="Objetos atuais por catálogo e schema">
       <article class="layer raw">
         <header class="layer-head">
-          <div class="layer-title"><h2>Raw</h2><span>16 objetos</span></div>
+          <div class="layer-title"><h2>Raw</h2><span>17 objetos</span></div>
           <p>Arquivos originais e metadados de origem</p>
         </header>
         <div class="schemas">
@@ -143,6 +143,7 @@
             <li class="managed" data-object="raw.ingestao.movimento" title="raw.ingestao.movimento · tabela gerenciada"><code>movimento</code></li>
             <li class="managed" data-object="raw.ingestao.produto" title="raw.ingestao.produto · tabela gerenciada"><code>produto</code></li>
             <li class="managed" data-object="raw.ingestao.rede" title="raw.ingestao.rede · tabela gerenciada"><code>rede</code></li>
+            <li class="managed" data-object="raw.ingestao.seguros" title="raw.ingestao.seguros · tabela gerenciada"><code>seguros</code></li>
             <li class="managed" data-object="raw.ingestao.sgs" title="raw.ingestao.sgs · tabela gerenciada"><code>sgs</code></li>
             <li class="managed" data-object="raw.ingestao.tesouraria" title="raw.ingestao.tesouraria · tabela gerenciada"><code>tesouraria</code></li>
           </ul>
@@ -151,7 +152,7 @@
       </article>
       <article class="layer bronze">
         <header class="layer-head">
-          <div class="layer-title"><h2>Bronze</h2><span>41 objetos</span></div>
+          <div class="layer-title"><h2>Bronze</h2><span>44 objetos</span></div>
           <p>Registros estruturados com linhagem até o original</p>
         </header>
         <div class="schemas">
@@ -231,11 +232,19 @@
             <li class="managed" data-object="bronze.referencia.uf" title="bronze.referencia.uf · tabela gerenciada"><code>uf</code></li>
           </ul>
         </section>
+        <section class="schema">
+          <h3><code>bronze.seguros</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.seguros.apolice" title="bronze.seguros.apolice · tabela gerenciada"><code>apolice</code></li>
+            <li class="managed" data-object="bronze.seguros.produto" title="bronze.seguros.produto · tabela gerenciada"><code>produto</code></li>
+            <li class="managed" data-object="bronze.seguros.sinistro" title="bronze.seguros.sinistro · tabela gerenciada"><code>sinistro</code></li>
+          </ul>
+        </section>
         </div>
       </article>
       <article class="layer silver">
         <header class="layer-head">
-          <div class="layer-title"><h2>Silver</h2><span>41 objetos</span></div>
+          <div class="layer-title"><h2>Silver</h2><span>44 objetos</span></div>
           <p>Dados tipados e vínculos validados</p>
         </header>
         <div class="schemas">
@@ -315,6 +324,14 @@
             <li class="managed" data-object="silver.mercado.serie" title="silver.mercado.serie · tabela gerenciada"><code>serie</code></li>
           </ul>
         </section>
+        <section class="schema">
+          <h3><code>silver.seguros</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.seguros.apolice" title="silver.seguros.apolice · tabela gerenciada"><code>apolice</code></li>
+            <li class="managed" data-object="silver.seguros.produto" title="silver.seguros.produto · tabela gerenciada"><code>produto</code></li>
+            <li class="managed" data-object="silver.seguros.sinistro" title="silver.seguros.sinistro · tabela gerenciada"><code>sinistro</code></li>
+          </ul>
+        </section>
         </div>
       </article>
       <article class="layer gold">
@@ -377,10 +394,11 @@
     </header>
     <div class="routes">
       <section class="route">
-        <h3>Cadastro, contas e cartões</h3>
+        <h3>Cadastro, contas, cartões e seguros</h3>
         <ul>
           <li><code title="silver.cadastro.conta_titular">conta_titular</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.cartao">cartao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.transacao">transacao</code></li>
           <li><code title="silver.cartoes.cartao">cartao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.evento_cartao">evento_cartao</code></li>
+          <li><code title="silver.seguros.produto">produto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.seguros.apolice">apolice</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.seguros.sinistro">sinistro</code></li>
           <li><code title="silver.cadastro.produto">produto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.contas.movimento">movimento</code></li>
           <li><code title="silver.cadastro.cliente_uf">cliente_uf</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta_titular">conta_titular</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code></li>
           <li><code title="silver.cadastro.regional">regional</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.filial">filial</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta_filial">conta_filial</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code></li>
