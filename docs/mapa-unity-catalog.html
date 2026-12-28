@@ -101,8 +101,8 @@
         <p>Mapa de objetos publicados · Databricks Free · 28/12/2026</p>
       </div>
       <dl class="totals" aria-label="Inventário dos quatro catálogos principais">
-        <div><dt>objetos</dt><dd>110</dd></div>
-        <div><dt>tabelas gerenciadas</dt><dd>91</dd></div>
+        <div><dt>objetos</dt><dd>117</dd></div>
+        <div><dt>tabelas gerenciadas</dt><dd>98</dd></div>
         <div><dt>views</dt><dd>19</dd></div>
       </dl>
     </header>
@@ -122,7 +122,7 @@
     <div class="layers" aria-label="Objetos atuais por catálogo e schema">
       <article class="layer raw">
         <header class="layer-head">
-          <div class="layer-title"><h2>Raw</h2><span>15 objetos</span></div>
+          <div class="layer-title"><h2>Raw</h2><span>16 objetos</span></div>
           <p>Arquivos originais e metadados de origem</p>
         </header>
         <div class="schemas">
@@ -138,6 +138,7 @@
             <li class="managed" data-object="raw.ingestao.credito_originacao" title="raw.ingestao.credito_originacao · tabela gerenciada"><code>credito_originacao</code></li>
             <li class="managed" data-object="raw.ingestao.credito_recebimento" title="raw.ingestao.credito_recebimento · tabela gerenciada"><code>credito_recebimento</code></li>
             <li class="managed" data-object="raw.ingestao.estornos" title="raw.ingestao.estornos · tabela gerenciada"><code>estornos</code></li>
+            <li class="managed" data-object="raw.ingestao.investimentos" title="raw.ingestao.investimentos · tabela gerenciada"><code>investimentos</code></li>
             <li class="managed" data-object="raw.ingestao.meios" title="raw.ingestao.meios · tabela gerenciada"><code>meios</code></li>
             <li class="managed" data-object="raw.ingestao.movimento" title="raw.ingestao.movimento · tabela gerenciada"><code>movimento</code></li>
             <li class="managed" data-object="raw.ingestao.produto" title="raw.ingestao.produto · tabela gerenciada"><code>produto</code></li>
@@ -150,7 +151,7 @@
       </article>
       <article class="layer bronze">
         <header class="layer-head">
-          <div class="layer-title"><h2>Bronze</h2><span>38 objetos</span></div>
+          <div class="layer-title"><h2>Bronze</h2><span>41 objetos</span></div>
           <p>Registros estruturados com linhagem até o original</p>
         </header>
         <div class="schemas">
@@ -206,6 +207,14 @@
           </ul>
         </section>
         <section class="schema">
+          <h3><code>bronze.investimentos</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.investimentos.aplicacao" title="bronze.investimentos.aplicacao · tabela gerenciada"><code>aplicacao</code></li>
+            <li class="managed" data-object="bronze.investimentos.produto" title="bronze.investimentos.produto · tabela gerenciada"><code>produto</code></li>
+            <li class="managed" data-object="bronze.investimentos.resgate" title="bronze.investimentos.resgate · tabela gerenciada"><code>resgate</code></li>
+          </ul>
+        </section>
+        <section class="schema">
           <h3><code>bronze.mercado</code></h3>
           <ul class="objects">
             <li class="managed" data-object="bronze.mercado.carteira" title="bronze.mercado.carteira · tabela gerenciada"><code>carteira</code></li>
@@ -226,7 +235,7 @@
       </article>
       <article class="layer silver">
         <header class="layer-head">
-          <div class="layer-title"><h2>Silver</h2><span>38 objetos</span></div>
+          <div class="layer-title"><h2>Silver</h2><span>41 objetos</span></div>
           <p>Dados tipados e vínculos validados</p>
         </header>
         <div class="schemas">
@@ -285,6 +294,14 @@
             <li class="managed" data-object="silver.credito.recebimento_meio" title="silver.credito.recebimento_meio · tabela gerenciada"><code>recebimento_meio</code></li>
             <li class="managed" data-object="silver.credito.renegociacao" title="silver.credito.renegociacao · tabela gerenciada"><code>renegociacao</code></li>
             <li class="managed" data-object="silver.credito.tipo_garantia" title="silver.credito.tipo_garantia · tabela gerenciada"><code>tipo_garantia</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>silver.investimentos</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.investimentos.aplicacao" title="silver.investimentos.aplicacao · tabela gerenciada"><code>aplicacao</code></li>
+            <li class="managed" data-object="silver.investimentos.produto" title="silver.investimentos.produto · tabela gerenciada"><code>produto</code></li>
+            <li class="managed" data-object="silver.investimentos.resgate" title="silver.investimentos.resgate · tabela gerenciada"><code>resgate</code></li>
           </ul>
         </section>
         <section class="schema">
@@ -380,8 +397,9 @@
         </ul>
       </section>
       <section class="route">
-        <h3>Mercado e tesouraria</h3>
+        <h3>Mercado, tesouraria e investimentos</h3>
         <ul>
+          <li><code title="silver.investimentos.produto">produto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.investimentos.aplicacao">aplicacao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.investimentos.resgate">resgate</code></li>
           <li><code title="silver.mercado.serie">serie</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.observacao">observacao</code></li>
           <li><code title="silver.mercado.carteira">carteira</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.operacao">operacao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.instrumento">instrumento</code></li>
           <li><code title="silver.mercado.carteira">carteira</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.posicao">posicao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.instrumento">instrumento</code></li>

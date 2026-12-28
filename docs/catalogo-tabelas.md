@@ -1,6 +1,6 @@
 # Catálogo de tabelas e views
 
-Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **123 objetos publicados**, com **101 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
+Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **130 objetos publicados**, com **108 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
 
 [Mapa do Unity Catalog](mapa-unity-catalog.html) · [Dicionário de colunas da Gold](dicionario-gold.md)
 
@@ -15,6 +15,7 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **123 obje
 | `raw.ingestao.credito_originacao` | Tabela gerenciada | Um artefato original — propostas, decisões e vínculos com contratos | Preserva o histórico de originação informado. |
 | `raw.ingestao.credito_recebimento` | Tabela gerenciada | Um artefato original — recebimentos e alocações | Permite reprocessar a conciliação dos valores com os pagamentos por parcela. |
 | `raw.ingestao.estornos` | Tabela gerenciada | Um artefato original — motivos e eventos de estorno | Mantém o valor, a data e a associação informados na origem. |
+| `raw.ingestao.investimentos` | Tabela gerenciada | Um artefato original de investimentos | Preserva os CSVs de produtos, aplicações e resgates para auditoria e reprocessamento. |
 | `raw.ingestao.meios` | Tabela gerenciada | Um artefato original — meios de pagamento e seus vínculos com recebimentos | Preserva a classificação de Pix, boleto e débito em conta usada no lote. |
 | `raw.ingestao.movimento` | Tabela gerenciada | Um artefato original — arquivo de movimentos das contas | Permite conferir os lançamentos publicados. |
 | `raw.ingestao.produto` | Tabela gerenciada | Um artefato original — cadastro sintético de conta corrente e poupança | Mantém a versão dos códigos de produto usada pelo cadastro de contas. |
@@ -52,6 +53,9 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **123 obje
 | `bronze.credito.recebimento_meio` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.credito.recebimento_meio`. |
 | `bronze.credito.renegociacao` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.credito.renegociacao`. |
 | `bronze.credito.tipo_garantia` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.credito.tipo_garantia`. |
+| `bronze.investimentos.aplicacao` | Tabela gerenciada | Um registro de aplicação no arquivo de origem | Mantém os campos informados e a linhagem da aplicação. |
+| `bronze.investimentos.produto` | Tabela gerenciada | Um registro de produto no arquivo de origem | Preserva o código e o nome de cada produto de CDB na fonte. |
+| `bronze.investimentos.resgate` | Tabela gerenciada | Um registro de resgate no arquivo de origem | Mantém o valor e o vínculo informados na fonte. |
 | `bronze.mercado.carteira` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.mercado.carteira`. |
 | `bronze.mercado.instrumento` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.mercado.instrumento`. |
 | `bronze.mercado.observacao` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.mercado.observacao`. |
@@ -91,6 +95,9 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **123 obje
 | `silver.credito.recebimento_meio` | Tabela gerenciada | Um meio informado por recebimento | Permite agrupar recebimentos pelo meio utilizado. |
 | `silver.credito.renegociacao` | Tabela gerenciada | Uma renegociação informada | Permite consultar o histórico de renegociações de um contrato. |
 | `silver.credito.tipo_garantia` | Tabela gerenciada | Um tipo de garantia por código | Padroniza os tipos usados no cadastro de garantias. |
+| `silver.investimentos.aplicacao` | Tabela gerenciada | Uma aplicação por identificador | Liga o valor aplicado ao produto e ao cliente da publicação cadastral de referência. |
+| `silver.investimentos.produto` | Tabela gerenciada | Um produto de investimento por código | Identifica os CDBs prefixado e pós-fixado usados nas aplicações. |
+| `silver.investimentos.resgate` | Tabela gerenciada | Um evento de resgate por identificador | Registra a data, o valor informado e a aplicação de origem, inclusive quando uma aplicação tem vários resgates. |
 | `silver.mercado.carteira` | Tabela gerenciada | Uma carteira de tesouraria | Identifica a carteira comum a operações e posições sintéticas. |
 | `silver.mercado.instrumento` | Tabela gerenciada | Um instrumento por ID | Identifica o ativo, sua classe e a moeda de cotação. |
 | `silver.mercado.observacao` | Tabela gerenciada | Uma observação por série e data | Mantém o valor público na unidade de origem e abastece os fatos de câmbio e juros. |
