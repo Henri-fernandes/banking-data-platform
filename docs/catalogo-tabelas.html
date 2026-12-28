@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de tabelas e views | Banking Data Platform</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "Segoe UI", sans-serif; color: #14253c; background: #eef2f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1440px; margin: auto; padding: clamp(16px, 4vw, 48px); }
+    header { background: #14253c; color: white; border-radius: 14px; padding: clamp(18px, 4vw, 32px); }
+    header p { color: #d7e4f3; margin: 0; }
+    h1 { margin: 6px 0 10px; font-size: clamp(1.7rem, 4vw, 2.8rem); line-height: 1.1; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin: 22px 0 12px; }
+    .filters[hidden] { display: none; }
+    label { display: grid; gap: 4px; font-weight: 650; font-size: .875rem; }
+    .search { flex: 1 1 230px; }
+    input, select { color: inherit; font: inherit; background: white; border: 1px solid #758aa2; border-radius: 7px; padding: 8px 10px; }
+    :focus-visible { outline: 2px solid #17558c; outline-offset: 2px; }
+    output { padding: 9px 0; color: #465d74; font-size: .875rem; }
+    .table-wrap { max-height: 75vh; overflow: auto; border: 1px solid #c6d1dc; border-radius: 10px; background: white; }
+    table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font-size: .875rem; line-height: 1.5; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid #dbe4ec; vertical-align: top; text-align: left; }
+    thead th { position: sticky; top: 0; color: white; background: #224466; }
+    tbody tr:nth-child(even) { background: #f4f7fa; }
+    tbody tr:hover { background: #eaf2fa; }
+    tbody th { width: 31%; }
+    td:nth-child(2) { width: 13%; }
+    td:nth-child(3) { width: 22%; }
+    code { font-family: "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; font-size: .9em; }
+    .kind { padding: 2px 6px; display: inline-block; border-radius: 4px; white-space: nowrap; font-size: .8rem; font-weight: 650; }
+    .kind.table { background: #e0f0eb; color: #165145; }
+    .kind.view { background: #eee8f9; color: #4c397b; }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      :root { background: white; }
+      main { padding: 0; }
+      .filters { display: none; }
+      .table-wrap { max-height: none; overflow: visible; }
+      table { min-width: 0; }
+      thead th { position: static; }
+      tbody tr { break-inside: avoid; }
+      tbody tr[hidden] { display: table-row; }
+      header, thead th { print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>Banking Data Platform · Unity Catalog</p>
+      <h1>Catálogo de tabelas e views</h1>
+      <p>116 objetos publicados · 94 tabelas gerenciadas · 22 views · Inventário de 28/12/2026</p>
+    </header>
+    <div class="filters" id="filters" hidden>
+      <label class="search">Buscar no catálogo
+        <input id="search" type="search" placeholder="Nome do objeto, grão ou finalidade">
+      </label>
+      <label>Camada
+        <select id="layer">
+          <option value="">Todas</option><option>raw</option><option>bronze</option>
+          <option>silver</option><option>gold</option><option>workspace</option>
+        </select>
+      </label>
+      <output id="count" aria-live="polite">116 de 116 objetos</output>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de objetos publicados">
+      <table aria-label="Inventário do Unity Catalog">
+        <thead><tr><th scope="col">Objeto</th><th scope="col">Tipo</th><th scope="col">O que uma linha representa</th><th scope="col">Por que existe e o que agrega</th></tr></thead>
+        <tbody>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.artefato</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — captura das UFs do IBGE e arquivos de cadastro sintético</td><td>Permite reconstruir as publicações cadastrais e localizar a referência geográfica usada.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.canais</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — cadastro de canais e vínculos de movimentos e propostas</td><td>Preserva a evidência do canal informado para cada evento.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.conta</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — arquivos de contas e titularidade</td><td>Preserva as contas por produto e os vínculos originais com clientes.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.credito</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — modalidades, contratos, parcelas e pagamentos</td><td>Permite rastrear os registros centrais de crédito até a origem.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.credito_evento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — tipos de garantia, garantias, renegociações e cobranças</td><td>Mantém a evidência dos eventos vinculados a contratos e parcelas.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.credito_originacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — propostas, decisões e vínculos com contratos</td><td>Preserva o histórico de originação informado.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.credito_recebimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — recebimentos e alocações</td><td>Permite reprocessar a conciliação dos valores com os pagamentos por parcela.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.estornos</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — motivos e eventos de estorno</td><td>Mantém o valor, a data e a associação informados na origem.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.meios</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — meios de pagamento e seus vínculos com recebimentos</td><td>Preserva a classificação de Pix, boleto e débito em conta usada no lote.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.movimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — arquivo de movimentos das contas</td><td>Permite conferir os lançamentos publicados.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.produto</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — cadastro sintético de conta corrente e poupança</td><td>Mantém a versão dos códigos de produto usada pelo cadastro de contas.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.rede</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — regionais, filiais e vínculos conta–filial</td><td>Preserva a estrutura organizacional usada para atribuir as contas.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.sgs</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — capturas de séries do Banco Central</td><td>Permite verificar valores, fontes e recortes das séries públicas.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.tesouraria</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — carteiras, instrumentos, operações e posições</td><td>Separa a origem das operações executadas da origem das posições informadas.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.cadastro.canal</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.cadastro.canal</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.cadastro.cliente</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de cliente por artefato de origem</td><td>Preserva o cadastro recebido e alimenta a publicação que associa cada cliente à UF.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.cadastro.conta</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.cadastro.conta</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.cadastro.conta_filial</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.cadastro.conta_filial</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.cadastro.conta_titular</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.cadastro.conta_titular</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.cadastro.filial</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.cadastro.filial</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.cadastro.produto</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.cadastro.produto</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.cadastro.regional</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.cadastro.regional</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.contas.movimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.contas.movimento</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.contas.movimento_canal</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.contas.movimento_canal</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.alocacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.alocacao</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.cobranca</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.cobranca</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.contrato</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.contrato</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.decisao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.decisao</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.estorno</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.estorno</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.garantia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.garantia</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.meio_pagamento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.meio_pagamento</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.modalidade</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.modalidade</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.motivo_estorno</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.motivo_estorno</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.pagamento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.pagamento</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.parcela</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.parcela</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.proposta</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.proposta</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.proposta_canal</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.proposta_canal</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.proposta_contrato</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.proposta_contrato</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.recebimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.recebimento</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.recebimento_meio</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.recebimento_meio</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.renegociacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.renegociacao</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.credito.tipo_garantia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.tipo_garantia</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.carteira</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.carteira</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.instrumento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.instrumento</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.observacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.observacao</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.operacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.operacao</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.posicao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.posicao</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.serie</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.serie</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.referencia.uf</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma UF por artefato de referência</td><td>Preserva códigos e nomes do IBGE usados na validação das UFs de clientes e filiais.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.cadastro.canal</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um canal por código</td><td>Padroniza os canais usados nos vínculos, como aplicativo e agência.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.cadastro.cliente_uf</code></th><td><span class="kind view">View</span></td><td>Um cliente por publicação cadastral</td><td>Permite identificar PF/PJ e consultar a UF com a referência pública do IBGE.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.cadastro.conta</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma conta por ID</td><td>Identifica a conta e seu produto. É o ponto de partida para movimentos, titulares e filiais.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.cadastro.conta_filial</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma atribuição de filial por conta no recorte</td><td>Permite consultar a filial responsável e navegar até a regional.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.cadastro.conta_titular</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um vínculo entre conta e cliente</td><td>Representa contas conjuntas sem duplicar o cadastro de contas.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.cadastro.filial</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma filial por código</td><td>Liga cada filial a uma regional e a uma UF.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.cadastro.produto</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um produto por código</td><td>Distingue conta corrente de poupança e padroniza seus códigos para os vínculos com contas.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.cadastro.regional</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma regional por código</td><td>Permite agrupar filiais por estrutura organizacional.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.contas.movimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um movimento por ID</td><td>Permite listar os movimentos informados por conta e data.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.contas.movimento_canal</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um canal informado por movimento</td><td>Permite identificar por qual canal o movimento foi registrado.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.controle.publicacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma publicação cadastral por referência e revisão</td><td>Identifica o conjunto de fontes de cada publicação e permite consultar as três referências sem misturar versões.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.alocacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um vínculo por pagamento do recorte</td><td>Permite rastrear quais pagamentos compõem um recebimento, inclusive em parcelas distintas.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.cobranca</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma ação de cobrança por ID</td><td>Permite acompanhar as ações registradas por parcela.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.contrato</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um contrato por ID</td><td>Registra o valor contratado e ancora parcelas, garantias, cobranças por parcela e renegociações.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.decisao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um evento de decisão</td><td>Preserva o resultado informado e o histórico de decisões de cada proposta.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.estorno</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um evento de estorno</td><td>Rastreia a data, o valor e o motivo informado até o recebimento original.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.garantia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma garantia registrada</td><td>Identifica a garantia vinculada ao contrato e o tipo informado.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.meio_pagamento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um meio por código</td><td>Padroniza Pix, boleto e débito em conta para consultas.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.modalidade</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma modalidade por código</td><td>Padroniza a classificação compartilhada por propostas e contratos.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.motivo_estorno</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um motivo de estorno por código</td><td>Padroniza as classificações usadas para descrever estornos.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.pagamento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um pagamento informado por ID</td><td>Identifica valores pagos por parcela, inclusive pagamentos em momentos diferentes.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.parcela</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma parcela prevista</td><td>Disponibiliza o cronograma de vencimentos e valores previstos por contrato.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.proposta</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma solicitação de crédito</td><td>Identifica cliente, modalidade e valor solicitado antes da contratação.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.proposta_canal</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um canal informado por proposta</td><td>Permite agrupar a origem das solicitações por canal.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.proposta_contrato</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um vínculo de origem por contrato</td><td>Liga o contrato à proposta e à decisão específica que consta no lote.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.recebimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um recebimento original</td><td>Registra o valor recebido antes de consultar sua distribuição entre pagamentos.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.recebimento_meio</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um meio informado por recebimento</td><td>Permite agrupar recebimentos pelo meio utilizado.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.renegociacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma renegociação informada</td><td>Permite consultar o histórico de renegociações de um contrato.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.credito.tipo_garantia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um tipo de garantia por código</td><td>Padroniza os tipos usados no cadastro de garantias.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.mercado.carteira</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma carteira de tesouraria</td><td>Identifica a carteira comum a operações e posições sintéticas.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.mercado.instrumento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um instrumento por ID</td><td>Identifica o ativo, sua classe e a moeda de cotação.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.mercado.observacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma observação por série e data</td><td>Mantém o valor público na unidade de origem e abastece os fatos de câmbio e juros.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.mercado.operacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma operação de origem por ID</td><td>Registra compra ou venda, quantidade e preço informado por carteira e instrumento.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.mercado.posicao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma posição por carteira, instrumento e data</td><td>Mantém a quantidade da posição informada para conciliação ou análise futura.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.mercado.serie</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma série pública por código SGS</td><td>Identifica a série, o indicador e a unidade dos valores publicados.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.auxiliar.dm_data</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um dia civil</td><td>Fornece um calendário comum de janeiro a junho de 2026, com atributos de data para as consultas.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.cadastro.dm_cliente</code></th><td><span class="kind view">View</span></td><td>Um cliente da publicação de 31/03/2026</td><td>Oferece um cadastro de referência para consultas de conta e crédito.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.cadastro.dm_produto</code></th><td><span class="kind view">View</span></td><td>Um produto por código</td><td>Disponibiliza conta corrente e poupança como dimensão de consulta.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.contas.conta_titular</code></th><td><span class="kind view">View</span></td><td>Um vínculo conta–cliente</td><td>Disponibiliza a titularidade no grão adequado a contas conjuntas.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.contas.dm_conta</code></th><td><span class="kind view">View</span></td><td>Uma conta por ID</td><td>Padroniza a base para consultar contas por produto.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.contas.ft_movimento</code></th><td><span class="kind view">View</span></td><td>Um movimento de conta</td><td>Disponibiliza os lançamentos para consultas por conta e data.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.credito.dm_modalidade</code></th><td><span class="kind view">View</span></td><td>Uma modalidade de crédito</td><td>Dá uma classificação comum aos fatos de crédito.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.credito.ft_cobranca</code></th><td><span class="kind view">View</span></td><td>Uma ação de cobrança</td><td>Disponibiliza as ações de cobrança para consultas por parcela.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.credito.ft_contrato</code></th><td><span class="kind view">View</span></td><td>Um contrato de crédito</td><td>É o ponto de entrada para consultar o valor contratado por cliente e modalidade.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.credito.ft_garantia</code></th><td><span class="kind view">View</span></td><td>Uma garantia</td><td>Permite consultar garantias por contrato e cruzar com seus tipos.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.credito.ft_pagamento</code></th><td><span class="kind view">View</span></td><td>Um pagamento informado</td><td>Permite analisar pagamentos registrados por data e parcela.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.credito.ft_parcela</code></th><td><span class="kind view">View</span></td><td>Uma parcela prevista</td><td>Permite explorar vencimentos e valores programados.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.credito.ft_renegociacao</code></th><td><span class="kind view">View</span></td><td>Uma renegociação</td><td>Disponibiliza os eventos de renegociação para consultas por contrato.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.mercado.dm_carteira</code></th><td><span class="kind view">View</span></td><td>Uma carteira de tesouraria</td><td>Fornece o cadastro de carteiras para consultas de posição.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.mercado.dm_instrumento</code></th><td><span class="kind view">View</span></td><td>Um instrumento de tesouraria</td><td>Oferece nome, classe e moeda para interpretar as posições.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.mercado.dm_serie</code></th><td><span class="kind view">View</span></td><td>Uma série pública do Banco Central</td><td>Expõe a identificação e a unidade de cada série usada nas análises.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.mercado.ft_cambio</code></th><td><span class="kind view">View</span></td><td>Uma cotação por série e data</td><td>Disponibiliza cotações de compra e venda para consultas históricas ou cruzamentos por data.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.mercado.ft_juros</code></th><td><span class="kind view">View</span></td><td>Uma observação de juros por série e data</td><td>Disponibiliza as séries de juros respeitando suas unidades de origem.</td></tr>
+          <tr data-layer="gold"><th scope="row"><code>gold.mercado.ft_posicao</code></th><td><span class="kind view">View</span></td><td>Uma posição por carteira, instrumento e data</td><td>Expõe snapshots de posição informados para consulta por carteira e instrumento.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_pilot.bronze_customer_reference</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um cliente por artefato de origem</td><td>Guardam a referência de clientes de cada recorte. Piloto com três clientes.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_pilot.bronze_state_reference</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma UF por artefato de referência</td><td>Guardam as UFs do IBGE usadas para relacionar o cadastro. Piloto com três clientes.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_pilot.dataset_release</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma publicação por data de referência e revisão</td><td>Registram as publicações de cada recorte cadastral. Piloto com três clientes.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_pilot.raw_artifact</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um arquivo original por artefato</td><td>Preservam os originais da prova com três clientes e da carga em escala. Piloto com três clientes.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_pilot.silver_customer_geography</code></th><td><span class="kind view">View</span></td><td>Um cliente por publicação cadastral</td><td>Expõem os dados cadastrais associados às UFs e às publicações. Piloto com três clientes.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_scale.bronze_customer_reference</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um cliente por artefato de origem</td><td>Guardam a referência de clientes de cada recorte. Carga com 300 clientes em três referências.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_scale.bronze_state_reference</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma UF por artefato de referência</td><td>Guardam as UFs do IBGE usadas para relacionar o cadastro. Carga com 300 clientes em três referências.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_scale.dataset_release</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma publicação por data de referência e revisão</td><td>Registram as publicações de cada recorte cadastral. Carga com 300 clientes em três referências.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_scale.raw_artifact</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um arquivo original por artefato</td><td>Preservam os originais da prova com três clientes e da carga em escala. Carga com 300 clientes em três referências.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_customer_scale.silver_customer_geography</code></th><td><span class="kind view">View</span></td><td>Um cliente por publicação cadastral</td><td>Expõem os dados cadastrais associados às UFs e às publicações. Carga com 300 clientes em três referências.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_fixture.bronze_customer_current</code></th><td><span class="kind view">View</span></td><td>Um cliente da revisão vigente</td><td>Demonstra a seleção da revisão cadastral vigente. Primeira prova cadastral.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_fixture.bronze_customer_reference</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um cliente por artefato de origem</td><td>Preserva os registros de cliente por artefato. Primeira prova cadastral.</td></tr>
+          <tr data-layer="workspace"><th scope="row"><code>workspace.bdp_fixture.raw_artifact</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um arquivo original por artefato</td><td>Guarda o arquivo original da primeira prova cadastral. Primeira prova cadastral.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    const search = document.querySelector("#search");
+    const layer = document.querySelector("#layer");
+    const count = document.querySelector("#count");
+    const normalize = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+    const entries = Array.from(document.querySelectorAll("tbody tr"), (row) => ({
+      row, searchable: normalize(row.textContent)
+    }));
+    function filter() {
+      const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const { row, searchable } of entries) {
+        const matchesLayer = !layer.value || row.dataset.layer === layer.value;
+        row.hidden = !matchesLayer || !words.every((word) => searchable.includes(word));
+        visible += Number(!row.hidden);
+      }
+      count.textContent = visible + " de " + entries.length + " objetos";
+    }
+    search.addEventListener("input", filter);
+    layer.addEventListener("change", filter);
+    document.querySelector("#filters").hidden = false;
+  </script>
+</body>
+</html>
