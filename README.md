@@ -24,7 +24,7 @@ O lote de crédito está publicado no Databricks Free em `gold.credito`, com dua
 
 O segundo lote em `gold.credito` disponibiliza seis garantias, quatro renegociações e 12 ações de cobrança sintéticas. Os três tipos de garantia estão em `silver.credito.tipo_garantia`. [Evidência do segundo lote de crédito](specs/0035-eventos-credito.md)
 
-A originação de crédito está disponível em SQLite local, com 12 propostas sintéticas, 13 decisões registradas e seis vínculos com contratos. [Carga e verificação](specs/0040-originacao-credito.md#carga-local)
+A originação de crédito está publicada no Databricks Free, com 12 propostas sintéticas, 13 decisões registradas e seis vínculos com contratos. [Publicação e verificação](specs/0040-originacao-credito.md#publicação-por-notebook-serverless)
 
 O lote de recebimentos está publicado no Databricks Free, com 10 recebimentos sintéticos e 12 alocações conciliados com os pagamentos por parcela. [Publicação e verificação](specs/0041-recebimentos-credito.md#publicação-por-notebook-serverless)
 
