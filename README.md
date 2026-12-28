@@ -30,6 +30,8 @@ A originação de crédito está publicada no Databricks Free, com 12 propostas 
 
 O lote de recebimentos está publicado no Databricks Free, com 10 recebimentos sintéticos e 12 alocações conciliados com os pagamentos por parcela. [Publicação e verificação](specs/0041-recebimentos-credito.md#publicação-por-notebook-serverless)
 
+Os três meios de pagamento e seus vínculos com os dez recebimentos estão publicados em `silver.credito`. [Publicação e verificação](specs/0044-meios-recebimento.md#publicação-no-databricks-free)
+
 `gold.mercado` está publicado no Databricks Free com quatro séries públicas do Banco Central, 244 cotações de câmbio e 303 observações de juros de janeiro a junho de 2026. [Evidência da publicação de mercado](specs/0036-referencias-mercado.md)
 
 O lote de tesouraria disponibiliza quatro instrumentos, duas carteiras e dez posições sintéticas em `gold.mercado`. As 16 operações estão em `silver.mercado.operacao`. [Evidência de tesouraria](specs/0037-tesouraria.md)
