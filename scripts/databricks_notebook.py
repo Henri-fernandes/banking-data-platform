@@ -1,4 +1,4 @@
-"""Gera notebooks Serverless a partir dos planos de publicação de crédito."""
+"""Gera notebooks Serverless a partir dos planos de publicação."""
 
 import argparse
 from inspect import getsource
@@ -64,13 +64,13 @@ class NotebookClient:
                     view_definition=info.get("view_text"))
 
 
-def notebook_source(plan, approved_hash=None, *, reference_check=None):
+def notebook_source(plan, approved_hash=None, *, reference_check=None, publish_batch=publisher.publish):
     observed = digest(canonical({key: value for key, value in plan.items() if key != "plan_sha256"}).encode("utf-8"))
     if plan["plan_sha256"] != observed or (approved_hash is not None and approved_hash != observed):
         raise ValueError("o plano diverge do hash revisado")
     components = (canonical, publisher.normalize_view, publisher.check_namespace, publisher.verify_metadata,
                   publisher.verify_rows, publisher.check_calendar, publisher.check_references,
-                  publisher.publish, NotebookClient)
+                  publisher.write_targets, publish_batch, NotebookClient)
     reference_arg = ""
     if reference_check is not None:
         components += (reference_check,)
@@ -84,19 +84,20 @@ def notebook_source(plan, approved_hash=None, *, reference_check=None):
         + "actual = sha256(canonical({k: v for k, v in plan.items() if k != 'plan_sha256'}).encode()).hexdigest()\n"
         + f"if actual != {observed!r}:\n    raise ValueError('plano de publicação divergente')\n"
         + "client = NotebookClient(spark)\nreport = {'writes': []}\n"
-        + f"publish(client, plan, report, read_only={approved_hash is None!r}{reference_arg})\n"
-        + f"publish(client, plan, {{'writes': []}}, read_only=True{reference_arg})\n"
+        + f"{publish_batch.__name__}(client, plan, report, read_only={approved_hash is None!r}{reference_arg})\n"
+        + f"{publish_batch.__name__}(client, plan, {{'writes': []}}, read_only=True{reference_arg})\n"
         + "print(json.dumps({'plan_sha256': plan['plan_sha256'], 'writes': report['writes'], "
         + "'replay_read_only': True, 'rows': {k: len(v) for k, v in plan['expected'].items()}}))\n"
     )
 
 
-def main(build_plan, output, description, *, reference_check=None):
+def main(build_plan, output, description, *, reference_check=None, publish_batch=publisher.publish):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--expected-plan-sha256", help="hash revisado para habilitar as escritas no notebook")
     parser.add_argument("--output", type=Path, default=output)
     args = parser.parse_args()
-    source = notebook_source(build_plan(), args.expected_plan_sha256, reference_check=reference_check)
+    source = notebook_source(build_plan(), args.expected_plan_sha256,
+                             reference_check=reference_check, publish_batch=publish_batch)
     compile(source, str(args.output), "exec")
     with args.output.open("x", encoding="utf-8", newline="\n") as stream:
         stream.write(source)
