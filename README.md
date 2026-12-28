@@ -12,6 +12,8 @@ O modelo de contas usa dois grãos, conta e vínculo entre conta e cliente. Os o
 
 A rede cadastral está publicada no Databricks Free, com três regionais, quatro filiais e três vínculos com contas. [Publicação e verificação](specs/0042-rede-cadastral.md#publicação-por-notebook-serverless)
 
+O cadastro de quatro canais e os vínculos com 12 movimentos e 12 propostas estão publicados na Silver. [Publicação e verificação](specs/0043-canais-atendimento.md#publicação-no-databricks-free)
+
 O cadastro de contas e titularidade está publicado no Databricks Free. `silver.cadastro.conta` contém três contas sintéticas e `silver.cadastro.conta_titular` contém quatro vínculos, incluindo os dois titulares da conta `CTA-002`. A carga conferiu produtos e clientes da publicação de 31/03/2026. [Evidência da publicação](specs/0025-contas-databricks.md)
 
 A Gold oferece `gold.contas.dm_conta`, com três contas e seus produtos, e `gold.contas.conta_titular`, com quatro vínculos entre conta e cliente. As views foram publicadas no Databricks Free e conferidas com a Silver. [Evidência da publicação](specs/0031-gold-cadastro-contas.md)
