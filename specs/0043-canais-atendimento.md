@@ -23,3 +23,7 @@ Em 28/12/2026, na base Git `5ea785f`, a carga exibiu 4 canais, 12 vínculos com 
 ## Plano Databricks
 
 O [gerador](../scripts/notebook_canais.py) montou o notebook Serverless com hash `c3717b46e2c6919687c0348382ff8e3f55e79e2135c34ae209f1c9c56dae2991`. O comando padrão gera uma releitura. A carga exige `--expected-plan-sha256` com o hash revisado. A conferência prévia pelo Unity Catalog encontrou os schemas existentes e zero destinos do lote.
+
+## Publicação no Databricks Free
+
+Em 28/12/2026, o notebook Serverless executou sete criações e sete cargas. RAW recebeu três originais. Bronze e Silver receberam, em cada camada, quatro canais, 12 vínculos com movimentos e 12 vínculos com propostas. A segunda passagem do notebook reconciliou todas as linhas com o plano, em modo somente leitura. A conferência pelo Unity Catalog confirmou as sete tabelas e suas colunas. O warehouse SQL permaneceu `STOPPED`.
