@@ -27,4 +27,10 @@ Em 28/12/2026, na base Git `1f56b0a`, a carga e a releitura de `artifacts/consor
 
 O [gerador do notebook](../scripts/notebook_consorcios.py) verificou o SQLite e preparou nove destinos. O plano `c5fc52692c0eaa7d661da958fb73c3d5166175346ca4a181727ed705fd36edcf` inclui os quatro clientes e a publicação cadastral de referência. O modo padrão gera um notebook de leitura. Após autorização, a geração para escrita usa o hash revisado em `--expected-plan-sha256` e um caminho novo em `--output`.
 
-A inspeção inicial confirmou `raw.ingestao` e a view cadastral. Os schemas `bronze.consorcios` e `silver.consorcios` e a tabela `raw.ingestao.consorcios` estavam ausentes. O warehouse SQL estava em `STOPPED`. A publicação depende da autorização para criar os schemas.
+A inspeção inicial confirmou `raw.ingestao` e a view cadastral. Os schemas `bronze.consorcios` e `silver.consorcios` e a tabela `raw.ingestao.consorcios` estavam ausentes. O warehouse SQL estava em `STOPPED`.
+
+## Publicação no Databricks Free
+
+Em 28/12/2026, após autorização, foram criados `bronze.consorcios` e `silver.consorcios`. O notebook Serverless `3163814038638383` conferiu os quatro clientes da publicação de referência, criou nove tabelas Delta e reconciliou o conteúdo integral por releitura. Raw recebeu quatro originais. Bronze e Silver receberam, em cada camada, dois grupos, seis cotas, quatro assembleias e quatro contemplações.
+
+A conferência posterior verificou os metadados das nove tabelas, e o warehouse permaneceu em `STOPPED`. Os novos objetos constam no [catálogo HTML](../docs/catalogo-tabelas.html). Para preservar assembleias sem contemplação registrada, consulte `silver.consorcios.assembleia` e use uma junção externa à esquerda por `id_assembleia`.

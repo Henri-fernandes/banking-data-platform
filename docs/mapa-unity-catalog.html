@@ -101,8 +101,8 @@
         <p>Mapa de objetos publicados · Databricks Free · 28/12/2026</p>
       </div>
       <dl class="totals" aria-label="Inventário dos quatro catálogos principais">
-        <div><dt>objetos</dt><dd>124</dd></div>
-        <div><dt>tabelas gerenciadas</dt><dd>105</dd></div>
+        <div><dt>objetos</dt><dd>133</dd></div>
+        <div><dt>tabelas gerenciadas</dt><dd>114</dd></div>
         <div><dt>views</dt><dd>19</dd></div>
       </dl>
     </header>
@@ -122,7 +122,7 @@
     <div class="layers" aria-label="Objetos atuais por catálogo e schema">
       <article class="layer raw">
         <header class="layer-head">
-          <div class="layer-title"><h2>Raw</h2><span>17 objetos</span></div>
+          <div class="layer-title"><h2>Raw</h2><span>18 objetos</span></div>
           <p>Arquivos originais e metadados de origem</p>
         </header>
         <div class="schemas">
@@ -132,6 +132,7 @@
             <li class="managed" data-object="raw.ingestao.artefato" title="raw.ingestao.artefato · tabela gerenciada"><code>artefato</code></li>
             <li class="managed" data-object="raw.ingestao.canais" title="raw.ingestao.canais · tabela gerenciada"><code>canais</code></li>
             <li class="managed" data-object="raw.ingestao.cartoes" title="raw.ingestao.cartoes · tabela gerenciada"><code>cartoes</code></li>
+            <li class="managed" data-object="raw.ingestao.consorcios" title="raw.ingestao.consorcios · tabela gerenciada"><code>consorcios</code></li>
             <li class="managed" data-object="raw.ingestao.conta" title="raw.ingestao.conta · tabela gerenciada"><code>conta</code></li>
             <li class="managed" data-object="raw.ingestao.credito" title="raw.ingestao.credito · tabela gerenciada"><code>credito</code></li>
             <li class="managed" data-object="raw.ingestao.credito_evento" title="raw.ingestao.credito_evento · tabela gerenciada"><code>credito_evento</code></li>
@@ -152,7 +153,7 @@
       </article>
       <article class="layer bronze">
         <header class="layer-head">
-          <div class="layer-title"><h2>Bronze</h2><span>44 objetos</span></div>
+          <div class="layer-title"><h2>Bronze</h2><span>48 objetos</span></div>
           <p>Registros estruturados com linhagem até o original</p>
         </header>
         <div class="schemas">
@@ -175,6 +176,15 @@
             <li class="managed" data-object="bronze.cartoes.cartao" title="bronze.cartoes.cartao · tabela gerenciada"><code>cartao</code></li>
             <li class="managed" data-object="bronze.cartoes.evento_cartao" title="bronze.cartoes.evento_cartao · tabela gerenciada"><code>evento_cartao</code></li>
             <li class="managed" data-object="bronze.cartoes.transacao" title="bronze.cartoes.transacao · tabela gerenciada"><code>transacao</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>bronze.consorcios</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.consorcios.assembleia" title="bronze.consorcios.assembleia · tabela gerenciada"><code>assembleia</code></li>
+            <li class="managed" data-object="bronze.consorcios.contemplacao" title="bronze.consorcios.contemplacao · tabela gerenciada"><code>contemplacao</code></li>
+            <li class="managed" data-object="bronze.consorcios.cota" title="bronze.consorcios.cota · tabela gerenciada"><code>cota</code></li>
+            <li class="managed" data-object="bronze.consorcios.grupo" title="bronze.consorcios.grupo · tabela gerenciada"><code>grupo</code></li>
           </ul>
         </section>
         <section class="schema">
@@ -244,7 +254,7 @@
       </article>
       <article class="layer silver">
         <header class="layer-head">
-          <div class="layer-title"><h2>Silver</h2><span>44 objetos</span></div>
+          <div class="layer-title"><h2>Silver</h2><span>48 objetos</span></div>
           <p>Dados tipados e vínculos validados</p>
         </header>
         <div class="schemas">
@@ -267,6 +277,15 @@
             <li class="managed" data-object="silver.cartoes.cartao" title="silver.cartoes.cartao · tabela gerenciada"><code>cartao</code></li>
             <li class="managed" data-object="silver.cartoes.evento_cartao" title="silver.cartoes.evento_cartao · tabela gerenciada"><code>evento_cartao</code></li>
             <li class="managed" data-object="silver.cartoes.transacao" title="silver.cartoes.transacao · tabela gerenciada"><code>transacao</code></li>
+          </ul>
+        </section>
+        <section class="schema">
+          <h3><code>silver.consorcios</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.consorcios.assembleia" title="silver.consorcios.assembleia · tabela gerenciada"><code>assembleia</code></li>
+            <li class="managed" data-object="silver.consorcios.contemplacao" title="silver.consorcios.contemplacao · tabela gerenciada"><code>contemplacao</code></li>
+            <li class="managed" data-object="silver.consorcios.cota" title="silver.consorcios.cota · tabela gerenciada"><code>cota</code></li>
+            <li class="managed" data-object="silver.consorcios.grupo" title="silver.consorcios.grupo · tabela gerenciada"><code>grupo</code></li>
           </ul>
         </section>
         <section class="schema">
@@ -421,6 +440,13 @@
           <li><code title="silver.mercado.serie">serie</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.observacao">observacao</code></li>
           <li><code title="silver.mercado.carteira">carteira</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.operacao">operacao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.instrumento">instrumento</code></li>
           <li><code title="silver.mercado.carteira">carteira</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.posicao">posicao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.mercado.instrumento">instrumento</code></li>
+        </ul>
+      </section>
+      <section class="route">
+        <h3>Consórcios</h3>
+        <ul>
+          <li><code title="silver.consorcios.grupo">grupo</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.consorcios.cota">cota</code></li>
+          <li><code title="silver.consorcios.cota">cota</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.consorcios.contemplacao">contemplacao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.consorcios.assembleia">assembleia</code></li>
         </ul>
       </section>
     </div>
