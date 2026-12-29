@@ -26,4 +26,10 @@ Em 29/12/2026, na base Git `d2b03d2`, a carga e a releitura de `artifacts/boleto
 
 O [gerador](../scripts/notebook_boletos.py) verificou o SQLite, preparou sete destinos e compilou o plano `4a65e7df2884d667fb4cdc2767fe12b7d538b89d873f6a4583ff5a829da21bcf`. A checagem simulada confirmou o uso da publicação de clientes e da tabela de contas. O modo padrão gera um notebook de leitura. Para gerar uma versão de escrita após autorização, informe o hash em `--expected-plan-sha256` e um caminho novo em `--output`.
 
-A inspeção inicial no Unity Catalog confirmou `raw.ingestao` e as referências cadastrais. Os schemas `bronze.boletos` e `silver.boletos` e a tabela `raw.ingestao.boletos` estavam ausentes. O warehouse SQL estava em `STOPPED`. A próxima etapa remota depende de autorização para criar os schemas.
+A inspeção inicial no Unity Catalog confirmou `raw.ingestao` e as referências cadastrais. Os schemas `bronze.boletos` e `silver.boletos` e a tabela `raw.ingestao.boletos` estavam ausentes. O warehouse SQL estava em `STOPPED`.
+
+## Publicação no Databricks Free
+
+Em 29/12/2026, após autorização, foram criados os schemas `bronze.boletos` e `silver.boletos`. O notebook Serverless `719681684235929` concluiu a execução avulsa `1057921419702623`, que verificou os cadastros de pagadores e contas, publicou sete tabelas Delta e releu todo o conteúdo. Raw recebeu três originais. Bronze e Silver receberam, em cada camada, seis boletos, oito eventos e quatro liquidações.
+
+A inspeção posterior conferiu os metadados das sete tabelas e o warehouse permaneceu em `STOPPED`. O [catálogo HTML](../docs/catalogo-tabelas.html) inclui os novos objetos. Para consultar eventos e liquidações por boleto, use `id_boleto` e preserve o grão de cada tabela.
