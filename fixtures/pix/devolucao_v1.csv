@@ -1,0 +1,4 @@
+id_devolucao,id_transferencia,dt_devolucao,vl_devolucao,cd_moeda
+DVP-001,PIX-001,2026-04-06,25.00,BRL
+DVP-002,PIX-001,2026-04-10,50.00,BRL
+DVP-003,PIX-007,2026-06-12,100.00,BRL
