@@ -1,6 +1,6 @@
 # Catálogo de tabelas e views
 
-Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **137 objetos publicados**, com **115 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
+Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **146 objetos publicados**, com **124 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
 
 [Mapa do Unity Catalog](mapa-unity-catalog.html) · [Dicionário de colunas da Gold](dicionario-gold.md)
 
@@ -9,6 +9,7 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **137 obje
 | `raw.ingestao.artefato` | Tabela gerenciada | Um artefato original — captura das UFs do IBGE e arquivos de cadastro sintético | Permite reconstruir as publicações cadastrais e localizar a referência geográfica usada. |
 | `raw.ingestao.canais` | Tabela gerenciada | Um artefato original — cadastro de canais e vínculos de movimentos e propostas | Preserva a evidência do canal informado para cada evento. |
 | `raw.ingestao.cartoes` | Tabela gerenciada | Um artefato original de cartões | Preserva os três CSVs de cartões, transações e eventos do ciclo de vida. |
+| `raw.ingestao.consorcios` | Tabela gerenciada | Um artefato de origem de consórcios | Preserva os CSVs de grupos, cotas, assembleias e contemplações. |
 | `raw.ingestao.conta` | Tabela gerenciada | Um artefato original — arquivos de contas e titularidade | Preserva as contas por produto e os vínculos originais com clientes. |
 | `raw.ingestao.credito` | Tabela gerenciada | Um artefato original — modalidades, contratos, parcelas e pagamentos | Permite rastrear os registros centrais de crédito até a origem. |
 | `raw.ingestao.credito_evento` | Tabela gerenciada | Um artefato original — tipos de garantia, garantias, renegociações e cobranças | Mantém a evidência dos eventos vinculados a contratos e parcelas. |
@@ -34,6 +35,10 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **137 obje
 | `bronze.cartoes.cartao` | Tabela gerenciada | Um registro de cartão no artefato de origem | Preserva os campos recebidos e a linhagem de `silver.cartoes.cartao`. |
 | `bronze.cartoes.evento_cartao` | Tabela gerenciada | Um registro de evento de cartão no artefato de origem | Preserva os campos recebidos e a linhagem de `silver.cartoes.evento_cartao`. |
 | `bronze.cartoes.transacao` | Tabela gerenciada | Um registro de transação de cartão no artefato de origem | Preserva os campos recebidos e a linhagem de `silver.cartoes.transacao`. |
+| `bronze.consorcios.assembleia` | Tabela gerenciada | Um registro de assembleia no arquivo de origem | Preserva o grupo e a data informados para rastrear o evento. |
+| `bronze.consorcios.contemplacao` | Tabela gerenciada | Um registro de contemplação no arquivo de origem | Preserva os identificadores e a forma declarada na fonte. |
+| `bronze.consorcios.cota` | Tabela gerenciada | Um registro de cota no arquivo de origem | Mantém os campos de cliente, grupo e adesão recebidos. |
+| `bronze.consorcios.grupo` | Tabela gerenciada | Um registro de grupo no arquivo de origem | Preserva o tipo de bem e a data de início informada. |
 | `bronze.contas.movimento` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.contas.movimento`. |
 | `bronze.contas.movimento_canal` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.contas.movimento_canal`. |
 | `bronze.credito.alocacao` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.credito.alocacao`. |
@@ -78,6 +83,10 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **137 obje
 | `silver.cartoes.cartao` | Tabela gerenciada | Um cartão de débito por identificador | Liga a emissão do cartão à conta corrente e ao titular. |
 | `silver.cartoes.evento_cartao` | Tabela gerenciada | Um evento do ciclo de vida do cartão | Permite consultar bloqueios, desbloqueios e cancelamentos registrados. |
 | `silver.cartoes.transacao` | Tabela gerenciada | Uma compra informada por identificador | Permite consultar data, valor e moeda das compras vinculadas ao cartão. |
+| `silver.consorcios.assembleia` | Tabela gerenciada | Uma assembleia por identificador | Disponibiliza a data e o grupo, inclusive para assembleias sem contemplação registrada. |
+| `silver.consorcios.contemplacao` | Tabela gerenciada | Uma contemplação registrada por identificador | Vincula a cota à assembleia e preserva a forma informada, sorteio ou lance. |
+| `silver.consorcios.cota` | Tabela gerenciada | Uma cota por identificador | Liga a adesão ao grupo e ao cliente da publicação cadastral de referência. |
+| `silver.consorcios.grupo` | Tabela gerenciada | Um grupo por identificador | Identifica o grupo de veículo ou imóvel e seu início informado. |
 | `silver.contas.movimento` | Tabela gerenciada | Um movimento por ID | Permite listar os movimentos informados por conta e data. |
 | `silver.contas.movimento_canal` | Tabela gerenciada | Um canal informado por movimento | Permite identificar por qual canal o movimento foi registrado. |
 | `silver.controle.publicacao` | Tabela gerenciada | Uma publicação cadastral por referência e revisão | Identifica o conjunto de fontes de cada publicação e permite consultar as três referências sem misturar versões. |

@@ -51,7 +51,7 @@
     <header>
       <p>Banking Data Platform · Unity Catalog</p>
       <h1>Catálogo de tabelas e views</h1>
-      <p>137 objetos publicados · 115 tabelas gerenciadas · 22 views · Inventário de 28/12/2026</p>
+      <p>146 objetos publicados · 124 tabelas gerenciadas · 22 views · Inventário de 28/12/2026</p>
     </header>
     <div class="filters" id="filters" hidden>
       <label class="search">Buscar no catálogo
@@ -63,7 +63,7 @@
           <option>silver</option><option>gold</option><option>workspace</option>
         </select>
       </label>
-      <output id="count" aria-live="polite">137 de 137 objetos</output>
+      <output id="count" aria-live="polite">146 de 146 objetos</output>
     </div>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de objetos publicados">
       <table aria-label="Inventário do Unity Catalog">
@@ -72,6 +72,7 @@
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.artefato</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — captura das UFs do IBGE e arquivos de cadastro sintético</td><td>Permite reconstruir as publicações cadastrais e localizar a referência geográfica usada.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.canais</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — cadastro de canais e vínculos de movimentos e propostas</td><td>Preserva a evidência do canal informado para cada evento.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.cartoes</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original de cartões</td><td>Preserva os três CSVs de cartões, transações e eventos do ciclo de vida.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.consorcios</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato de origem de consórcios</td><td>Preserva os CSVs de grupos, cotas, assembleias e contemplações.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.conta</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — arquivos de contas e titularidade</td><td>Preserva as contas por produto e os vínculos originais com clientes.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.credito</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — modalidades, contratos, parcelas e pagamentos</td><td>Permite rastrear os registros centrais de crédito até a origem.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.credito_evento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — tipos de garantia, garantias, renegociações e cobranças</td><td>Mantém a evidência dos eventos vinculados a contratos e parcelas.</td></tr>
@@ -97,6 +98,10 @@
           <tr data-layer="bronze"><th scope="row"><code>bronze.cartoes.cartao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de cartão no artefato de origem</td><td>Preserva os campos recebidos e a linhagem de <code>silver.cartoes.cartao</code>.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.cartoes.evento_cartao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de evento de cartão no artefato de origem</td><td>Preserva os campos recebidos e a linhagem de <code>silver.cartoes.evento_cartao</code>.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.cartoes.transacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de transação de cartão no artefato de origem</td><td>Preserva os campos recebidos e a linhagem de <code>silver.cartoes.transacao</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.consorcios.assembleia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de assembleia no arquivo de origem</td><td>Preserva o grupo e a data informados para rastrear o evento.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.consorcios.contemplacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de contemplação no arquivo de origem</td><td>Preserva os identificadores e a forma declarada na fonte.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.consorcios.cota</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de cota no arquivo de origem</td><td>Mantém os campos de cliente, grupo e adesão recebidos.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.consorcios.grupo</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de grupo no arquivo de origem</td><td>Preserva o tipo de bem e a data de início informada.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.contas.movimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.contas.movimento</code>.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.contas.movimento_canal</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.contas.movimento_canal</code>.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.credito.alocacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.credito.alocacao</code>.</td></tr>
@@ -141,6 +146,10 @@
           <tr data-layer="silver"><th scope="row"><code>silver.cartoes.cartao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um cartão de débito por identificador</td><td>Liga a emissão do cartão à conta corrente e ao titular.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.cartoes.evento_cartao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um evento do ciclo de vida do cartão</td><td>Permite consultar bloqueios, desbloqueios e cancelamentos registrados.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.cartoes.transacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma compra informada por identificador</td><td>Permite consultar data, valor e moeda das compras vinculadas ao cartão.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.consorcios.assembleia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma assembleia por identificador</td><td>Disponibiliza a data e o grupo, inclusive para assembleias sem contemplação registrada.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.consorcios.contemplacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma contemplação registrada por identificador</td><td>Vincula a cota à assembleia e preserva a forma informada, sorteio ou lance.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.consorcios.cota</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma cota por identificador</td><td>Liga a adesão ao grupo e ao cliente da publicação cadastral de referência.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.consorcios.grupo</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um grupo por identificador</td><td>Identifica o grupo de veículo ou imóvel e seu início informado.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.contas.movimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um movimento por ID</td><td>Permite listar os movimentos informados por conta e data.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.contas.movimento_canal</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um canal informado por movimento</td><td>Permite identificar por qual canal o movimento foi registrado.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.controle.publicacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma publicação cadastral por referência e revisão</td><td>Identifica o conjunto de fontes de cada publicação e permite consultar as três referências sem misturar versões.</td></tr>
