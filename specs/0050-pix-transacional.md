@@ -26,4 +26,10 @@ Em 28/12/2026, na base Git `0df4af6`, a carga e a releitura de `artifacts/pix.sq
 
 O [gerador do notebook](../scripts/notebook_pix.py) conferiu o SQLite e preparou sete destinos. O plano `06d830cf9a026296a53c904ca52e6cb68cdd2698fa1a1985f52282f1197562fd` confere o cadastro de contas antes da publicação. O modo padrão gera o notebook de leitura. Após autorização, use o hash revisado em `--expected-plan-sha256` e um caminho novo em `--output` para gerar o notebook de escrita.
 
-A inspeção inicial confirmou `raw.ingestao` e a tabela de contas. Os schemas `bronze.pix` e `silver.pix` e o destino `raw.ingestao.pix` estavam ausentes. O warehouse SQL estava em `STOPPED`. A publicação depende da autorização para criar os schemas.
+A inspeção inicial confirmou `raw.ingestao` e a tabela de contas. Os schemas `bronze.pix` e `silver.pix` e o destino `raw.ingestao.pix` estavam ausentes. O warehouse SQL estava em `STOPPED`.
+
+## Publicação no Databricks Free
+
+Os schemas `bronze.pix` e `silver.pix` foram criados após autorização. Em 29/12/2026, o notebook `3163814038638384` foi executado pelo Serverless em uma execução avulsa da Jobs API, com identificador `316192225282383`. A execução terminou com sucesso após conferir a referência de contas, carregar sete tabelas Delta e reconciliar todos os registros por releitura. Raw recebeu três originais. Bronze e Silver receberam, em cada camada, oito transferências, dez eventos e três devoluções. [Execução avulsa na Jobs API](https://docs.databricks.com/api/jobs/v2/submit-run)
+
+A inspeção posterior conferiu os metadados das sete tabelas e o warehouse permaneceu em `STOPPED`. O [catálogo HTML](../docs/catalogo-tabelas.html) inclui os novos objetos. Para consultar eventos e devoluções por transferência, use `id_transferencia` e preserve o grão de cada tabela.

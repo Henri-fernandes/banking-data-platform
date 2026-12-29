@@ -98,11 +98,11 @@
     <header class="intro">
       <div>
         <h1>Banking Data Platform</h1>
-        <p>Mapa de objetos publicados · Databricks Free · 28/12/2026</p>
+        <p>Mapa de objetos publicados · Databricks Free · 29/12/2026</p>
       </div>
       <dl class="totals" aria-label="Inventário dos quatro catálogos principais">
-        <div><dt>objetos</dt><dd>133</dd></div>
-        <div><dt>tabelas gerenciadas</dt><dd>114</dd></div>
+        <div><dt>objetos</dt><dd>140</dd></div>
+        <div><dt>tabelas gerenciadas</dt><dd>121</dd></div>
         <div><dt>views</dt><dd>19</dd></div>
       </dl>
     </header>
@@ -122,7 +122,7 @@
     <div class="layers" aria-label="Objetos atuais por catálogo e schema">
       <article class="layer raw">
         <header class="layer-head">
-          <div class="layer-title"><h2>Raw</h2><span>18 objetos</span></div>
+          <div class="layer-title"><h2>Raw</h2><span>19 objetos</span></div>
           <p>Arquivos originais e metadados de origem</p>
         </header>
         <div class="schemas">
@@ -142,6 +142,7 @@
             <li class="managed" data-object="raw.ingestao.investimentos" title="raw.ingestao.investimentos · tabela gerenciada"><code>investimentos</code></li>
             <li class="managed" data-object="raw.ingestao.meios" title="raw.ingestao.meios · tabela gerenciada"><code>meios</code></li>
             <li class="managed" data-object="raw.ingestao.movimento" title="raw.ingestao.movimento · tabela gerenciada"><code>movimento</code></li>
+            <li class="managed" data-object="raw.ingestao.pix" title="raw.ingestao.pix · tabela gerenciada"><code>pix</code></li>
             <li class="managed" data-object="raw.ingestao.produto" title="raw.ingestao.produto · tabela gerenciada"><code>produto</code></li>
             <li class="managed" data-object="raw.ingestao.rede" title="raw.ingestao.rede · tabela gerenciada"><code>rede</code></li>
             <li class="managed" data-object="raw.ingestao.seguros" title="raw.ingestao.seguros · tabela gerenciada"><code>seguros</code></li>
@@ -153,7 +154,7 @@
       </article>
       <article class="layer bronze">
         <header class="layer-head">
-          <div class="layer-title"><h2>Bronze</h2><span>48 objetos</span></div>
+          <div class="layer-title"><h2>Bronze</h2><span>51 objetos</span></div>
           <p>Registros estruturados com linhagem até o original</p>
         </header>
         <div class="schemas">
@@ -237,6 +238,14 @@
           </ul>
         </section>
         <section class="schema">
+          <h3><code>bronze.pix</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.pix.devolucao" title="bronze.pix.devolucao · tabela gerenciada"><code>devolucao</code></li>
+            <li class="managed" data-object="bronze.pix.evento_transferencia" title="bronze.pix.evento_transferencia · tabela gerenciada"><code>evento_transferencia</code></li>
+            <li class="managed" data-object="bronze.pix.transferencia" title="bronze.pix.transferencia · tabela gerenciada"><code>transferencia</code></li>
+          </ul>
+        </section>
+        <section class="schema">
           <h3><code>bronze.referencia</code></h3>
           <ul class="objects">
             <li class="managed" data-object="bronze.referencia.uf" title="bronze.referencia.uf · tabela gerenciada"><code>uf</code></li>
@@ -254,7 +263,7 @@
       </article>
       <article class="layer silver">
         <header class="layer-head">
-          <div class="layer-title"><h2>Silver</h2><span>48 objetos</span></div>
+          <div class="layer-title"><h2>Silver</h2><span>51 objetos</span></div>
           <p>Dados tipados e vínculos validados</p>
         </header>
         <div class="schemas">
@@ -344,6 +353,14 @@
           </ul>
         </section>
         <section class="schema">
+          <h3><code>silver.pix</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.pix.devolucao" title="silver.pix.devolucao · tabela gerenciada"><code>devolucao</code></li>
+            <li class="managed" data-object="silver.pix.evento_transferencia" title="silver.pix.evento_transferencia · tabela gerenciada"><code>evento_transferencia</code></li>
+            <li class="managed" data-object="silver.pix.transferencia" title="silver.pix.transferencia · tabela gerenciada"><code>transferencia</code></li>
+          </ul>
+        </section>
+        <section class="schema">
           <h3><code>silver.seguros</code></h3>
           <ul class="objects">
             <li class="managed" data-object="silver.seguros.apolice" title="silver.seguros.apolice · tabela gerenciada"><code>apolice</code></li>
@@ -417,6 +434,7 @@
         <ul>
           <li><code title="silver.cadastro.conta_titular">conta_titular</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.cartao">cartao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.transacao">transacao</code></li>
           <li><code title="silver.cartoes.cartao">cartao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.evento_cartao">evento_cartao</code></li>
+          <li><code title="silver.cadastro.conta">conta</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.pix.transferencia">transferencia</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.pix.devolucao">devolucao</code></li>
           <li><code title="silver.seguros.produto">produto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.seguros.apolice">apolice</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.seguros.sinistro">sinistro</code></li>
           <li><code title="silver.cadastro.produto">produto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.contas.movimento">movimento</code></li>
           <li><code title="silver.cadastro.cliente_uf">cliente_uf</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta_titular">conta_titular</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code></li>
@@ -487,7 +505,7 @@
     </div>
 
     <footer>
-      Inventário de metadados do Unity Catalog conferido em 28/12/2026.
+      Inventário de metadados do Unity Catalog conferido em 29/12/2026.
       <a href="catalogo-tabelas.html">Catálogo com o grão e a finalidade de cada objeto</a>
     </footer>
   </main>

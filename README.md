@@ -6,6 +6,8 @@ O projeto também será usado para desenvolver e avaliar procedimentos de engenh
 
 ## Estado da entrega
 
+O lote Pix transacional está publicado no Databricks Free, com oito transferências sintéticas, dez eventos de processamento e três devoluções. [Publicação e verificação](specs/0050-pix-transacional.md#publicação-no-databricks-free)
+
 O lote de consórcios de varejo está publicado no Databricks Free, com dois grupos, seis cotas, quatro assembleias e quatro contemplações sintéticas. [Publicação e verificação](specs/0049-consorcios-varejo.md#publicação-no-databricks-free)
 
 O lote de seguros de varejo está publicado no Databricks Free, com dois produtos, seis apólices e cinco avisos de sinistro sintéticos. [Publicação e verificação](specs/0048-seguros-varejo.md#publicação-no-databricks-free)

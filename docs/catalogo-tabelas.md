@@ -1,6 +1,6 @@
 # Catálogo de tabelas e views
 
-Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **146 objetos publicados**, com **124 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
+Inventário conferido no Unity Catalog em 29/12/2026. A tabela reúne **153 objetos publicados**, com **131 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
 
 [Mapa do Unity Catalog](mapa-unity-catalog.html) · [Dicionário de colunas da Gold](dicionario-gold.md)
 
@@ -19,6 +19,7 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **146 obje
 | `raw.ingestao.investimentos` | Tabela gerenciada | Um artefato original de investimentos | Preserva os CSVs de produtos, aplicações e resgates para auditoria e reprocessamento. |
 | `raw.ingestao.meios` | Tabela gerenciada | Um artefato original — meios de pagamento e seus vínculos com recebimentos | Preserva a classificação de Pix, boleto e débito em conta usada no lote. |
 | `raw.ingestao.movimento` | Tabela gerenciada | Um artefato original — arquivo de movimentos das contas | Permite conferir os lançamentos publicados. |
+| `raw.ingestao.pix` | Tabela gerenciada | Um artefato original do lote Pix | Preserva os CSVs de transferências, eventos e devoluções para conferência e reprocessamento. |
 | `raw.ingestao.produto` | Tabela gerenciada | Um artefato original — cadastro sintético de conta corrente e poupança | Mantém a versão dos códigos de produto usada pelo cadastro de contas. |
 | `raw.ingestao.rede` | Tabela gerenciada | Um artefato original — regionais, filiais e vínculos conta–filial | Preserva a estrutura organizacional usada para atribuir as contas. |
 | `raw.ingestao.seguros` | Tabela gerenciada | Um artefato original de seguros | Preserva os CSVs de produtos, apólices e avisos de sinistro para conferência e reprocessamento. |
@@ -68,6 +69,9 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **146 obje
 | `bronze.mercado.operacao` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.mercado.operacao`. |
 | `bronze.mercado.posicao` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.mercado.posicao`. |
 | `bronze.mercado.serie` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.mercado.serie`. |
+| `bronze.pix.devolucao` | Tabela gerenciada | Um registro de devolução no arquivo de origem | Mantém o valor, a data e o vínculo informados na fonte. |
+| `bronze.pix.evento_transferencia` | Tabela gerenciada | Um registro de evento no arquivo de origem | Preserva o tipo, a data e a transferência informados. |
+| `bronze.pix.transferencia` | Tabela gerenciada | Um registro de transferência no arquivo de origem | Preserva os identificadores de conta, as datas e os valores recebidos. |
 | `bronze.referencia.uf` | Tabela gerenciada | Uma UF por artefato de referência | Preserva códigos e nomes do IBGE usados na validação das UFs de clientes e filiais. |
 | `bronze.seguros.apolice` | Tabela gerenciada | Um registro de apólice no arquivo de origem | Mantém os campos e as datas de vigência recebidos. |
 | `bronze.seguros.produto` | Tabela gerenciada | Um registro de produto no arquivo de origem | Preserva os códigos e nomes usados na origem das apólices. |
@@ -117,6 +121,9 @@ Inventário conferido no Unity Catalog em 28/12/2026. A tabela reúne **146 obje
 | `silver.mercado.operacao` | Tabela gerenciada | Uma operação de origem por ID | Registra compra ou venda, quantidade e preço informado por carteira e instrumento. |
 | `silver.mercado.posicao` | Tabela gerenciada | Uma posição por carteira, instrumento e data | Mantém a quantidade da posição informada para conciliação ou análise futura. |
 | `silver.mercado.serie` | Tabela gerenciada | Uma série pública por código SGS | Identifica a série, o indicador e a unidade dos valores publicados. |
+| `silver.pix.devolucao` | Tabela gerenciada | Uma devolução por identificador | Vincula cada devolução à transferência original, inclusive quando há mais de uma devolução. |
+| `silver.pix.evento_transferencia` | Tabela gerenciada | Um evento de processamento por identificador | Disponibiliza as ocorrências informadas e suas datas por transferência. |
+| `silver.pix.transferencia` | Tabela gerenciada | Uma transferência Pix por identificador | Permite consultar o valor e as contas de origem e destino no lote sintético. |
 | `silver.seguros.apolice` | Tabela gerenciada | Uma apólice por identificador | Liga a apólice a um produto e ao cliente da publicação cadastral de referência. |
 | `silver.seguros.produto` | Tabela gerenciada | Um produto por código | Identifica os produtos residencial e vida usados no lote. |
 | `silver.seguros.sinistro` | Tabela gerenciada | Um aviso de sinistro por identificador | Permite acompanhar os avisos por apólice e consultar as datas de ocorrência e comunicação. |
