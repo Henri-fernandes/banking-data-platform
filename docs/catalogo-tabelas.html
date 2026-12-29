@@ -51,7 +51,7 @@
     <header>
       <p>Banking Data Platform · Unity Catalog</p>
       <h1>Catálogo de tabelas e views</h1>
-      <p>146 objetos publicados · 124 tabelas gerenciadas · 22 views · Inventário de 28/12/2026</p>
+      <p>153 objetos publicados · 131 tabelas gerenciadas · 22 views · Inventário de 29/12/2026</p>
     </header>
     <div class="filters" id="filters" hidden>
       <label class="search">Buscar no catálogo
@@ -63,7 +63,7 @@
           <option>silver</option><option>gold</option><option>workspace</option>
         </select>
       </label>
-      <output id="count" aria-live="polite">146 de 146 objetos</output>
+      <output id="count" aria-live="polite">153 de 153 objetos</output>
     </div>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de objetos publicados">
       <table aria-label="Inventário do Unity Catalog">
@@ -82,6 +82,7 @@
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.investimentos</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original de investimentos</td><td>Preserva os CSVs de produtos, aplicações e resgates para auditoria e reprocessamento.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.meios</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — meios de pagamento e seus vínculos com recebimentos</td><td>Preserva a classificação de Pix, boleto e débito em conta usada no lote.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.movimento</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — arquivo de movimentos das contas</td><td>Permite conferir os lançamentos publicados.</td></tr>
+          <tr data-layer="raw"><th scope="row"><code>raw.ingestao.pix</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original do lote Pix</td><td>Preserva os CSVs de transferências, eventos e devoluções para conferência e reprocessamento.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.produto</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — cadastro sintético de conta corrente e poupança</td><td>Mantém a versão dos códigos de produto usada pelo cadastro de contas.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.rede</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original — regionais, filiais e vínculos conta–filial</td><td>Preserva a estrutura organizacional usada para atribuir as contas.</td></tr>
           <tr data-layer="raw"><th scope="row"><code>raw.ingestao.seguros</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um artefato original de seguros</td><td>Preserva os CSVs de produtos, apólices e avisos de sinistro para conferência e reprocessamento.</td></tr>
@@ -131,6 +132,9 @@
           <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.operacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.operacao</code>.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.posicao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.posicao</code>.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.mercado.serie</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro da origem, identificado pelo artefato e pelo número da linha</td><td>Preserva os campos recebidos e permite rastrear ou reprocessar os registros de <code>silver.mercado.serie</code>.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.pix.devolucao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de devolução no arquivo de origem</td><td>Mantém o valor, a data e o vínculo informados na fonte.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.pix.evento_transferencia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de evento no arquivo de origem</td><td>Preserva o tipo, a data e a transferência informados.</td></tr>
+          <tr data-layer="bronze"><th scope="row"><code>bronze.pix.transferencia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de transferência no arquivo de origem</td><td>Preserva os identificadores de conta, as datas e os valores recebidos.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.referencia.uf</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma UF por artefato de referência</td><td>Preserva códigos e nomes do IBGE usados na validação das UFs de clientes e filiais.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.seguros.apolice</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de apólice no arquivo de origem</td><td>Mantém os campos e as datas de vigência recebidos.</td></tr>
           <tr data-layer="bronze"><th scope="row"><code>bronze.seguros.produto</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um registro de produto no arquivo de origem</td><td>Preserva os códigos e nomes usados na origem das apólices.</td></tr>
@@ -180,6 +184,9 @@
           <tr data-layer="silver"><th scope="row"><code>silver.mercado.operacao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma operação de origem por ID</td><td>Registra compra ou venda, quantidade e preço informado por carteira e instrumento.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.mercado.posicao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma posição por carteira, instrumento e data</td><td>Mantém a quantidade da posição informada para conciliação ou análise futura.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.mercado.serie</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma série pública por código SGS</td><td>Identifica a série, o indicador e a unidade dos valores publicados.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.pix.devolucao</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma devolução por identificador</td><td>Vincula cada devolução à transferência original, inclusive quando há mais de uma devolução.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.pix.evento_transferencia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um evento de processamento por identificador</td><td>Disponibiliza as ocorrências informadas e suas datas por transferência.</td></tr>
+          <tr data-layer="silver"><th scope="row"><code>silver.pix.transferencia</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma transferência Pix por identificador</td><td>Permite consultar o valor e as contas de origem e destino no lote sintético.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.seguros.apolice</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Uma apólice por identificador</td><td>Liga a apólice a um produto e ao cliente da publicação cadastral de referência.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.seguros.produto</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um produto por código</td><td>Identifica os produtos residencial e vida usados no lote.</td></tr>
           <tr data-layer="silver"><th scope="row"><code>silver.seguros.sinistro</code></th><td><span class="kind table">Tabela gerenciada</span></td><td>Um aviso de sinistro por identificador</td><td>Permite acompanhar os avisos por apólice e consultar as datas de ocorrência e comunicação.</td></tr>
