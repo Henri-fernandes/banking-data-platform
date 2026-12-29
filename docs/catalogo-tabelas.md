@@ -1,12 +1,13 @@
 # Catálogo de tabelas e views
 
-Inventário conferido no Unity Catalog em 29/12/2026. A tabela reúne **153 objetos publicados**, com **131 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
+Inventário conferido no Unity Catalog em 29/12/2026. A tabela reúne **160 objetos publicados**, com **138 tabelas gerenciadas** e **22 views**. O nome completo identifica o catálogo, o schema e o objeto. O grão indica o que uma linha representa.
 
 [Mapa do Unity Catalog](mapa-unity-catalog.html) · [Dicionário de colunas da Gold](dicionario-gold.md)
 
 | Objeto | Tipo | O que uma linha representa | Por que existe e o que agrega |
 | --- | --- | --- | --- |
 | `raw.ingestao.artefato` | Tabela gerenciada | Um artefato original — captura das UFs do IBGE e arquivos de cadastro sintético | Permite reconstruir as publicações cadastrais e localizar a referência geográfica usada. |
+| `raw.ingestao.boletos` | Tabela gerenciada | Um artefato original de boletos | Preserva os CSVs de boletos, eventos e liquidações para conferência e reprocessamento. |
 | `raw.ingestao.canais` | Tabela gerenciada | Um artefato original — cadastro de canais e vínculos de movimentos e propostas | Preserva a evidência do canal informado para cada evento. |
 | `raw.ingestao.cartoes` | Tabela gerenciada | Um artefato original de cartões | Preserva os três CSVs de cartões, transações e eventos do ciclo de vida. |
 | `raw.ingestao.consorcios` | Tabela gerenciada | Um artefato de origem de consórcios | Preserva os CSVs de grupos, cotas, assembleias e contemplações. |
@@ -25,6 +26,9 @@ Inventário conferido no Unity Catalog em 29/12/2026. A tabela reúne **153 obje
 | `raw.ingestao.seguros` | Tabela gerenciada | Um artefato original de seguros | Preserva os CSVs de produtos, apólices e avisos de sinistro para conferência e reprocessamento. |
 | `raw.ingestao.sgs` | Tabela gerenciada | Um artefato original — capturas de séries do Banco Central | Permite verificar valores, fontes e recortes das séries públicas. |
 | `raw.ingestao.tesouraria` | Tabela gerenciada | Um artefato original — carteiras, instrumentos, operações e posições | Separa a origem das operações executadas da origem das posições informadas. |
+| `bronze.boletos.boleto` | Tabela gerenciada | Um registro de boleto no arquivo de origem | Mantém os identificadores, as datas e o valor nominal recebidos. |
+| `bronze.boletos.evento_boleto` | Tabela gerenciada | Um registro de evento no arquivo de origem | Preserva o vínculo com o boleto, o tipo e a data do evento. |
+| `bronze.boletos.liquidacao` | Tabela gerenciada | Um registro de liquidação no arquivo de origem | Preserva as datas e o valor liquidado informados. |
 | `bronze.cadastro.canal` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.cadastro.canal`. |
 | `bronze.cadastro.cliente` | Tabela gerenciada | Um registro de cliente por artefato de origem | Preserva o cadastro recebido e alimenta a publicação que associa cada cliente à UF. |
 | `bronze.cadastro.conta` | Tabela gerenciada | Um registro da origem, identificado pelo artefato e pelo número da linha | Preserva os campos recebidos e permite rastrear ou reprocessar os registros de `silver.cadastro.conta`. |
@@ -76,6 +80,9 @@ Inventário conferido no Unity Catalog em 29/12/2026. A tabela reúne **153 obje
 | `bronze.seguros.apolice` | Tabela gerenciada | Um registro de apólice no arquivo de origem | Mantém os campos e as datas de vigência recebidos. |
 | `bronze.seguros.produto` | Tabela gerenciada | Um registro de produto no arquivo de origem | Preserva os códigos e nomes usados na origem das apólices. |
 | `bronze.seguros.sinistro` | Tabela gerenciada | Um registro de aviso no arquivo de origem | Preserva o tipo e as datas de ocorrência e aviso informados. |
+| `silver.boletos.boleto` | Tabela gerenciada | Um boleto por identificador | Liga o cliente pagador à conta beneficiária e disponibiliza emissão, vencimento e valor nominal. |
+| `silver.boletos.evento_boleto` | Tabela gerenciada | Um evento de boleto por identificador | Permite consultar o histórico de registros, pedidos de baixa e revisões informadas. |
+| `silver.boletos.liquidacao` | Tabela gerenciada | Uma liquidação por identificador | Liga o pagamento ao boleto e preserva as datas de pagamento e liquidação. |
 | `silver.cadastro.canal` | Tabela gerenciada | Um canal por código | Padroniza os canais usados nos vínculos, como aplicativo e agência. |
 | `silver.cadastro.cliente_uf` | View | Um cliente por publicação cadastral | Permite identificar PF/PJ e consultar a UF com a referência pública do IBGE. |
 | `silver.cadastro.conta` | Tabela gerenciada | Uma conta por ID | Identifica a conta e seu produto. É o ponto de partida para movimentos, titulares e filiais. |

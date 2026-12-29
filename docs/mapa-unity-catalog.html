@@ -101,8 +101,8 @@
         <p>Mapa de objetos publicados · Databricks Free · 29/12/2026</p>
       </div>
       <dl class="totals" aria-label="Inventário dos quatro catálogos principais">
-        <div><dt>objetos</dt><dd>140</dd></div>
-        <div><dt>tabelas gerenciadas</dt><dd>121</dd></div>
+        <div><dt>objetos</dt><dd>147</dd></div>
+        <div><dt>tabelas gerenciadas</dt><dd>128</dd></div>
         <div><dt>views</dt><dd>19</dd></div>
       </dl>
     </header>
@@ -122,7 +122,7 @@
     <div class="layers" aria-label="Objetos atuais por catálogo e schema">
       <article class="layer raw">
         <header class="layer-head">
-          <div class="layer-title"><h2>Raw</h2><span>19 objetos</span></div>
+          <div class="layer-title"><h2>Raw</h2><span>20 objetos</span></div>
           <p>Arquivos originais e metadados de origem</p>
         </header>
         <div class="schemas">
@@ -130,6 +130,7 @@
           <h3><code>raw.ingestao</code></h3>
           <ul class="objects">
             <li class="managed" data-object="raw.ingestao.artefato" title="raw.ingestao.artefato · tabela gerenciada"><code>artefato</code></li>
+            <li class="managed" data-object="raw.ingestao.boletos" title="raw.ingestao.boletos · tabela gerenciada"><code>boletos</code></li>
             <li class="managed" data-object="raw.ingestao.canais" title="raw.ingestao.canais · tabela gerenciada"><code>canais</code></li>
             <li class="managed" data-object="raw.ingestao.cartoes" title="raw.ingestao.cartoes · tabela gerenciada"><code>cartoes</code></li>
             <li class="managed" data-object="raw.ingestao.consorcios" title="raw.ingestao.consorcios · tabela gerenciada"><code>consorcios</code></li>
@@ -154,10 +155,18 @@
       </article>
       <article class="layer bronze">
         <header class="layer-head">
-          <div class="layer-title"><h2>Bronze</h2><span>51 objetos</span></div>
+          <div class="layer-title"><h2>Bronze</h2><span>54 objetos</span></div>
           <p>Registros estruturados com linhagem até o original</p>
         </header>
         <div class="schemas">
+        <section class="schema">
+          <h3><code>bronze.boletos</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="bronze.boletos.boleto" title="bronze.boletos.boleto · tabela gerenciada"><code>boleto</code></li>
+            <li class="managed" data-object="bronze.boletos.evento_boleto" title="bronze.boletos.evento_boleto · tabela gerenciada"><code>evento_boleto</code></li>
+            <li class="managed" data-object="bronze.boletos.liquidacao" title="bronze.boletos.liquidacao · tabela gerenciada"><code>liquidacao</code></li>
+          </ul>
+        </section>
         <section class="schema">
           <h3><code>bronze.cadastro</code></h3>
           <ul class="objects">
@@ -263,10 +272,18 @@
       </article>
       <article class="layer silver">
         <header class="layer-head">
-          <div class="layer-title"><h2>Silver</h2><span>51 objetos</span></div>
+          <div class="layer-title"><h2>Silver</h2><span>54 objetos</span></div>
           <p>Dados tipados e vínculos validados</p>
         </header>
         <div class="schemas">
+        <section class="schema">
+          <h3><code>silver.boletos</code></h3>
+          <ul class="objects">
+            <li class="managed" data-object="silver.boletos.boleto" title="silver.boletos.boleto · tabela gerenciada"><code>boleto</code></li>
+            <li class="managed" data-object="silver.boletos.evento_boleto" title="silver.boletos.evento_boleto · tabela gerenciada"><code>evento_boleto</code></li>
+            <li class="managed" data-object="silver.boletos.liquidacao" title="silver.boletos.liquidacao · tabela gerenciada"><code>liquidacao</code></li>
+          </ul>
+        </section>
         <section class="schema">
           <h3><code>silver.cadastro</code></h3>
           <ul class="objects">
@@ -435,6 +452,7 @@
           <li><code title="silver.cadastro.conta_titular">conta_titular</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.cartao">cartao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.transacao">transacao</code></li>
           <li><code title="silver.cartoes.cartao">cartao</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cartoes.evento_cartao">evento_cartao</code></li>
           <li><code title="silver.cadastro.conta">conta</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.pix.transferencia">transferencia</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.pix.devolucao">devolucao</code></li>
+          <li><code title="silver.cadastro.conta">conta</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.boletos.boleto">boleto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.boletos.liquidacao">liquidacao</code></li>
           <li><code title="silver.seguros.produto">produto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.seguros.apolice">apolice</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.seguros.sinistro">sinistro</code></li>
           <li><code title="silver.cadastro.produto">produto</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.contas.movimento">movimento</code></li>
           <li><code title="silver.cadastro.cliente_uf">cliente_uf</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta_titular">conta_titular</code><span class="connector" aria-label="ligado a">↔</span><code title="silver.cadastro.conta">conta</code></li>
